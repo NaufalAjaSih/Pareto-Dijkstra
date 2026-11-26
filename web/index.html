@@ -116,9 +116,7 @@
         <span>Jenis Kotak</span>
         <span>Jumlah</span>
       </div>
-      <div id="legendList" class="layerPanelBody flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5" role="list" aria-label="Legenda jenis kotak">
-        <p class="px-2 py-3 text-xs text-zinc-400">Legenda akan dimuat dari data peta.</p>
-      </div>
+      <div id="legendList" class="layerPanelBody flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5" role="list" aria-label="Legenda jenis kotak"></div>
     </div>
 
     <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
@@ -126,8 +124,16 @@
         <span class="font-semibold text-zinc-900">Informasi Peta</span>
         <span id="infoBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">—</span>
       </div>
-      <div id="mapInfo" class="text-[11px] text-zinc-500 leading-relaxed">
-        Menunggu data <strong class="text-zinc-700 font-medium">web/data/map.json</strong>.
+      <div id="mapInfo" class="infoGrid"></div>
+    </div>
+
+    <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-zinc-900">Detail Sel</span>
+        <span id="cellBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 tabular-nums">—</span>
+      </div>
+      <div id="cellDetail" class="text-[11px] text-zinc-500 leading-relaxed">
+        Arahkan kursor ke sel peta untuk melihat detail.
       </div>
     </div>
 

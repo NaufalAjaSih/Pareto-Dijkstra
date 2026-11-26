@@ -31,9 +31,13 @@ const map = {
   nodes: [],
   nodeGrid: [],
   edges: [],
+  routes: [],
   degree: new Map(),
   loaded: false,
 };
+
+let hoveredCell = null;
+let selectedCell = null;
 
 let W = 0;
 let H = 0;
@@ -122,6 +126,7 @@ function render() {
   ctx.restore();
 
   drawCells();
+  drawSelection();
 
   ctx.strokeStyle = isDarkTheme ? "rgba(180,200,220,.18)" : "rgba(11,20,27,.22)";
   ctx.lineWidth = 1;
@@ -200,6 +205,26 @@ function drawBlockedHatch(px, py, baseColor) {
   ctx.restore();
 }
 
+function drawSelection() {
+  const highlight = (target, color, width) => {
+    if (!target) return;
+
+    const px = target.x * cell;
+    const py = target.y * cell;
+
+    ctx.fillStyle = "rgba(37,99,235,.10)";
+    ctx.fillRect(px, py, cell, cell);
+
+    const inset = Math.max(1, cell * 0.04);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.strokeRect(px + inset, py + inset, cell - inset * 2, cell - inset * 2);
+  };
+
+  if (hoveredCell) highlight(hoveredCell, "rgba(37,99,235,.55)", Math.max(1.5, cell * 0.045));
+  if (selectedCell) highlight(selectedCell, "#2563eb", Math.max(2, cell * 0.075));
+}
+
 /* ─────────────────────────── SKALA ──────────────────────────── */
 function updateScaleBar() {
   if (!scaleBar || !scaleLabel || !cell) return;
@@ -248,6 +273,23 @@ function scheduleRender() {
   });
 }
 
+/* ─────────────────────────── SELEKSI SEL ────────────────────── */
+function cellFromPoint(clientX, clientY) {
+  if (!map.loaded) return null;
+
+  const rect = cv.getBoundingClientRect();
+  const x = Math.floor((clientX - rect.left - tx) / cell);
+  const y = Math.floor((clientY - rect.top - ty) / cell);
+
+  if (x < 0 || y < 0 || x >= map.width || y >= map.height) return null;
+  return { x, y, node: map.nodeGrid[y]?.[x] || null };
+}
+
+function sameCell(a, b) {
+  if (!a || !b) return a === b;
+  return a.x === b.x && a.y === b.y;
+}
+
 function bindMapControls() {
   cv.addEventListener("wheel", (event) => {
     event.preventDefault();
@@ -267,6 +309,8 @@ function bindMapControls() {
   const pointers = new Map();
   let drag = null;
   let pinch = null;
+  let downPoint = null;
+  let movedDuringDrag = false;
 
   const local = (event) => {
     const rect = cv.getBoundingClientRect();
@@ -279,6 +323,8 @@ function bindMapControls() {
 
     if (pointers.size === 1) {
       drag = local(event);
+      downPoint = local(event);
+      movedDuringDrag = false;
       cv.classList.add("dragging");
     } else if (pointers.size === 2) {
       drag = null;
@@ -294,9 +340,22 @@ function bindMapControls() {
   });
 
   cv.addEventListener("pointermove", (event) => {
-    if (!pointers.has(event.pointerId)) return;
+    if (!pointers.has(event.pointerId)) {
+      const target = cellFromPoint(event.clientX, event.clientY);
+      if (!sameCell(target, hoveredCell)) {
+        hoveredCell = target;
+        updateCellDetail(hoveredCell || selectedCell);
+        scheduleRender();
+      }
+      return;
+    }
+
     const point = local(event);
     pointers.set(event.pointerId, point);
+
+    if (drag && downPoint && Math.hypot(point.x - downPoint.x, point.y - downPoint.y) > 5) {
+      movedDuringDrag = true;
+    }
 
     if (pointers.size >= 2 && pinch) {
       const [a, b] = [...pointers.values()];
@@ -320,12 +379,33 @@ function bindMapControls() {
     }
   });
 
+  cv.addEventListener("click", (event) => {
+    if (movedDuringDrag) {
+      movedDuringDrag = false;
+      return;
+    }
+
+    const target = cellFromPoint(event.clientX, event.clientY);
+    selectedCell = target;
+    hoveredCell = target;
+    updateCellDetail(target);
+    scheduleRender();
+  });
+
+  cv.addEventListener("pointerleave", () => {
+    if (pointers.size) return;
+    hoveredCell = null;
+    updateCellDetail(selectedCell);
+    scheduleRender();
+  });
+
   const endPointer = (event) => {
     pointers.delete(event.pointerId);
 
     if (pointers.size === 0) {
       drag = null;
       pinch = null;
+      downPoint = null;
       cv.classList.remove("dragging");
     } else if (pointers.size === 1) {
       pinch = null;
@@ -354,6 +434,7 @@ async function loadMapData() {
   map.height = data.height;
   map.nodes = data.nodes;
   map.edges = Array.isArray(data.edges) ? data.edges : [];
+  map.routes = Array.isArray(data.routes) ? data.routes : [];
   map.nodesById = new Map(map.nodes.map((node) => [node.id, node]));
   map.nodeGrid = buildNodeGrid(map.nodes);
   map.degree = buildDegreeMap(map.edges);
@@ -393,13 +474,123 @@ function syncMapLabels() {
     legendSubtitle.innerHTML = `Grid <span class="font-medium text-zinc-800">${size}</span> · Jenis kotak pada peta`;
   }
 
-  const infoBadge = document.getElementById("infoBadge");
-  if (infoBadge) infoBadge.textContent = `${map.nodes.length} Sel`;
+  buildLegend();
+  buildMapInfo();
+}
 
-  const mapInfo = document.getElementById("mapInfo");
-  if (mapInfo) {
-    mapInfo.innerHTML = `<strong class="text-zinc-700 font-medium">${size}</strong> · ${map.nodes.length} sel · ${map.edges.length} sisi graf.`;
+/* ─────────────────────────── LEGENDA ────────────────────────── */
+function countByType() {
+  const counts = new Map();
+  for (const node of map.nodes) {
+    counts.set(node.type, (counts.get(node.type) || 0) + 1);
   }
+  return counts;
+}
+
+function typeColor(meta) {
+  return isDarkTheme ? meta.dark : meta.light;
+}
+
+function buildLegend() {
+  const list = document.getElementById("legendList");
+  const countLabel = document.getElementById("legendCount");
+  if (!list) return;
+
+  if (!map.loaded) {
+    if (countLabel) countLabel.textContent = "—";
+    list.innerHTML = `<p class="px-2 py-3 text-xs text-zinc-400">Legenda akan dimuat dari data peta.</p>`;
+    return;
+  }
+
+  const counts = countByType();
+  const types = Object.keys(TYPE_META)
+    .map(Number)
+    .filter((type) => (counts.get(type) || 0) > 0)
+    .sort((a, b) => a - b);
+
+  const total = map.nodes.length || 1;
+
+  list.innerHTML = types.map((type) => {
+    const meta = TYPE_META[type];
+    const count = counts.get(type) || 0;
+    const percent = Math.round((count / total) * 100);
+
+    return `
+      <div class="legendItem" role="listitem">
+        <span class="legendSwatch" style="background:${typeColor(meta)}"></span>
+        <span class="legendText">
+          <span class="legendNameRow">
+            <span class="legendName">${meta.label}</span>
+            <span class="legendChar">${meta.char}</span>
+          </span>
+          <span class="legendMeta">Tipe ${type} · ${percent}% sel</span>
+        </span>
+        <span class="legendCount">${count}</span>
+      </div>`;
+  }).join("");
+
+  if (countLabel) countLabel.textContent = `${types.length} Jenis`;
+}
+
+/* ─────────────────────────── INFO PETA ──────────────────────── */
+function infoRow(label, value) {
+  return `<div class="infoRow"><span>${label}</span><strong>${value}</strong></div>`;
+}
+
+function buildMapInfo() {
+  const container = document.getElementById("mapInfo");
+  const badge = document.getElementById("infoBadge");
+  if (!container || !map.loaded) return;
+
+  const counts = countByType();
+  const blocked = counts.get(0) || 0;
+  const passable = map.nodes.length - blocked;
+  const size = `${map.width} × ${map.height}`;
+
+  if (badge) badge.textContent = `${map.nodes.length} Sel`;
+
+  container.innerHTML = [
+    infoRow("Ukuran grid", size),
+    infoRow("Total sel", map.width * map.height),
+    infoRow("Jalan", passable),
+    infoRow("Rintangan", blocked),
+    infoRow("Sisi berarah", map.edges.length),
+    infoRow("Rute contoh", map.routes.length),
+    infoRow("Sumber", "map.json"),
+    `<p class="infoNote">Bobot multiobjektif: jarak · waktu · energi · biaya.</p>`,
+  ].join("");
+}
+
+/* ─────────────────────────── DETAIL SEL ─────────────────────── */
+function updateCellDetail(target) {
+  const detail = document.getElementById("cellDetail");
+  const badge = document.getElementById("cellBadge");
+  if (!detail || !badge) return;
+
+  if (!target) {
+    badge.textContent = "—";
+    badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 tabular-nums";
+    detail.innerHTML = "Arahkan kursor ke sel peta untuk melihat detail.";
+    return;
+  }
+
+  const { x, y, node } = target;
+  badge.textContent = `${x}, ${y}`;
+  badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 tabular-nums";
+
+  if (!node) {
+    detail.innerHTML = `<p class="infoNote">Tidak ada node pada koordinat ini.</p>`;
+    return;
+  }
+
+  const meta = TYPE_META[node.type] || UNKNOWN_TYPE;
+  const degree = map.degree.get(node.id) || 0;
+
+  detail.innerHTML = `
+    ${infoRow("Jenis kotak", `${meta.char} · ${meta.label}`)}
+    ${infoRow("ID node", node.id)}
+    ${infoRow("Derajat simpul", degree)}
+    <p class="infoNote">${node.type === 0 ? "Rintangan — tidak dapat dilalui." : "Dapat dilalui oleh pencarian rute."}</p>`;
 }
 
 function showLoadError(error) {
@@ -418,6 +609,11 @@ function showLoadError(error) {
   const mapInfo = document.getElementById("mapInfo");
   if (mapInfo) {
     mapInfo.innerHTML = `<span class="text-red-500">Gagal memuat data peta.</span> Jalankan lewat server lokal.`;
+  }
+
+  const legendList = document.getElementById("legendList");
+  if (legendList) {
+    legendList.innerHTML = `<p class="px-2 py-3 text-xs text-zinc-400">Legenda tidak tersedia.</p>`;
   }
 }
 
@@ -464,6 +660,7 @@ function applyTheme(dark) {
   document.getElementById("themeIconMoon")?.classList.toggle("hidden", dark);
   document.getElementById("themeIconSun")?.classList.toggle("hidden", !dark);
 
+  buildLegend();
   scheduleRender();
 }
 
@@ -473,7 +670,8 @@ function bindThemeToggle() {
 
     const apply = () => applyTheme(!isDarkTheme);
     if (document.startViewTransition) {
-      document.startViewTransition(apply);
+      const transition = document.startViewTransition(apply);
+      transition.finished.catch(() => {});
     } else {
       apply();
     }
@@ -493,6 +691,7 @@ async function init() {
   bindPanelManager();
   bindThemeToggle();
   bindMapControls();
+  buildLegend();
 
   resize();
   window.addEventListener("resize", debounce(resize, 120));

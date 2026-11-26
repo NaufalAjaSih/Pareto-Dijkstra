@@ -655,3 +655,67 @@ body.dark .drawerPanel .bg-zinc-300    { background-color: oklch(0.45 0.008 286)
 body.dark .drawerPanel .border-zinc-100 {
   border-color: oklch(1 0 0 / 8%);
 }
+
+/* ══════════════════════ LEGENDA & INFO PETA ════════════════════ */
+.legendItem{
+  display:flex; align-items:center; gap:10px;
+  padding:8px 10px;
+  border-radius:8px;
+  transition:background .15s ease;
+}
+.legendItem:hover{ background:var(--side-hover) }
+.legendSwatch{
+  width:18px; height:18px; flex:none;
+  border-radius:5px;
+  border:1px solid rgba(24,24,27,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+  transition:background-color 350ms ease, border-color 350ms ease;
+}
+body.dark .legendSwatch{ border-color:rgba(255,255,255,.18) }
+.legendText{ min-width:0; display:flex; flex-direction:column }
+.legendNameRow{ display:flex; align-items:center; gap:6px; min-width:0 }
+.legendName{
+  font-size:13px; font-weight:600; line-height:1.2;
+  color:var(--side-fg);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.legendChar{
+  display:inline-grid; place-items:center;
+  min-width:17px; height:17px; padding:0 4px;
+  border-radius:4px;
+  background:var(--side-soft); color:var(--side-muted);
+  font-size:10px; font-weight:600; line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.legendMeta{
+  margin-top:2px;
+  font-size:11px; color:var(--side-muted); line-height:1.3;
+}
+.legendCount{
+  margin-left:auto; flex:none;
+  font-size:12px; font-weight:600;
+  color:var(--side-body);
+  font-variant-numeric:tabular-nums;
+}
+.infoGrid{ display:grid; gap:5px }
+.infoRow{
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+  font-size:11px; line-height:1.35; color:var(--side-muted);
+}
+.infoRow strong{
+  font-weight:600; color:var(--side-body);
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.infoNote{
+  margin:2px 0 0;
+  font-size:10.5px; line-height:1.45; color:var(--side-faint);
+}
+
+/* Panel legenda tetap terbaca pada layar pendek: panel ikut dapat digulir
+   dan daftar legenda diberi tinggi minimum agar beberapa jenis terlihat. */
+.drawerPanel{ overflow-y:auto; overscroll-behavior:contain }
+.drawerPanel .card-layers{ min-height:230px }
+.drawerPanel::-webkit-scrollbar{ width:4px }
+.drawerPanel::-webkit-scrollbar-thumb{ background:#d4d4d8; border-radius:999px }
+body.dark .drawerPanel::-webkit-scrollbar-thumb{ background:#3f3f46 }
