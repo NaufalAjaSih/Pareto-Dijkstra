@@ -712,10 +712,37 @@ body.dark .legendSwatch{ border-color:rgba(255,255,255,.18) }
   font-size:10.5px; line-height:1.45; color:var(--side-faint);
 }
 
-/* Panel legenda tetap terbaca pada layar pendek: panel ikut dapat digulir
-   dan daftar legenda diberi tinggi minimum agar beberapa jenis terlihat. */
+/* Panel legenda: kartu isi dapat digulir, tombol Pusatkan tetap terlihat. */
 .drawerPanel{ overflow-y:auto; overscroll-behavior:contain }
-.drawerPanel .card-layers{ min-height:230px }
-.drawerPanel::-webkit-scrollbar{ width:4px }
-.drawerPanel::-webkit-scrollbar-thumb{ background:#d4d4d8; border-radius:999px }
-body.dark .drawerPanel::-webkit-scrollbar-thumb{ background:#3f3f46 }
+.legendDrawer{ overflow:hidden }
+.legendDrawer .drawerScroll{
+  flex:1; min-height:0;
+  overflow-y:auto; overscroll-behavior:contain;
+  display:flex; flex-direction:column; gap:4px;
+  padding-right:2px;
+}
+.legendDrawer .card-layers{ flex:none; min-height:0 }
+.legendDrawer .legendItem{ padding:6px 8px; gap:9px }
+.legendDrawer .legendMeta{ font-size:10.5px }
+.drawerPanel::-webkit-scrollbar,
+.legendDrawer .drawerScroll::-webkit-scrollbar{ width:4px }
+.drawerPanel::-webkit-scrollbar-thumb,
+.legendDrawer .drawerScroll::-webkit-scrollbar-thumb{
+  background:#d4d4d8; border-radius:999px;
+}
+body.dark .drawerPanel::-webkit-scrollbar-thumb,
+body.dark .legendDrawer .drawerScroll::-webkit-scrollbar-thumb{ background:#3f3f46 }
+
+/* Status aktif opsi rute (dipakai oleh selectRoute di app.js) */
+.route-btn.route-active-1{ border-color:#86efac; background:rgba(236,253,245,.35) }
+.route-btn.route-active-2{ border-color:#fcd34d; background:rgba(255,251,235,.35) }
+.route-btn.route-active-3{ border-color:#7dd3fc; background:rgba(240,249,255,.35) }
+body.dark .route-btn.route-active-1{
+  border-color:oklch(0.72 0.14 162); background:oklch(0.32 0.04 162 / .35);
+}
+body.dark .route-btn.route-active-2{
+  border-color:oklch(0.78 0.13 75); background:oklch(0.33 0.04 75 / .35);
+}
+body.dark .route-btn.route-active-3{
+  border-color:oklch(0.72 0.11 220); background:oklch(0.33 0.04 220 / .35);
+}

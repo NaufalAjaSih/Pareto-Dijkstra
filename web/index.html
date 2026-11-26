@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PARETOPATH — Pareto Dijkstra · Grid 20×20</title>
+<title>PARETOPATH — Pareto Dijkstra · Grid 100×100</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23FFB454' d='M12 2l4 8-4 12-4-12z'/></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,18 +24,18 @@
     <div class="hudCard">
       <div class="hudHead">
         <h1 class="hudTitle">PARETOPATH</h1>
-        <span id="gridBadge" class="hudBadge">20×20</span>
+        <span id="gridBadge" class="hudBadge">100×100</span>
       </div>
       <p id="chipLayer" class="hudSub">
         <span class="hudDot"></span>
-        <span id="hudSubtitle">Peta Fiktif · <strong>Grid 20×20</strong></span>
+        <span id="hudSubtitle">Peta Fiktif · <strong>Grid 100×100</strong></span>
       </p>
     </div>
   </div>
 
   <!-- Kanvas Peta -->
   <div id="mapWrap">
-    <canvas id="cv" aria-label="Peta grid Pareto Dijkstra"></canvas>
+    <canvas id="cv" aria-label="Peta grid Pareto Dijkstra 100×100"></canvas>
   </div>
 
   <!-- HUD Kiri Bawah: Kompas & Skala -->
@@ -55,12 +55,21 @@
 
     <div id="scaleBox" title="Skala peta">
       <div class="bar"></div>
-      <div class="lbl">1 sel</div>
+      <div class="lbl">100 m</div>
     </div>
   </div>
 
   <!-- TOP BAR KONTROL -->
   <div id="panelDock" class="topControlBar">
+    <button id="btnToggleRoutes" class="barBtn flex-1" type="button" aria-label="Buka Rekomendasi Rute" title="Panel Rute (Pareto Dijkstra)">
+      <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19L10 13L15 17L20 5"/>
+        <circle cx="4" cy="19" r="2" fill="currentColor"/>
+        <circle cx="20" cy="5" r="2" fill="currentColor"/>
+      </svg>
+      <span>Rute</span>
+    </button>
+
     <button id="btnToggleLegend" class="barBtn flex-1" type="button" aria-label="Buka Legenda Peta" title="Panel Legenda Peta">
       <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="7" height="7" rx="1.5"/>
@@ -69,14 +78,6 @@
         <rect x="14" y="14" width="7" height="7" rx="1.5"/>
       </svg>
       <span>Legenda</span>
-    </button>
-
-    <button id="btnFit" class="barBtn flex-1" type="button" aria-label="Pusatkan Peta" title="Pusatkan Peta">
-      <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
-        <circle cx="12" cy="12" r="3"/>
-      </svg>
-      <span>Pusatkan</span>
     </button>
 
     <button id="btnToggleTheme" class="barBtn squareBtn" type="button" aria-label="Ganti Tema" title="Ganti Tema (Terang / Gelap)">
@@ -90,15 +91,132 @@
     </button>
   </div>
 
-  <!-- PANEL LEGENDA PETA -->
-  <aside id="legendSidebar" class="drawerPanel w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Legenda Peta">
+  <!-- PANEL 1: RUTE (DUMMY) -->
+  <aside id="routeSidebar" class="drawerPanel w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Pareto Dijkstra">
+    <div class="card-header w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 flex-none">
+      <div class="flex items-center justify-between">
+        <h1 class="font-semibold text-base tracking-tight text-zinc-900">
+          Pareto Dijkstra
+        </h1>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-zinc-500">3 Rute Optimal</span>
+          <button id="routeCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel rute" title="Tutup panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 6 6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-500 mt-0.5">
+        Titik <span class="font-medium text-zinc-800">A → F</span> · Optimasi waktu dan biaya
+      </p>
+    </div>
+
+    <div class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none">
+      <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400">
+        <span>Opsi Rute</span>
+        <span>Waktu · Biaya</span>
+      </div>
+
+      <button type="button" data-route="0" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-emerald-300 bg-emerald-50/35">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-zinc-900">Rute 1</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">Tercepat</span>
+          </div>
+          <span class="text-xs font-semibold tabular-nums text-zinc-800">12 mnt · Rp 18rb</span>
+        </div>
+        <p class="text-xs text-zinc-500 mt-1">A → B → D → F</p>
+      </button>
+
+      <button type="button" data-route="1" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-transparent hover:bg-zinc-50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-zinc-900">Rute 2</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800">Seimbang</span>
+          </div>
+          <span class="text-xs font-medium text-zinc-700 tabular-nums">16 mnt · Rp 11rb</span>
+        </div>
+        <p class="text-xs text-zinc-500 mt-1">A → C → D → F</p>
+      </button>
+
+      <button type="button" data-route="2" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-transparent hover:bg-zinc-50">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-zinc-900">Rute 3</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-800">Termurah</span>
+          </div>
+          <span class="text-xs font-medium text-zinc-700 tabular-nums">24 mnt · Rp 6rb</span>
+        </div>
+        <p class="text-xs text-zinc-500 mt-1">A → C → E → F</p>
+      </button>
+    </div>
+
+    <div class="card-tradeoff w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 space-y-3 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-900">Perbandingan Trade-off</span>
+          <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">
+            Rute 1 · Tercepat
+          </span>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <div id="bar-group-0" class="space-y-1 transition-opacity">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-medium text-zinc-800">Rute 1</span>
+              <span class="text-zinc-500 tabular-nums">12 mnt / Rp 18rb</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-300 rounded-full" style="width: 50%"></div></div>
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 100%"></div></div>
+            </div>
+          </div>
+
+          <div id="bar-group-1" class="space-y-1 opacity-40 transition-opacity">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-medium text-zinc-800">Rute 2</span>
+              <span class="text-zinc-500 tabular-nums">16 mnt / Rp 11rb</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-amber-300 rounded-full" style="width: 67%"></div></div>
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 61%"></div></div>
+            </div>
+          </div>
+
+          <div id="bar-group-2" class="space-y-1 opacity-40 transition-opacity">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-medium text-zinc-800">Rute 3</span>
+              <span class="text-zinc-500 tabular-nums">24 mnt / Rp 6rb</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-sky-300 rounded-full" style="width: 100%"></div></div>
+              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 33%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-400 flex-none">
+        <span>Kiri: Waktu · Kanan: Biaya</span>
+        <span>Lebih pendek = hemat</span>
+      </div>
+    </div>
+
+    <button type="button" id="btnFitRoute" class="flex-none h-10 w-full rounded-xl border border-blue-400/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 text-sm font-medium text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] hover:from-blue-400 hover:to-blue-600 active:scale-[0.99] transition-all flex items-center justify-center cursor-pointer">
+      Pusatkan
+    </button>
+  </aside>
+
+  <!-- PANEL 2: LEGENDA & INFO PETA -->
+  <aside id="legendSidebar" class="drawerPanel legendDrawer w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Legenda Peta">
     <div class="card-header w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 flex-none">
       <div class="flex items-center justify-between">
         <h1 class="font-semibold text-base tracking-tight text-zinc-900">
           Legenda Peta
         </h1>
         <div class="flex items-center gap-2">
-          <span id="legendCount" class="text-xs font-medium text-zinc-500">5 Jenis</span>
+          <span id="legendCount" class="text-xs font-medium text-zinc-500">7 Jenis</span>
           <button id="legendCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel legenda" title="Tutup panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 6 6 6-6 6"/>
@@ -107,41 +225,39 @@
         </div>
       </div>
       <p id="legendSubtitle" class="text-xs text-zinc-500 mt-0.5">
-        Grid <span class="font-medium text-zinc-800">20×20</span> · Jenis kotak pada peta
+        Grid <span class="font-medium text-zinc-800">100×100</span> · Bobot tiap jenis kotak
       </p>
     </div>
 
-    <div class="card-layers w-full bg-white rounded-xl p-2 border border-zinc-200/70 flex-1 min-h-0 flex flex-col">
-      <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400 flex-none">
-        <span>Jenis Kotak</span>
-        <span>Jumlah</span>
+    <div class="drawerScroll w-full min-h-0 flex flex-col gap-1">
+      <div class="card-layers w-full bg-white rounded-xl p-2 border border-zinc-200/70 flex flex-col">
+        <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400 flex-none">
+          <span>Jenis Kotak</span>
+          <span>Jumlah</span>
+        </div>
+        <div id="legendList" class="layerPanelBody space-y-1 pr-0.5" role="list" aria-label="Legenda jenis kotak"></div>
       </div>
-      <div id="legendList" class="layerPanelBody flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5" role="list" aria-label="Legenda jenis kotak"></div>
+
+      <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-zinc-900">Informasi Peta</span>
+          <span id="infoBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">—</span>
+        </div>
+        <div id="mapInfo" class="infoGrid"></div>
+      </div>
+
+      <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-zinc-900">Detail Sel</span>
+          <span id="cellBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 tabular-nums">—</span>
+        </div>
+        <div id="cellDetail" class="text-[11px] text-zinc-500 leading-relaxed">
+          Arahkan kursor ke sel peta untuk melihat detail.
+        </div>
+      </div>
     </div>
 
-    <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
-      <div class="flex items-center justify-between text-xs">
-        <span class="font-semibold text-zinc-900">Informasi Peta</span>
-        <span id="infoBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">—</span>
-      </div>
-      <div id="mapInfo" class="infoGrid"></div>
-    </div>
-
-    <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
-      <div class="flex items-center justify-between text-xs">
-        <span class="font-semibold text-zinc-900">Detail Sel</span>
-        <span id="cellBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 tabular-nums">—</span>
-      </div>
-      <div id="cellDetail" class="text-[11px] text-zinc-500 leading-relaxed">
-        Arahkan kursor ke sel peta untuk melihat detail.
-      </div>
-    </div>
-
-    <button
-      type="button"
-      id="btnFitPanel"
-      class="flex-none h-10 w-full rounded-xl border border-blue-400/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 text-sm font-medium text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] hover:from-blue-400 hover:to-blue-600 active:scale-[0.99] transition-all flex items-center justify-center cursor-pointer"
-    >
+    <button type="button" id="btnFitLegend" class="flex-none h-10 w-full rounded-xl border border-blue-400/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 text-sm font-medium text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] hover:from-blue-400 hover:to-blue-600 active:scale-[0.99] transition-all flex items-center justify-center cursor-pointer">
       Pusatkan
     </button>
   </aside>
