@@ -23,8 +23,8 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
 - [ ] **F1-08** | `main.cpp`: Menu awal (muat peta, tampilkan peta, keluar) _(Level: 🟢 | Est: 3 jam | Butuh: F1-06, F1-07)_
 - [ ] **F1-09** | Gambar 3 peta uji kecil (file teks di folder `maps/`) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_  
        _(Syarat: 1 jalur lurus, 2 jalur beda jenis, 1 terputus rintangan)_
-- [ ] **F1-10** | Siapkan peta 100 x 100 pertama (jalur sudah ditentukan) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03 | PIC: Lead)_  
-       _(Syarat: Sebagian besar rintangan, ada koridor berbeda yang menciptakan trade-off rute)_
+- [x] **F1-10** | Siapkan peta 100 x 100 pertama (jalur sudah ditentukan) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03 | PIC: Lead)_  
+       _(Sudah selesai: `maps/map_01.txt` 100×100 hasil translasi peta web seed 20261124; 74,18% rintangan, koridor Tol/Arteri/Kampung/Tanjakan/Tikus, pratinjau terminal `tools/view_map.py` & web)_
 
 ## 4. Tampilan Web (Frontend)
 

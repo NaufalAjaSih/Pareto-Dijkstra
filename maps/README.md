@@ -1,0 +1,81 @@
+# Dokumentasi Peta Uji
+
+Direktori ini berisi file-file peta teks untuk evaluasi dan demonstrasi algoritma **Pareto-Dijkstra**.
+
+---
+
+## `maps/map_01.txt` — Peta Demo 100 × 100 (F1-10)
+
+Peta utama untuk demo Fase 1 yang berukuran **100 × 100** kotak (100 baris, masing-masing 100 karakter). Peta ini diterjemahkan langsung dari desain grid kota yang tampil di antarmuka web (`web/app.js` dengan seed `20261124`).
+
+### Format File
+- Format file adalah teks polos tanpa header koordinat.
+- Tepat **100 baris**, tiap baris berisi **100 karakter** (total 10.000 sel).
+- Baris mewakili sumbu `y` (baris 0 = paling utara / atas), kolom mewakili sumbu `x` (kolom 0 = paling barat / kiri).
+- Menggunakan tujuh karakter resmi yang telah dikunci di `src/types.h`:
+  - `#` : Rintangan (gedung, tanah, sungai, taman)
+  - `.` : Jalan biasa
+  - `T` : Jalan tol (ring road / arteri terluar)
+  - `A` : Jalan arteri (jalur utama pusat kota)
+  - `K` : Jalan kampung (zona perumahan)
+  - `S` : Jalan tikus (gang sempit)
+  - `U` : Tanjakan (jalan pintas berkontur)
+
+### Komposisi Sel
+Sesuai syarat F1-10 bahwa **sebagian besar kotak adalah rintangan**:
+
+| Simbol | Jenis Kotak | Jumlah Sel | Persentase | Bobot Satuan (Jarak, Waktu, Energi, Biaya) |
+|:------:|:------------|-----------:|-----------:|:------------------------------------------|
+| `#` | Rintangan | 7.418 | 74,18% | — *(Tidak dapat dilalui)* |
+| `S` | Jalan tikus | 983 | 9,83% | 1,0 km · 3,0 mnt · 150 Wh · Rp 600 |
+| `A` | Jalan arteri | 579 | 5,79% | 1,0 km · 1,0 mnt · 95 Wh · Rp 1.100 |
+| `.` | Jalan biasa | 409 | 4,09% | 1,0 km · 1,5 mnt · 110 Wh · Rp 800 |
+| `T` | Jalan tol | 396 | 3,96% | 1,0 km · 0,75 mnt · 85 Wh · Rp 1.500 |
+| `K` | Jalan kampung | 152 | 1,52% | 1,0 km · 2,4 mnt · 130 Wh · Rp 700 |
+| `U` | Tanjakan | 63 | 0,63% | 1,0 km · 2,0 mnt · 180 Wh · Rp 1.000 |
+| **Total** | | **10.000** | **100,00%** | |
+| **Dapat Dilalui** | | **2.582** | **25,82%** | |
+
+### Koridor & Trade-off Multiobjektif
+Jalur tidak dibuat acak, melainkan membentuk koridor-koridor penghubung dengan karakteristik biaya yang bertolak belakang:
+1. **Koridor Jalan Tol (`T`)**: Melingkari batas terluar kota (`x = 7`, `x = 86`, `y = 7`, `y = 82`). Koridor ini memiliki waktu tempuh tercepat (0,75 mnt/sel) dan konsumsi energi terendah (85 Wh/sel), tetapi dengan biaya tol tertinggi (Rp 1.500/sel).
+2. **Koridor Arteri Pusat (`A`)**: Membelah kota secara horizontal (`y = 28, 43, 65`) dan vertikal (`x = 29, 50, 70`). Menawarkan kecepatan tinggi dan biaya seimbang (1,0 mnt / Rp 1.100).
+3. **Koridor Jalan Kampung (`K`)**: Menghubungkan blok perumahan di barat dan tengah. Biaya lebih hemat (Rp 700/sel) namun lebih lambat (2,4 mnt/sel).
+4. **Koridor Jalan Tikus (`S`)**: Jaringan gang perkotaan yang padat. Biaya paling murah di antara semua jalan (Rp 600/sel), namun memakan waktu paling lama (3,0 mnt/sel) dan energi tinggi (150 Wh/sel).
+5. **Jalan Pintas Tanjakan (`U`)**: Jalan menanjak di sektor industri tenggara sebagai jalan pintas berenergi tinggi (180 Wh/sel).
+
+---
+
+## Cara Menampilkan dan Menggunakan
+
+### 1. Menampilkan di Terminal
+Gunakan tool visualisasi ANSI di terminal:
+```bash
+# Pratinjau potongan 60x30 dan tabel statistik
+python3 tools/view_map.py
+
+# Cetak seluruh grid 100x100 di terminal
+python3 tools/view_map.py --full
+
+# Cetak potongan koordinat tertentu (misal x=0..40, y=0..25)
+python3 tools/view_map.py --crop --x 0 --y 0 --w 40 --h 25
+
+# Hanya tampilkan statistik dan distribusi jenis kotak
+python3 tools/view_map.py --stats-only
+```
+
+### 2. Menampilkan di Web
+Buka `web/index.html` langsung di browser, atau jalankan server lokal:
+```bash
+cd web && python3 -m http.server 8000
+```
+- Peta otomatis menampilkan visual kota hasil terjemahan dengan sungai, taman, gedung, rambu, marka, dan kemacetan.
+- Buka panel **Lapisan** lalu nyalakan layer **Warna jenis kotak** untuk melihat overlay warna jenis kotak types.h langsung di grid.
+- Arahkan kursor ke sel mana pun untuk melihat koordinat, jenis kotak, dan 4 bobotnya di kartu **Detail Sel**.
+
+### 3. Regenerasi / Ekspor Ulang
+Jika sewaktu-waktu konfigurasi desain kota diperbarui di `web/app.js`:
+```bash
+node tools/export_map.js
+```
+Skrip ini akan mengekstrak state sel dari generator dan menulis ulang `maps/map_01.txt`.

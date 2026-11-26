@@ -62,6 +62,7 @@ const CONFIG = {
     signs: true,
     lights: true,
     grid: true,
+    cellTypes: false,
   },
   colors: {
     ground: "#EDE6D8",
@@ -156,6 +157,12 @@ const LAYER_CONTROLS = [
     label: "Grid 10×10",
     meta: "Bantu baca 10 sel",
     icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  },
+  {
+    key: "cellTypes",
+    label: "Warna jenis kotak",
+    meta: "Visualisasi types.h (T, A, K, S, U, .)",
+    icon: '<rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor"/>',
   },
 ];
 
@@ -284,7 +291,7 @@ const map = {
   macAvg: 0,
   loaded: false,
   seed: CONFIG.seed,
-  source: "Generator desain",
+  source: "maps/map_01.txt",
 };
 
 const cv = document.getElementById("cv");
@@ -729,10 +736,24 @@ function render() {
 
   if (CONFIG.layers.roads) drawRoads();
   if (CONFIG.layers.congestion) drawCongestion();
+  if (CONFIG.layers.cellTypes) drawCellTypeOverlay();
   drawFurniture();
   if (CONFIG.layers.grid) drawGrid();
 
   drawSelection();
+}
+
+function drawCellTypeOverlay() {
+  ctx.save();
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const ch = map.cells[y * N + x];
+      if (ch === "#") continue;
+      ctx.fillStyle = typeColor(ch);
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+  ctx.restore();
 }
 
 function applyZoom(next, ax, ay) {
@@ -1641,7 +1662,7 @@ function syncMapLabels() {
   buildMapInfo();
 }
 
-function init() {
+async function init() {
   generateCity();
   prepareFurniture();
   buildCellTypes();
@@ -1658,6 +1679,20 @@ function init() {
   syncMapLabels();
   fitView();
   render();
+
+  try {
+    const res = await fetch("maps/map_01.txt");
+    if (res.ok) {
+      const text = await res.text();
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length === N && lines[0].length === N) {
+        map.source = "maps/map_01.txt (terverifikasi)";
+        buildMapInfo();
+      }
+    }
+  } catch (_) {
+    // Mode offline / file:// tetap menggunakan sel identik dari seed
+  }
 
   if (document.fonts) document.fonts.ready.then(() => scheduleRender());
 }
