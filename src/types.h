@@ -1,6 +1,4 @@
-#pragma once
-
-// TODO: Define struct CostVector, Label, Graph, dll#ifndef TYPES_H
+#ifndef TYPES_H
 #define TYPES_H
 
 #include <string>
@@ -27,7 +25,6 @@ struct GridMap {
 
 // ============================================================
 // Karakter resmi jenis kotak (DIKUNCI - F1-03)
-// ============================================================
 // # = Rintangan
 // . = Jalan biasa
 // T = Jalan tol
@@ -35,10 +32,10 @@ struct GridMap {
 // K = Jalan kampung
 // S = Jalan tikus (sempit)
 // U = Tanjakan
+// ============================================================
 
 // ============================================================
 // Bobot final per jenis kotak (DIKUNCI oleh Lead - F1-03)
-// Asumsi tim. Harus disebutkan sebagai asumsi di laporan.
 // ============================================================
 
 // Jalan biasa (.)
