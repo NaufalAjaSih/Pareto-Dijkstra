@@ -1,16 +1,16 @@
 "use strict";
 
 /* ══════════════════════════════════════════════════════════════
-   PARETOPATH — Peta grid Pareto Dijkstra
+   PARETOPATH — Peta fiktif Pareto Dijkstra
    F1-11 :: shell UI, kanvas responsif, panel, dan tema
-   F1-12 :: peta grid 100×100 berwarna sesuai tipe types.h
+   F1-12 :: peta 100×100 hasil generator desain (seed 20261124)
    F1-13 :: legenda bobot, informasi peta, dan detail sel
-   Rute pada panel still dummy (placeholder F2).
+   Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
+   Rute pada panel masih dummy (placeholder F2).
    ══════════════════════════════════════════════════════════════ */
 
-const DEMO_SIZE = 100;
 const CELL_METERS = 10;
-const DEMO_SEED = 20261126;
+const MAP_SIZE = 100;
 
 /* Jenis kotak mengikuti src/types.h */
 const CELL_TYPES = {
@@ -50,43 +50,209 @@ const UNKNOWN_TYPE = {
   weight: null,
 };
 
-const cv = document.getElementById("cv");
-const ctx = cv.getContext("2d");
-const mapWrap = document.getElementById("mapWrap");
-const scaleBar = document.querySelector("#scaleBox .bar");
-const scaleLabel = document.querySelector("#scaleBox .lbl");
-
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 12;
-
-const map = {
-  width: DEMO_SIZE,
-  height: DEMO_SIZE,
-  cells: [],
-  counts: new Map(),
-  loaded: false,
-  source: "Demo 100×100",
+/* ─────────────────────────── KONFIGURASI DESAIN ─────────────── */
+const CONFIG = {
+  seed: 20261124,
+  grid: { size: MAP_SIZE, cellMeters: CELL_METERS },
+  layers: {
+    roads: true,
+    congestion: true,
+    markings: true,
+    crosswalks: true,
+    signs: true,
+    lights: true,
+    grid: true,
+  },
+  colors: {
+    ground: "#EDE6D8",
+    water: "#A6D3E8",
+    waterLine: "#B7DBEC",
+    park: ["#9CCB8E", "#96C488", "#A2D195"],
+    parkTree: "#6FA468",
+    zone: [
+      null,
+      "rgba(243,224,190,.55)",
+      "rgba(216,225,242,.65)",
+      "rgba(226,219,206,.80)",
+    ],
+    industrialHatch: "rgba(160,150,130,.28)",
+    buildings: [
+      ["#e3dccd", "#ddd5c4", "#e8e1d3"],
+      ["#e7d9bf", "#e2d2b4", "#ecdfc9"],
+      ["#dfe3ee", "#d7dcea", "#e4e7f2"],
+      ["#ded7c9", "#d8d0bf", "#e3ddcf"],
+    ],
+    traffic: [[47, 168, 114], [232, 179, 60], [226, 73, 59]],
+  },
+  roadClasses: [
+    { casing: "#c8bda6", fill: "#ffffff", casingWidth: 1.34, fillWidth: 1.06, trafficWidth: 0.60 },
+    { casing: "#cdc3ad", fill: "#fbf9f2", casingWidth: 0.94, fillWidth: 0.70, trafficWidth: 0.42 },
+    { casing: "#d3cbb8", fill: "#f2edde", casingWidth: 0.46, fillWidth: 0.30, trafficWidth: 0.22 },
+  ],
+  furniture: {
+    markingColor: "rgba(255,255,255,.85)",
+    crosswalkColor: "rgba(255,255,255,.90)",
+    signFill: "#ffffff",
+    signRing: "#d93a2f",
+    signText: "#2b2b2b",
+    lightBox: "rgba(11,20,27,.88)",
+    lightBoxStroke: "rgba(220,232,230,.55)",
+    lightRed: "#ff5a4e",
+    lightAmber: "#ffc14d",
+    lightGreen: "#39d98a",
+    gridLine: "rgba(11,20,27,.16)",
+    gridBorder: "rgba(11,20,27,.22)",
+  },
 };
 
-let hoveredCell = null;
-let selectedCell = null;
+const ROAD_CLASSES = CONFIG.roadClasses;
+const ROAD_PASSES = [
+  { colorKey: "casing", widthKey: "casingWidth" },
+  { colorKey: "fill", widthKey: "fillWidth" },
+];
+const ROAD_CLASS_LABELS = ["Arteri", "Kolektor", "Jalan tikus"];
+const ZONE_LABELS = ["Luar", "Perumahan", "Komersial", "Industri"];
 
-let W = 0;
-let H = 0;
-let cell = 0;
-let dpr = 1;
-let zoom = 1;
-let baseS = 0;
-let baseCell = 0;
-let mapW = 0;
-let mapH = 0;
-let tx = 0;
-let ty = 0;
-let renderFrame = 0;
+/* Kontrol lapisan peta — sama dengan desain */
+const LAYER_CONTROLS = [
+  {
+    key: "roads",
+    label: "Jalan",
+    meta: "Arteri · kolektor · tikus",
+    icon: '<path d="M6 21 9 3h6l3 18"/><path d="M10 8h4M9.5 12.5h5M9 17h6"/>',
+  },
+  {
+    key: "congestion",
+    label: "Kemacetan",
+    meta: "Kepadatan lalu lintas",
+    icon: '<path d="M5 16h14l-1.2-4.6A2 2 0 0 0 15.9 10H8.1a2 2 0 0 0-1.9 1.4L5 16Z"/><path d="M7 16v3M17 16v3"/><circle cx="8.5" cy="13.2" r=".7"/><circle cx="15.5" cy="13.2" r=".7"/>',
+  },
+  {
+    key: "markings",
+    label: "Marka jalan",
+    meta: "Garis tengah jalan",
+    icon: '<path d="M12 3v18" stroke-dasharray="3 3"/>',
+  },
+  {
+    key: "crosswalks",
+    label: "Zebra cross",
+    meta: "Zebra penyeberangan",
+    icon: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+  },
+  {
+    key: "signs",
+    label: "Rambu 30",
+    meta: "Batas zona perumahan",
+    icon: '<circle cx="12" cy="12" r="8"/><text x="12" y="15" text-anchor="middle" font-size="7.5" font-family="Outfit, sans-serif" font-weight="600" fill="currentColor" stroke="none">30</text>',
+  },
+  {
+    key: "lights",
+    label: "Lampu lalu lintas",
+    meta: "Simpang arteri",
+    icon: '<rect x="8" y="3" width="8" height="18" rx="3"/><circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/>',
+  },
+  {
+    key: "grid",
+    label: "Grid 10×10",
+    meta: "Bantu baca 10 sel",
+    icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  },
+];
 
-/* ─────────────────────────── UTIL DEMO ──────────────────────── */
-function mulberry32(seed) {
-  let a = seed >>> 0;
+/* Palet peta — light & dark, disalin dari desain */
+const MAP_PALETTE = {
+  light: {
+    ground: "#EDE6D8",
+    water: "#A6D3E8",
+    waterLine: "#B7DBEC",
+    park: ["#9CCB8E", "#96C488", "#A2D195"],
+    parkTree: "#6FA468",
+    zone: [
+      null,
+      "rgba(243,224,190,.55)",
+      "rgba(216,225,242,.65)",
+      "rgba(226,219,206,.80)",
+    ],
+    industrialHatch: "rgba(160,150,130,.28)",
+    buildings: [
+      ["#e3dccd", "#ddd5c4", "#e8e1d3"],
+      ["#e7d9bf", "#e2d2b4", "#ecdfc9"],
+      ["#dfe3ee", "#d7dcea", "#e4e7f2"],
+      ["#ded7c9", "#d8d0bf", "#e3ddcf"],
+    ],
+    traffic: [[47, 168, 114], [232, 179, 60], [226, 73, 59]],
+    roads: [
+      { casing: "#c8bda6", fill: "#ffffff" },
+      { casing: "#cdc3ad", fill: "#fbf9f2" },
+      { casing: "#d3cbb8", fill: "#f2edde" },
+    ],
+    furniture: {
+      markingColor: "rgba(255,255,255,.85)",
+      crosswalkColor: "rgba(255,255,255,.90)",
+      signFill: "#ffffff",
+      signRing: "#d93a2f",
+      signText: "#2b2b2b",
+      lightBox: "rgba(11,20,27,.88)",
+      lightBoxStroke: "rgba(220,232,230,.55)",
+      lightRed: "#ff5a4e",
+      lightAmber: "#ffc14d",
+      lightGreen: "#39d98a",
+      gridLine: "rgba(11,20,27,.16)",
+      gridBorder: "rgba(11,20,27,.22)",
+    },
+  },
+  dark: {
+    ground: "#1c1f26",
+    water: "#0d2535",
+    waterLine: "#102e44",
+    park: ["#162a1f", "#12271a", "#1a3024"],
+    parkTree: "#1f4a30",
+    zone: [
+      null,
+      "rgba(60,50,30,.55)",
+      "rgba(30,38,60,.65)",
+      "rgba(50,45,35,.80)",
+    ],
+    industrialHatch: "rgba(80,75,65,.28)",
+    buildings: [
+      ["#252830", "#22252d", "#282b34"],
+      ["#28272e", "#24222a", "#2c2a32"],
+      ["#232630", "#202330", "#272a36"],
+      ["#26252d", "#23222a", "#2a2831"],
+    ],
+    traffic: [[30, 100, 70], [140, 105, 35], [145, 45, 38]],
+    roads: [
+      { casing: "#3a3f4a", fill: "#4a5060" },
+      { casing: "#30353e", fill: "#3c404c" },
+      { casing: "#262a32", fill: "#2e3240" },
+    ],
+    furniture: {
+      markingColor: "rgba(180,190,210,.55)",
+      crosswalkColor: "rgba(180,190,210,.50)",
+      signFill: "#2e3240",
+      signRing: "#c0392b",
+      signText: "#e8ecf4",
+      lightBox: "rgba(10,12,18,.92)",
+      lightBoxStroke: "rgba(100,120,140,.45)",
+      lightRed: "#e84040",
+      lightAmber: "#e8a030",
+      lightGreen: "#28c070",
+      gridLine: "rgba(180,200,220,.08)",
+      gridBorder: "rgba(180,200,220,.13)",
+    },
+  },
+};
+
+/* ─────────────────────────── UTIL & STATE ───────────────────── */
+const N = CONFIG.grid.size;
+const idx = (x, y) => y * N + x;
+const inBounds = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const xOf = (i) => i % N;
+const yOf = (i) => (i / N) | 0;
+const hash = (i) => (i * 2654435761) >>> 0;
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+function mulberry32(a) {
   return function random() {
     a |= 0;
     a = (a + 0x6D2B79F5) | 0;
@@ -96,175 +262,413 @@ function mulberry32(seed) {
   };
 }
 
-function paintBlob(cells, cx, cy, rx, ry, char, rng, density = 0.8) {
-  const size = cells.length;
-  const y0 = Math.max(0, cy - ry);
-  const y1 = Math.min(size - 1, cy + ry);
-  const x0 = Math.max(0, cx - rx);
-  const x1 = Math.min(size - 1, cx + rx);
-
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const dx = (x - cx) / Math.max(1, rx);
-      const dy = (y - cy) / Math.max(1, ry);
-      const d = dx * dx + dy * dy;
-      if (d <= 1 && (d < 0.55 || rng() < density)) cells[y][x] = char;
-    }
-  }
-}
-
-function paintBrush(cells, x, y, width, char) {
-  const size = cells.length;
-  const half = Math.floor(width / 2);
-
-  for (let dy = -half; dy <= half; dy++) {
-    for (let dx = -half; dx <= half; dx++) {
-      const px = x + dx;
-      const py = y + dy;
-      if (px >= 0 && py >= 0 && px < size && py < size) cells[py][px] = char;
-    }
-  }
-}
-
-function paintVertical(cells, x, width, char) {
-  for (let y = 0; y < cells.length; y++) paintBrush(cells, x, y, width, char);
-}
-
-function paintHorizontal(cells, y, width, char) {
-  for (let x = 0; x < cells.length; x++) paintBrush(cells, x, y, width, char);
-}
-
-function paintLine(cells, x1, y1, x2, y2, width, char) {
-  let x = x1;
-  let y = y1;
-  const dx = Math.abs(x2 - x1);
-  const sx = x1 < x2 ? 1 : -1;
-  const dy = -Math.abs(y2 - y1);
-  const sy = y1 < y2 ? 1 : -1;
-  let err = dx + dy;
-
-  while (true) {
-    paintBrush(cells, x, y, width, char);
-    if (x === x2 && y === y2) break;
-    const e2 = 2 * err;
-    if (e2 >= dy) { err += dy; x += sx; }
-    if (e2 <= dx) { err += dx; y += sy; }
-  }
-}
-
-/* Peta demo 100×100 sampai generator C++ menghasilkan map.json final. */
-function generateDemoCells() {
-  const cells = Array.from({ length: DEMO_SIZE }, () => new Array(DEMO_SIZE).fill("."));
-  const rng = mulberry32(DEMO_SEED);
-
-  const blobs = [
-    ["K", 9, 4, 9, 0.82],
-    ["S", 11, 3, 6, 0.80],
-    ["U", 3, 4, 7, 0.78],
-    ["#", 18, 3, 8, 0.84],
-  ];
-
-  for (const [char, count, minR, maxR, density] of blobs) {
-    for (let i = 0; i < count; i++) {
-      const cx = 3 + Math.floor(rng() * (DEMO_SIZE - 6));
-      const cy = 3 + Math.floor(rng() * (DEMO_SIZE - 6));
-      const rx = minR + Math.floor(rng() * (maxR - minR + 1));
-      const ry = minR + Math.floor(rng() * (maxR - minR + 1));
-      paintBlob(cells, cx, cy, rx, ry, char, rng, density);
-    }
-  }
-
-  // Jaringan arteri utama
-  for (const x of [16, 34, 52, 70, 88]) paintVertical(cells, x, 2, "A");
-  for (const y of [18, 36, 54, 72, 90]) paintHorizontal(cells, y, 2, "A");
-
-  // Tol diagonal + satu koridor horizontal
-  paintLine(cells, 2, 97, 97, 2, 2, "T");
-  paintHorizontal(cells, 63, 2, "T");
-
-  // Pastikan semua tipe hadir walau blob saling menimpa
-  const fallback = {
-    "#": [2, 2], ".": [0, 0], "T": [98, 98], "A": [5, 5],
-    "K": [4, 95], "S": [96, 5], "U": [92, 12],
+function debounce(fn, ms) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
   };
-  const present = new Set(cells.flat());
-  for (const char of CELL_ORDER) {
-    if (present.has(char)) continue;
-    const [x, y] = fallback[char];
-    cells[y][x] = char;
-  }
-
-  return cells;
 }
 
-/* ─────────────────────────── DATA PETA ──────────────────────── */
-function parseMapPayload(data) {
-  const raw = data?.cells ?? data?.grid;
-  if (!Array.isArray(raw)) return null;
+let TYPE, ROAD, CLS, ZONE, MAC;
+let riverX = [];
+let VXS = [], HYS = [], KX = [], KY = [];
+const FURNITURE = { lights: [], signs: [], crosswalks: [] };
 
-  let rows = null;
+const map = {
+  width: MAP_SIZE,
+  height: MAP_SIZE,
+  cells: [],
+  counts: new Map(),
+  roadCount: 0,
+  macAvg: 0,
+  loaded: false,
+  seed: CONFIG.seed,
+  source: "Generator desain",
+};
 
-  if (raw.length === DEMO_SIZE && typeof raw[0] === "string") {
-    rows = raw.map((row) => row.split(""));
-  } else if (raw.length === DEMO_SIZE && Array.isArray(raw[0])) {
-    rows = raw.map((row) => row.map((value) => String(value)));
-  } else if (raw.length === DEMO_SIZE * DEMO_SIZE && typeof raw[0] === "string") {
-    rows = [];
-    for (let i = 0; i < DEMO_SIZE; i++) {
-      rows.push(raw.slice(i * DEMO_SIZE, (i + 1) * DEMO_SIZE));
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const mapWrap = document.getElementById("mapWrap");
+const scaleBar = document.querySelector("#scaleBox .bar");
+const scaleLabel = document.querySelector("#scaleBox .lbl");
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 8;
+
+let hoveredCell = null;
+let selectedCell = null;
+
+let W = 0;
+let H = 0;
+let S = 0;
+let cell = 0;
+let dpr = 1;
+let zoom = 1;
+let tx = 0;
+let ty = 0;
+let renderFrame = 0;
+let isDarkTheme = false;
+
+/* ─────────────────────────── GENERATOR DESAIN ───────────────── */
+/* Seed, geometri, dan aturan pembangkitan disamakan dengan
+   /map-desain/map.js agar kota yang tampil identik. */
+function generateCity() {
+  const R = mulberry32(CONFIG.seed);
+  const cells = N * N;
+
+  TYPE = new Uint8Array(cells); // 0 tanah · 2 air · 3 taman
+  ROAD = new Uint8Array(cells); // jaringan jalan grid
+  CLS = new Int8Array(cells).fill(-1); // 0 arteri · 1 kolektor · 2 tikus
+  ZONE = new Uint8Array(cells); // 0 luar · 1 perumahan · 2 komersial · 3 industri
+  MAC = new Float32Array(cells); // tingkat kemacetan per sel jalan
+  riverX = new Array(N);
+
+  generateRiver(R);
+  generateParks();
+  const blocks = generateRoadNetwork(R);
+  generateZones(blocks, R);
+  generateTraffic();
+}
+
+function generateRiver(R) {
+  const base = 56 + Math.floor(R() * 10);
+  const phase = R() * 6.28;
+
+  for (let y = 0; y < N; y++) {
+    const cx = Math.max(3, Math.min(N - 4,
+      Math.round(base + 7 * Math.sin(y * 0.075 + phase) + 3 * Math.sin(y * 0.21 + phase * 2))
+    ));
+    riverX[y] = cx;
+
+    for (let dx = -1; dx <= 1; dx++) {
+      const x = cx + dx;
+      if (inBounds(x, y)) TYPE[idx(x, y)] = 2;
     }
   }
-
-  if (!rows || rows.length !== DEMO_SIZE || rows.some((row) => row.length !== DEMO_SIZE)) {
-    return null;
-  }
-
-  return rows.map((row) => row.map((char) => (CELL_TYPES[char] ? char : "#")));
 }
 
-async function loadMapData() {
-  map.cells = generateDemoCells();
-  map.width = DEMO_SIZE;
-  map.height = DEMO_SIZE;
-  map.source = "Demo 100×100";
+function generateParks() {
+  const G = mulberry32(CONFIG.seed ^ 0x5EED);
 
-  try {
-    const response = await fetch("data/map.json", { cache: "no-store" });
-    if (response.ok) {
-      const data = await response.json();
-      const parsed = parseMapPayload(data);
-      if (parsed) {
-        map.cells = parsed;
-        map.source = "map.json";
-      } else {
-        console.info("map.json bukan grid 100×100 bertipe types.h; memakai peta demo.");
+  for (let gy = 0; gy < 4; gy++) {
+    for (let gx = 0; gx < 4; gx++) {
+      if (G() < 0.42) continue;
+
+      const px = Math.round((gx + 0.5) * N / 4 + (G() - 0.5) * 10);
+      const py = Math.round((gy + 0.5) * N / 4 + (G() - 0.5) * 10);
+      const rx = 2 + Math.floor(G() * 3.6);
+      const ry = 2 + Math.floor(G() * 3.6);
+
+      if (px - rx < 1 || px + rx >= N - 1 || py - ry < 1 || py + ry >= N - 1) continue;
+      if (Math.abs(px - riverX[py]) < rx + 3) continue;
+
+      for (let dy = -ry; dy <= ry; dy++) {
+        for (let dx = -rx; dx <= rx; dx++) {
+          const d = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+          if (d > 0.80 + G() * 0.38) continue;
+          const x = px + dx, y = py + dy;
+          if (inBounds(x, y) && TYPE[idx(x, y)] === 0) TYPE[idx(x, y)] = 3;
+        }
       }
     }
-  } catch (error) {
-    console.info("map.json belum tersedia; memakai peta demo 100×100.", error);
   }
-
-  recountCells();
-  map.loaded = true;
 }
 
-function recountCells() {
-  const counts = new Map();
-  for (const row of map.cells) {
-    for (const char of row) {
-      counts.set(char, (counts.get(char) || 0) + 1);
+function generateRoadNetwork(R) {
+  VXS = []; HYS = []; KX = []; KY = [];
+
+  // arteri
+  let x = 4 + Math.floor(R() * 6);
+  while (x < N - 3) {
+    VXS.push(x);
+    x += 15 + Math.floor(R() * 8);
+  }
+
+  let y = 4 + Math.floor(R() * 6);
+  while (y < N - 3) {
+    HYS.push(y);
+    y += 15 + Math.floor(R() * 8);
+  }
+
+  const carve = (xx, yy, cls) => {
+    if (!inBounds(xx, yy)) return;
+    const i = idx(xx, yy);
+    ROAD[i] = 1;
+    if (CLS[i] < 0 || cls < CLS[i]) CLS[i] = cls;
+  };
+
+  VXS.forEach((vx) => { for (let yy = 0; yy < N; yy++) carve(vx, yy, 0); });
+  HYS.forEach((hy) => { for (let xx = 0; xx < N; xx++) carve(xx, hy, 0); });
+
+  // kolektor
+  for (let i = 0; i < VXS.length - 1; i++) {
+    if (R() < 0.62) {
+      const m = Math.round((VXS[i] + VXS[i + 1]) / 2) + Math.floor(R() * 3) - 1;
+      if (m > 0 && m < N) {
+        KX.push(m);
+        for (let yy = 0; yy < N; yy++) carve(m, yy, 1);
+      }
     }
   }
+
+  for (let i = 0; i < HYS.length - 1; i++) {
+    if (R() < 0.62) {
+      const m = Math.round((HYS[i] + HYS[i + 1]) / 2) + Math.floor(R() * 3) - 1;
+      if (m > 0 && m < N) {
+        KY.push(m);
+        for (let xx = 0; xx < N; xx++) carve(xx, m, 1);
+      }
+    }
+  }
+
+  // blok + jalan tikus
+  const LX = [-1, ...VXS, ...KX, N].sort((a, b) => a - b);
+  const LY = [-1, ...HYS, ...KY, N].sort((a, b) => a - b);
+  const blocks = [];
+
+  for (let i = 0; i < LX.length - 1; i++) {
+    for (let j = 0; j < LY.length - 1; j++) {
+      const x0 = LX[i], x1 = LX[i + 1];
+      const y0 = LY[j], y1 = LY[j + 1];
+      const w = x1 - x0 - 1, h = y1 - y0 - 1;
+      const block = { x0, x1, y0, y1, w, h };
+      blocks.push(block);
+      if (w < 7 || h < 7) continue;
+
+      const carveAlley = (xx, yy) => {
+        if (!inBounds(xx, yy)) return;
+        const i = idx(xx, yy);
+        if (TYPE[i] === 0 && !ROAD[i]) {
+          ROAD[i] = 1;
+          CLS[i] = 2;
+        }
+      };
+
+      const nv = (w >= 13 && R() < 0.8) ? 2 : (R() < 0.7 ? 1 : 0);
+      for (let k = 0; k < nv; k++) {
+        const tx = x0 + 2 + Math.floor(R() * (w - 3));
+        for (let yy = y0 + 1; yy < y1; yy++) carveAlley(tx, yy);
+      }
+
+      const nh = (h >= 13 && R() < 0.7) ? 2 : (R() < 0.6 ? 1 : 0);
+      for (let k = 0; k < nh; k++) {
+        const ty = y0 + 2 + Math.floor(R() * (h - 3));
+        for (let xx = x0 + 1; xx < x1; xx++) carveAlley(xx, ty);
+      }
+    }
+  }
+
+  return blocks;
+}
+
+function generateZones(blocks, R) {
+  for (const b of blocks) {
+    const cx = (b.x0 + b.x1) / 2;
+    const cy = (b.y0 + b.y1) / 2;
+
+    let distance = 1e9;
+    VXS.forEach((v) => { distance = Math.min(distance, Math.abs(v - cx)); });
+    HYS.forEach((h) => { distance = Math.min(distance, Math.abs(h - cy)); });
+
+    let zone = 1;
+    if (cx > N * 0.72 && cy > N * 0.72 && R() < 0.9) zone = 3;
+    else if (distance <= 9 && R() < 0.75) zone = 2;
+
+    for (let xx = Math.max(0, b.x0); xx < Math.min(N, b.x1); xx++) {
+      for (let yy = Math.max(0, b.y0); yy < Math.min(N, b.y1); yy++) {
+        ZONE[idx(xx, yy)] = zone;
+      }
+    }
+  }
+}
+
+function generateTraffic() {
+  const C = mulberry32(CONFIG.seed ^ 0xC0FFEE);
+
+  const hotspots = [];
+  for (let h = 0; h < 7; h++) {
+    hotspots.push([
+      VXS[Math.floor(C() * VXS.length)],
+      HYS[Math.floor(C() * HYS.length)],
+      0.35 + C() * 0.40,
+    ]);
+  }
+
+  for (let i = 0; i < N * N; i++) {
+    if (!ROAD[i]) continue;
+
+    const cx = xOf(i), cy = yOf(i), cls = CLS[i];
+    let level = cls === 0 ? 0.30 : cls === 1 ? 0.20 : 0.06;
+    if (ZONE[i] === 2) level += 0.18;
+
+    for (const [hx, hy, strength] of hotspots) {
+      const d2 = (cx - hx) ** 2 + (cy - hy) ** 2;
+      level += strength * Math.exp(-d2 / 90);
+    }
+
+    level += (C() - 0.5) * 0.12;
+    MAC[i] = clamp01(level);
+  }
+}
+
+/* ─────────────────────── PERABOT JALAN (LAPIS 3) ────────────── */
+function prepareFurniture() {
+  const rng = mulberry32(CONFIG.seed ^ 0xF0CADE);
+  const dist2 = (a, b) => {
+    const dx = xOf(a) - xOf(b), dy = yOf(a) - yOf(b);
+    return dx * dx + dy * dy;
+  };
+
+  // 1 · lampu lalu lintas di persimpangan arteri × arteri
+  const lightCandidates = [];
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = idx(x, y);
+      if (ROAD[i] !== 1 || CLS[i] !== 0) continue;
+
+      const horizontalArterial =
+        axisHasClass(x, y, 1, 0, 0) && axisHasClass(x, y, -1, 0, 0);
+      const verticalArterial =
+        axisHasClass(x, y, 0, 1, 0) && axisHasClass(x, y, 0, -1, 0);
+
+      if (horizontalArterial && verticalArterial) lightCandidates.push(i);
+    }
+  }
+  FURNITURE.lights = pickSpots(lightCandidates, 7, 20, rng);
+
+  // 2 · zebra cross di segmen lurus arteri/kolektor
+  const crosswalkCandidates = [];
+  for (let y = 1; y < N - 1; y++) {
+    for (let x = 1; x < N - 1; x++) {
+      const i = idx(x, y);
+      if (ROAD[i] !== 1 || CLS[i] < 0 || CLS[i] > 1) continue;
+
+      const horizontal = isRoad(x - 1, y) && isRoad(x + 1, y);
+      const vertical = isRoad(x, y - 1) && isRoad(x, y + 1);
+      if (horizontal === vertical) continue;
+
+      crosswalkCandidates.push(i);
+    }
+  }
+  FURNITURE.crosswalks = pickSpots(crosswalkCandidates, 10, 12, rng, (i, picked) =>
+    picked.every((j) => dist2(i, j) >= 12 * 12) &&
+    FURNITURE.lights.every((j) => dist2(i, j) >= 3 * 3)
+  );
+
+  // 3 · rambu zona 30 di batas zona perumahan
+  const signCandidates = [];
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = idx(x, y);
+      if (ROAD[i] !== 1 || ZONE[i] !== 1) continue;
+
+      const onBoundary = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        if (!inBounds(x + dx, y + dy)) return false;
+        const j = idx(x + dx, y + dy);
+        return ROAD[j] === 1 && ZONE[j] !== 1;
+      });
+      if (onBoundary) signCandidates.push(i);
+    }
+  }
+  FURNITURE.signs = pickSpots(signCandidates, 14, 9, rng, (i, picked) =>
+    picked.every((j) => dist2(i, j) >= 9 * 9) &&
+    FURNITURE.lights.every((j) => dist2(i, j) >= 3 * 3) &&
+    FURNITURE.crosswalks.every((j) => dist2(i, j) >= 2 * 2)
+  );
+}
+
+function axisHasClass(x, y, dx, dy, cls) {
+  const nx = x + dx, ny = y + dy;
+  return isRoad(nx, ny) && CLS[idx(nx, ny)] === cls;
+}
+
+function pickSpots(candidates, count, minDist, rng, isAllowed = () => true) {
+  const pool = candidates.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  const picked = [];
+  for (const i of pool) {
+    if (picked.length >= count) break;
+
+    const x = xOf(i), y = yOf(i);
+    const tooClose = picked.some((j) => {
+      const dx = x - xOf(j), dy = y - yOf(j);
+      return dx * dx + dy * dy < minDist * minDist;
+    });
+    if (tooClose || !isAllowed(i, picked)) continue;
+
+    picked.push(i);
+  }
+  return picked;
+}
+
+function isRoad(x, y) {
+  return inBounds(x, y) && ROAD[idx(x, y)] === 1;
+}
+
+/* ─────────────────────── TIPE KOTAK types.h ─────────────────── */
+/* Sel jalan dipetakan ke tujuh tipe resmi; area non-jalan (air,
+   taman, bangunan) menjadi rintangan. Seed tidak diubah. */
+function buildCellTypes() {
+  const out = new Array(N * N).fill("#");
+  const counts = new Map();
+  let roadCount = 0;
+  let macSum = 0;
+
+  const bump = (ch) => counts.set(ch, (counts.get(ch) || 0) + 1);
+
+  for (let i = 0; i < N * N; i++) {
+    let ch = "#";
+
+    if (ROAD[i] === 1 && CLS[i] >= 0) {
+      roadCount++;
+      macSum += MAC[i];
+
+      const cls = CLS[i];
+      const x = xOf(i), y = yOf(i);
+
+      if (cls === 0) {
+        // arteri terluar dijadikan koridor tol, arteri dalam tetap arteri
+        const outer =
+          (VXS.length > 0 && (x === VXS[0] || x === VXS[VXS.length - 1])) ||
+          (HYS.length > 0 && (y === HYS[0] || y === HYS[HYS.length - 1]));
+        ch = outer ? "T" : "A";
+      } else if (cls === 1) {
+        ch = ZONE[i] === 1 ? "K" : ".";
+      } else {
+        ch = ZONE[i] === 3 ? "U" : "S";
+      }
+    }
+
+    out[i] = ch;
+    bump(ch);
+  }
+
+  // Pastikan ketujuh tipe resmi hadir walau zona tidak menghasilkannya.
+  const fallbackClass = { ".": 1, "K": 1, "U": 2, "S": 2, "A": 0, "T": 0 };
+  for (const ch of CELL_ORDER) {
+    if (ch === "#" || counts.get(ch)) continue;
+
+    const wantedClass = fallbackClass[ch];
+    for (let i = 0; i < N * N; i++) {
+      if (ROAD[i] !== 1 || CLS[i] !== wantedClass || out[i] === ch) continue;
+      const prev = out[i];
+      out[i] = ch;
+      counts.set(prev, (counts.get(prev) || 0) - 1);
+      counts.set(ch, 1);
+      break;
+    }
+  }
+
+  map.cells = out;
   map.counts = counts;
-}
-
-function typeInfo(char) {
-  return CELL_TYPES[char] || UNKNOWN_TYPE;
-}
-
-function typeColor(char) {
-  const info = typeInfo(char);
-  return isDarkTheme ? info.dark : info.light;
+  map.roadCount = roadCount;
+  map.macAvg = roadCount ? macSum / roadCount : 0;
+  map.loaded = true;
 }
 
 /* ─────────────────────────── KANVAS ─────────────────────────── */
@@ -280,36 +684,17 @@ function setWorldTransform() {
   ctx.setTransform(dpr, 0, 0, dpr, tx * dpr, ty * dpr);
 }
 
-function computeGeometry() {
-  cell = baseCell * zoom;
-  mapW = map.width * cell;
-  mapH = map.height * cell;
-}
-
-function clampView() {
-  computeGeometry();
-
-  if (mapW <= W) tx = (W - mapW) / 2;
-  else tx = Math.min(0, Math.max(W - mapW, tx));
-
-  if (mapH <= H) ty = (H - mapH) / 2;
-  else ty = Math.min(0, Math.max(H - mapH, ty));
-}
-
 function resize() {
   W = window.innerWidth;
   H = window.innerHeight;
   dpr = Math.min(2, window.devicePixelRatio || 1);
 
-  const pad = Math.min(72, Math.min(W, H) * 0.09);
-  baseS = Math.max(240, Math.min(W, H) - pad * 2);
-  baseCell = baseS / Math.max(map.width, map.height);
+  S = Math.max(W, H) * zoom;
+  cell = S / N;
 
+  tx = Math.round((W - S) / 2);
+  ty = Math.round((H - S) / 2);
   clampView();
-  if (zoom === 1) {
-    tx = (W - mapW) / 2;
-    ty = (H - mapH) / 2;
-  }
 
   mapWrap.style.width = W + "px";
   mapWrap.style.height = H + "px";
@@ -319,129 +704,37 @@ function resize() {
   render();
 }
 
+function clampView() {
+  tx = Math.min(0, Math.max(W - S, tx));
+  ty = Math.min(0, Math.max(H - S, ty));
+}
+
 function clearCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
 }
 
 function render() {
+  if (!map.loaded) return;
+
   clearCanvas();
   setWorldTransform();
+  ctx.lineCap = "round";
 
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, .38)";
-  ctx.shadowBlur = Math.max(18, Math.min(48, cell * 6));
-  ctx.fillStyle = isDarkTheme ? "#1c1f26" : "#EDE6D8";
-  ctx.fillRect(0, 0, mapW, mapH);
-  ctx.restore();
+  drawGround();
+  drawZones();
+  drawTerrain();
+  drawRiver();
+  drawBuildings();
 
-  drawCells();
+  if (CONFIG.layers.roads) drawRoads();
+  if (CONFIG.layers.congestion) drawCongestion();
+  drawFurniture();
+  if (CONFIG.layers.grid) drawGrid();
+
   drawSelection();
-
-  ctx.strokeStyle = isDarkTheme ? "rgba(180,200,220,.18)" : "rgba(11,20,27,.22)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, mapW - 1, mapH - 1);
 }
 
-function drawCells() {
-  if (!map.loaded || map.cells.length !== map.height) return;
-
-  const showLabels = cell >= 26;
-  const showHatch = cell >= 7;
-  const fontSize = Math.max(7, Math.min(15, cell * 0.42));
-
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      const char = map.cells[y][x];
-      const px = x * cell;
-      const py = y * cell;
-
-      ctx.fillStyle = typeColor(char);
-      ctx.fillRect(px, py, cell, cell);
-
-      if (char === "#" && showHatch) drawBlockedHatch(px, py);
-
-      if (showLabels && char !== ".") {
-        ctx.fillStyle = isDarkTheme ? "rgba(255,255,255,.72)" : "rgba(11,20,27,.46)";
-        ctx.font = `600 ${fontSize}px 'Outfit', sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(char, px + cell / 2, py + cell / 2 + 0.5);
-      }
-    }
-  }
-
-  ctx.strokeStyle = isDarkTheme ? "rgba(180,200,220,.10)" : "rgba(11,20,27,.10)";
-  ctx.lineWidth = Math.max(0.35, Math.min(1, cell * 0.04));
-  ctx.beginPath();
-  for (let x = 0; x <= map.width; x++) {
-    ctx.moveTo(x * cell, 0);
-    ctx.lineTo(x * cell, mapH);
-  }
-  for (let y = 0; y <= map.height; y++) {
-    ctx.moveTo(0, y * cell);
-    ctx.lineTo(mapW, y * cell);
-  }
-  ctx.stroke();
-}
-
-function drawBlockedHatch(px, py) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(px, py, cell, cell);
-  ctx.clip();
-
-  ctx.strokeStyle = isDarkTheme ? "rgba(180,190,210,.14)" : "rgba(90,80,60,.16)";
-  ctx.lineWidth = Math.max(0.6, cell * 0.035);
-  ctx.beginPath();
-  for (let offset = -cell; offset < cell * 2; offset += Math.max(4, cell * 0.22)) {
-    ctx.moveTo(px + offset, py + cell);
-    ctx.lineTo(px + offset + cell, py);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawSelection() {
-  const highlight = (target, color, width) => {
-    if (!target) return;
-
-    const px = target.x * cell;
-    const py = target.y * cell;
-
-    ctx.fillStyle = "rgba(37,99,235,.10)";
-    ctx.fillRect(px, py, cell, cell);
-
-    const inset = Math.max(1, cell * 0.04);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.strokeRect(px + inset, py + inset, cell - inset * 2, cell - inset * 2);
-  };
-
-  if (hoveredCell) highlight(hoveredCell, "rgba(37,99,235,.55)", Math.max(1.5, cell * 0.045));
-  if (selectedCell) highlight(selectedCell, "#2563eb", Math.max(2, cell * 0.075));
-}
-
-/* ─────────────────────────── SKALA ──────────────────────────── */
-function updateScaleBar() {
-  if (!scaleBar || !scaleLabel || !cell) return;
-
-  const metersPerPx = CELL_METERS / cell;
-  const steps = [20, 50, 100, 200, 500, 1000];
-  const ideal = Math.max(40, Math.min(110, 90 * metersPerPx));
-  let meters = steps[0];
-
-  for (const step of steps) {
-    if (Math.abs(step / metersPerPx - ideal) < Math.abs(meters / metersPerPx - ideal)) {
-      meters = step;
-    }
-  }
-
-  scaleBar.style.width = (meters / metersPerPx).toFixed(1) + "px";
-  scaleLabel.textContent = meters >= 1000 ? `${meters / 1000} km` : `${meters} m`;
-}
-
-/* ─────────────────────────── ZOOM & PAN ─────────────────────── */
 function applyZoom(next, ax, ay) {
   next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
   if (Math.abs(next - zoom) < 1e-4) return;
@@ -451,6 +744,9 @@ function applyZoom(next, ax, ay) {
   ty = ay - (ay - ty) * k;
 
   zoom = next;
+  S = Math.max(W, H) * zoom;
+  cell = S / N;
+
   clampView();
   updateScaleBar();
   scheduleRender();
@@ -458,9 +754,10 @@ function applyZoom(next, ax, ay) {
 
 function fitView() {
   zoom = 1;
-  computeGeometry();
-  tx = (W - mapW) / 2;
-  ty = (H - mapH) / 2;
+  S = Math.max(W, H);
+  cell = S / N;
+  tx = Math.round((W - S) / 2);
+  ty = Math.round((H - S) / 2);
   clampView();
   updateScaleBar();
   scheduleRender();
@@ -474,6 +771,304 @@ function scheduleRender() {
   });
 }
 
+/* ─────────────────────────── GAMBAR PETA ────────────────────── */
+function macetColor(level) {
+  const stops = CONFIG.colors.traffic;
+  const t = Math.min(0.999, clamp01(level)) * 2;
+  const i = Math.floor(t), f = t - i;
+  const a = stops[i], b = stops[Math.min(2, i + 1)];
+  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)},${Math.round(a[1] + (b[1] - a[1]) * f)},${Math.round(a[2] + (b[2] - a[2]) * f)})`;
+}
+
+function drawGround() {
+  ctx.fillStyle = CONFIG.colors.ground;
+  ctx.fillRect(0, 0, S, S);
+}
+
+function drawZones() {
+  const colors = CONFIG.colors.zone;
+
+  for (let i = 0; i < N * N; i++) {
+    const zone = ZONE[i];
+    if (!zone) continue;
+
+    const x = xOf(i) * cell;
+    const y = yOf(i) * cell;
+    ctx.fillStyle = colors[zone];
+    ctx.fillRect(x, y, cell, cell);
+
+    if (zone === 3) {
+      ctx.strokeStyle = CONFIG.colors.industrialHatch;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y + cell);
+      ctx.lineTo(x + cell, y);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawTerrain() {
+  const { water, park, parkTree } = CONFIG.colors;
+
+  for (let i = 0; i < N * N; i++) {
+    const type = TYPE[i];
+    if (type !== 2 && type !== 3) continue;
+
+    const x = xOf(i) * cell;
+    const y = yOf(i) * cell;
+
+    if (type === 2) {
+      ctx.fillStyle = water;
+      ctx.fillRect(x, y, cell, cell);
+      continue;
+    }
+
+    const h = hash(i);
+    ctx.fillStyle = park[h % 3];
+    ctx.fillRect(x, y, cell, cell);
+
+    if (h % 3 === 0) {
+      ctx.fillStyle = parkTree;
+      ctx.beginPath();
+      ctx.arc(
+        x + cell * (0.3 + (h % 40) / 130),
+        y + cell * (0.3 + (hash(i >> 3) % 40) / 130),
+        cell * 0.17, 0, 7
+      );
+      ctx.fill();
+    }
+  }
+}
+
+function drawRiver() {
+  ctx.strokeStyle = CONFIG.colors.waterLine;
+  ctx.lineWidth = cell * 1.1;
+  ctx.beginPath();
+
+  for (let y = 0; y < N; y += 2) {
+    const px = (riverX[y] + 0.5) * cell;
+    if (y === 0) ctx.moveTo(px, y * cell);
+    else ctx.lineTo(px, y * cell);
+  }
+  ctx.stroke();
+}
+
+function drawBuildings() {
+  const margin = cell * 0.14;
+  const palette = CONFIG.colors.buildings;
+
+  for (let i = 0; i < N * N; i++) {
+    const type = TYPE[i];
+    if (type === 2 || type === 3 || ROAD[i]) continue;
+
+    const x = xOf(i) * cell;
+    const y = yOf(i) * cell;
+    ctx.fillStyle = palette[ZONE[i]][hash(i) % 3];
+    ctx.fillRect(x + margin, y + margin, cell - 2 * margin, cell - 2 * margin);
+  }
+}
+
+function strokeRoadNetwork({ color, width, alpha = 1 }) {
+  ctx.globalAlpha = alpha;
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = idx(x, y);
+      if (ROAD[i] !== 1) continue;
+
+      const cls = CLS[i];
+      if (cls < 0) continue;
+
+      const paint = color(i, cls);
+      ctx.strokeStyle = paint;
+      ctx.fillStyle = paint;
+      ctx.lineWidth = width(i, cls) * cell;
+
+      let connected = false;
+      if (isRoad(x + 1, y)) { strokeSegment(x, y, x + 1, y); connected = true; }
+      if (isRoad(x, y + 1)) { strokeSegment(x, y, x, y + 1); connected = true; }
+      if (!connected && !isRoad(x - 1, y) && !isRoad(x, y - 1)) strokeDot(x, y);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function strokeSegment(x1, y1, x2, y2) {
+  ctx.beginPath();
+  ctx.moveTo((x1 + 0.5) * cell, (y1 + 0.5) * cell);
+  ctx.lineTo((x2 + 0.5) * cell, (y2 + 0.5) * cell);
+  ctx.stroke();
+}
+
+function strokeDot(x, y) {
+  ctx.beginPath();
+  ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, ctx.lineWidth / 2, 0, 7);
+  ctx.fill();
+}
+
+function drawRoads() {
+  for (const pass of ROAD_PASSES) {
+    strokeRoadNetwork({
+      color: (i, cls) => ROAD_CLASSES[cls][pass.colorKey],
+      width: (i, cls) => ROAD_CLASSES[cls][pass.widthKey],
+    });
+  }
+}
+
+function drawCongestion() {
+  strokeRoadNetwork({
+    color: (i) => macetColor(MAC[i]),
+    width: (i, cls) => ROAD_CLASSES[cls].trafficWidth,
+    alpha: 0.85,
+  });
+}
+
+/* ═══════════════════════ LAPIS 3 · RAMBU & MARKA ══════════════ */
+function drawFurniture() {
+  if (CONFIG.layers.markings) drawRoadMarkings();
+  if (CONFIG.layers.crosswalks) FURNITURE.crosswalks.forEach(drawCrosswalk);
+  if (CONFIG.layers.signs) FURNITURE.signs.forEach(drawSpeedSign);
+  if (CONFIG.layers.lights) FURNITURE.lights.forEach(drawTrafficLight);
+}
+
+function drawRoadMarkings() {
+  const dash = cell * 0.46;
+  const width = Math.max(1, cell * 0.085);
+
+  ctx.strokeStyle = CONFIG.furniture.markingColor;
+  ctx.lineWidth = width;
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = idx(x, y);
+      if (ROAD[i] !== 1) continue;
+
+      const cls = CLS[i];
+      if (cls !== 0 && cls !== 1) continue;
+
+      const horizontal = isRoad(x - 1, y) || isRoad(x + 1, y);
+      const vertical = isRoad(x, y - 1) || isRoad(x, y + 1);
+      if (horizontal === vertical) continue;
+
+      const cx = (x + 0.5) * cell;
+      const cy = (y + 0.5) * cell;
+
+      ctx.beginPath();
+      if (horizontal) {
+        ctx.moveTo(cx - dash / 2, cy);
+        ctx.lineTo(cx + dash / 2, cy);
+      } else {
+        ctx.moveTo(cx, cy - dash / 2);
+        ctx.lineTo(cx, cy + dash / 2);
+      }
+      ctx.stroke();
+    }
+  }
+}
+
+function drawCrosswalk(i) {
+  const cls = CLS[i];
+  const x = xOf(i), y = yOf(i);
+  const horizontal = isRoad(x - 1, y) || isRoad(x + 1, y);
+  const cx = (x + 0.5) * cell;
+  const cy = (y + 0.5) * cell;
+
+  const span = ROAD_CLASSES[cls].fillWidth * cell * 0.78;
+  const bar = Math.max(1.2, cell * 0.10);
+  const gap = Math.max(2.2, cell * 0.24);
+
+  ctx.fillStyle = CONFIG.furniture.crosswalkColor;
+  for (let k = -1; k <= 1; k++) {
+    if (horizontal) {
+      ctx.fillRect(cx + k * gap - bar / 2, cy - span / 2, bar, span);
+    } else {
+      ctx.fillRect(cx - span / 2, cy + k * gap - bar / 2, span, bar);
+    }
+  }
+}
+
+function drawSpeedSign(i) {
+  const cx = (xOf(i) + 0.5) * cell;
+  const cy = (yOf(i) + 0.5) * cell;
+  const r = Math.max(4.5, cell * 0.62);
+
+  ctx.fillStyle = CONFIG.furniture.signFill;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 7);
+  ctx.fill();
+
+  ctx.strokeStyle = CONFIG.furniture.signRing;
+  ctx.lineWidth = Math.max(1, r * 0.30);
+  ctx.stroke();
+
+  ctx.fillStyle = CONFIG.furniture.signText;
+  ctx.font = `bold ${Math.max(5, r * 1.02)}px 'Outfit', sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("30", cx, cy + 0.5);
+}
+
+function drawTrafficLight(i) {
+  const cx = (xOf(i) + 0.5) * cell;
+  const cy = (yOf(i) + 0.5) * cell;
+  const w = Math.max(6, cell * 0.72);
+  const h = Math.max(13, cell * 1.60);
+  const r = w * 0.34;
+
+  roundRectPath(cx - w / 2, cy - h / 2, w, h, r);
+  ctx.fillStyle = CONFIG.furniture.lightBox;
+  ctx.fill();
+  ctx.strokeStyle = CONFIG.furniture.lightBoxStroke;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const dot = w * 0.20;
+  const lamps = [
+    [CONFIG.furniture.lightRed, 0.26],
+    [CONFIG.furniture.lightAmber, 0.50],
+    [CONFIG.furniture.lightGreen, 0.74],
+  ];
+  for (const [color, f] of lamps) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy - h / 2 + h * f, dot, 0, 7);
+    ctx.fill();
+  }
+}
+
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ═══════════════════════ LAPIS 4 · GRID 10-SEL ════════════════ */
+function drawGrid() {
+  const step = 10 * cell;
+
+  ctx.save();
+  ctx.strokeStyle = CONFIG.furniture.gridLine;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let g = 1; g < 10; g++) {
+    const p = g * step;
+    ctx.moveTo(p, 0); ctx.lineTo(p, S);
+    ctx.moveTo(0, p); ctx.lineTo(S, p);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = CONFIG.furniture.gridBorder;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, S - 1, S - 1);
+  ctx.restore();
+}
+
 /* ─────────────────────────── SELEKSI SEL ────────────────────── */
 function cellFromPoint(clientX, clientY) {
   if (!map.loaded) return null;
@@ -482,8 +1077,20 @@ function cellFromPoint(clientX, clientY) {
   const x = Math.floor((clientX - rect.left - tx) / cell);
   const y = Math.floor((clientY - rect.top - ty) / cell);
 
-  if (x < 0 || y < 0 || x >= map.width || y >= map.height) return null;
-  return { x, y, char: map.cells[y][x] };
+  if (x < 0 || y < 0 || x >= N || y >= N) return null;
+
+  const index = idx(x, y);
+  return {
+    x,
+    y,
+    index,
+    char: map.cells[index],
+    road: ROAD[index] === 1,
+    cls: CLS[index],
+    zone: ZONE[index],
+    mac: MAC[index],
+    terrain: TYPE[index],
+  };
 }
 
 function sameCell(a, b) {
@@ -491,6 +1098,44 @@ function sameCell(a, b) {
   return a.x === b.x && a.y === b.y;
 }
 
+function drawSelection() {
+  const highlight = (target, color, width) => {
+    if (!target) return;
+
+    const px = target.x * cell;
+    const py = target.y * cell;
+
+    ctx.fillStyle = "rgba(37,99,235,.14)";
+    ctx.fillRect(px, py, cell, cell);
+
+    const inset = Math.max(1, cell * 0.04);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.strokeRect(px + inset, py + inset, cell - inset * 2, cell - inset * 2);
+  };
+
+  if (hoveredCell) highlight(hoveredCell, "rgba(59,130,246,.75)", Math.max(1.5, cell * 0.06));
+  if (selectedCell) highlight(selectedCell, "#2563eb", Math.max(2, cell * 0.10));
+}
+
+/* ─────────────────────────── SKALA ──────────────────────────── */
+function updateScaleBar() {
+  if (!scaleBar || !scaleLabel || !cell) return;
+
+  const metersPerPx = CONFIG.grid.cellMeters / cell;
+  const steps = [5, 10, 20, 50, 100, 200, 500, 1000];
+  const ideal = 90 * metersPerPx;
+  let meters = steps[0];
+
+  for (const step of steps) {
+    if (Math.abs(step - ideal) < Math.abs(meters - ideal)) meters = step;
+  }
+
+  scaleBar.style.width = (meters / metersPerPx).toFixed(1) + "px";
+  scaleLabel.textContent = meters >= 1000 ? `${meters / 1000} km` : `${meters} m`;
+}
+
+/* ─────────────────────────── ZOOM & PAN ─────────────────────── */
 function bindMapControls() {
   cv.addEventListener("wheel", (event) => {
     event.preventDefault();
@@ -520,6 +1165,7 @@ function bindMapControls() {
 
   cv.addEventListener("pointerdown", (event) => {
     try { cv.setPointerCapture(event.pointerId); } catch {}
+
     pointers.set(event.pointerId, local(event));
 
     if (pointers.size === 1) {
@@ -568,6 +1214,8 @@ function bindMapControls() {
       tx = mid.x - (pinch.mid.x - pinch.tx) * k;
       ty = mid.y - (pinch.mid.y - pinch.ty) * k;
       zoom = next;
+      S = Math.max(W, H) * zoom;
+      cell = S / N;
       clampView();
       updateScaleBar();
       scheduleRender();
@@ -589,7 +1237,7 @@ function bindMapControls() {
     const target = cellFromPoint(event.clientX, event.clientY);
     selectedCell = target;
     hoveredCell = target;
-    updateCellDetail(target);
+    updateCellDetail(target || selectedCell);
     scheduleRender();
   });
 
@@ -624,6 +1272,15 @@ function bindMapControls() {
 /* ─────────────────────────── LEGENDA ────────────────────────── */
 function formatNumber(value) {
   return Number(value).toLocaleString("id-ID");
+}
+
+function typeInfo(char) {
+  return CELL_TYPES[char] || UNKNOWN_TYPE;
+}
+
+function typeColor(char) {
+  const info = typeInfo(char);
+  return isDarkTheme ? info.dark : info.light;
 }
 
 function weightText(char) {
@@ -677,21 +1334,19 @@ function buildMapInfo() {
   const badge = document.getElementById("infoBadge");
   if (!container || !map.loaded) return;
 
-  const total = map.width * map.height;
-  const blocked = map.counts.get("#") || 0;
-  const passable = total - blocked;
+  const total = N * N;
+  const blocked = total - map.roadCount;
 
   if (badge) badge.textContent = `${formatNumber(total)} Sel`;
 
   container.innerHTML = [
-    infoRow("Ukuran grid", `${map.width} × ${map.height}`),
-    infoRow("Total sel", formatNumber(total)),
-    infoRow("Dapat dilalui", formatNumber(passable)),
+    infoRow("Ukuran grid", `${N} × ${N}`),
+    infoRow("Dapat dilalui", formatNumber(map.roadCount)),
     infoRow("Rintangan", formatNumber(blocked)),
-    infoRow("Jenis kotak", "7 tipe"),
-    infoRow("Skala", `${CELL_METERS} m / sel`),
+    infoRow("Rata-rata macet", `${Math.round(map.macAvg * 100)}%`),
+    infoRow("Seed", map.seed),
     infoRow("Sumber", map.source),
-    `<p class="infoNote">Bobot multiobjektif: jarak · waktu · energi · biaya.</p>`,
+    `<p class="infoNote">Tujuh tipe kotak types.h · bobot multiobjektif jarak · waktu · energi · biaya.</p>`,
   ].join("");
 }
 
@@ -708,43 +1363,65 @@ function updateCellDetail(target) {
     return;
   }
 
-  const { x, y, char } = target;
-  const info = typeInfo(char);
-
-  badge.textContent = `${x}, ${y}`;
+  const info = typeInfo(target.char);
+  badge.textContent = `${target.x}, ${target.y}`;
   badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 tabular-nums";
 
-  detail.innerHTML = `
-    ${infoRow("Jenis kotak", `${info.char} · ${info.label}`)}
-    ${infoRow("Bobot", weightText(char))}
-    <p class="infoNote">${char === "#" ? "Rintangan — tidak dapat dilalui." : "Dapat dilalui oleh pencarian rute."}</p>`;
+  const rows = [
+    infoRow("Jenis kotak", `${info.char} · ${info.label}`),
+  ];
+
+  if (target.road && target.cls >= 0) {
+    rows.push(infoRow("Kelas jalan", ROAD_CLASS_LABELS[target.cls] || "—"));
+    rows.push(infoRow("Kemacetan", `${Math.round(target.mac * 100)}%`));
+  } else {
+    const terrain = target.terrain === 2 ? "Air" : target.terrain === 3 ? "Taman" : "Bangunan / tanah";
+    rows.push(infoRow("Area", terrain));
+  }
+
+  rows.push(infoRow("Zona", ZONE_LABELS[target.zone] || "Luar"));
+  rows.push(infoRow("Bobot", weightText(target.char)));
+  rows.push(
+    `<p class="infoNote">${target.road
+      ? "Dapat dilalui oleh pencarian rute."
+      : "Rintangan — tidak dapat dilalui."}</p>`
+  );
+
+  detail.innerHTML = rows.join("");
 }
 
 /* ─────────────────────────── PANEL ──────────────────────────── */
+const PANEL_IDS = {
+  route: "routeSidebar",
+  layers: "layerSidebar",
+  legend: "legendSidebar",
+};
+
+const PANEL_BUTTONS = {
+  route: "btnToggleRoutes",
+  layers: "btnToggleLayers",
+  legend: "btnToggleLegend",
+};
+
 let activePanel = null;
 
 function setActivePanel(panel) {
   if (activePanel === panel) panel = null;
   activePanel = panel;
 
-  const routePanel = document.getElementById("routeSidebar");
-  const legendPanel = document.getElementById("legendSidebar");
-  const routeButton = document.getElementById("btnToggleRoutes");
-  const legendButton = document.getElementById("btnToggleLegend");
-
-  const routeOpen = panel === "route";
-  const legendOpen = panel === "legend";
-
-  routePanel?.classList.toggle("panel-open", routeOpen);
-  legendPanel?.classList.toggle("panel-open", legendOpen);
-
-  if (routeButton) {
-    routeButton.classList.toggle("active", routeOpen);
-    routeButton.setAttribute("aria-expanded", String(routeOpen));
+  for (const [key, id] of Object.entries(PANEL_IDS)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const open = key === panel;
+    el.classList.toggle("panel-open", open);
   }
-  if (legendButton) {
-    legendButton.classList.toggle("active", legendOpen);
-    legendButton.setAttribute("aria-expanded", String(legendOpen));
+
+  for (const [key, id] of Object.entries(PANEL_BUTTONS)) {
+    const button = document.getElementById(id);
+    if (!button) continue;
+    const open = key === panel;
+    button.classList.toggle("active", open);
+    button.setAttribute("aria-expanded", String(open));
   }
 
   document.body.classList.toggle("panel-active", panel !== null);
@@ -756,12 +1433,22 @@ function bindPanelManager() {
     setActivePanel("route");
   });
 
+  document.getElementById("btnToggleLayers")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setActivePanel("layers");
+  });
+
   document.getElementById("btnToggleLegend")?.addEventListener("click", (event) => {
     event.stopPropagation();
     setActivePanel("legend");
   });
 
   document.getElementById("routeCollapse")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setActivePanel(null);
+  });
+
+  document.getElementById("layerCollapse")?.addEventListener("click", (event) => {
     event.stopPropagation();
     setActivePanel(null);
   });
@@ -776,6 +1463,62 @@ function bindPanelManager() {
   });
 
   setActivePanel(window.innerWidth > 900 ? "route" : null);
+}
+
+/* ─────────────────────────── LAPISAN PETA ───────────────────── */
+function buildLayerControls() {
+  const panel = document.getElementById("layerPanel");
+  if (!panel) return;
+
+  panel.innerHTML = "";
+
+  for (const layer of LAYER_CONTROLS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sideLayer";
+    button.dataset.layer = layer.key;
+
+    button.innerHTML = `
+      <span class="sideLayerTop">
+        <span class="sideLayerIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${layer.icon}</svg>
+        </span>
+        <span class="sideLayerName">${layer.label}</span>
+        <span class="sideLayerBadge">Aktif</span>
+        <span class="sideSwitch" aria-hidden="true"><span></span></span>
+      </span>
+      <span class="sideLayerMeta">${layer.meta}</span>`;
+
+    const sync = () => {
+      const on = CONFIG.layers[layer.key];
+      button.setAttribute("aria-pressed", String(on));
+      button.querySelector(".sideLayerBadge").textContent = on ? "Aktif" : "Nonaktif";
+    };
+
+    sync();
+
+    button.addEventListener("click", () => {
+      CONFIG.layers[layer.key] = !CONFIG.layers[layer.key];
+      sync();
+      updateLayerCount();
+      scheduleRender();
+    });
+
+    panel.appendChild(button);
+  }
+
+  updateLayerCount();
+}
+
+function updateLayerCount() {
+  const total = LAYER_CONTROLS.length;
+  const active = LAYER_CONTROLS.reduce(
+    (count, layer) => count + (CONFIG.layers[layer.key] ? 1 : 0),
+    0
+  );
+
+  const el = document.getElementById("layerCount");
+  if (el) el.textContent = `${active}/${total} Aktif`;
 }
 
 /* ─────────────────────────── RUTE DUMMY ─────────────────────── */
@@ -831,7 +1574,26 @@ function bindRouteDummy() {
 }
 
 /* ─────────────────────────── TEMA ───────────────────────────── */
-let isDarkTheme = false;
+function applyMapPalette(mode) {
+  const palette = MAP_PALETTE[mode];
+
+  CONFIG.colors.ground = palette.ground;
+  CONFIG.colors.water = palette.water;
+  CONFIG.colors.waterLine = palette.waterLine;
+  CONFIG.colors.park = palette.park;
+  CONFIG.colors.parkTree = palette.parkTree;
+  CONFIG.colors.zone = palette.zone;
+  CONFIG.colors.industrialHatch = palette.industrialHatch;
+  CONFIG.colors.buildings = palette.buildings;
+  CONFIG.colors.traffic = palette.traffic;
+
+  palette.roads.forEach((road, i) => {
+    CONFIG.roadClasses[i].casing = road.casing;
+    CONFIG.roadClasses[i].fill = road.fill;
+  });
+
+  Object.assign(CONFIG.furniture, palette.furniture);
+}
 
 function applyTheme(dark) {
   isDarkTheme = dark;
@@ -840,7 +1602,9 @@ function applyTheme(dark) {
   document.getElementById("themeIconMoon")?.classList.toggle("hidden", dark);
   document.getElementById("themeIconSun")?.classList.toggle("hidden", !dark);
 
+  applyMapPalette(dark ? "dark" : "light");
   buildLegend();
+  buildMapInfo();
   scheduleRender();
 }
 
@@ -860,7 +1624,7 @@ function bindThemeToggle() {
 
 /* ─────────────────────────── LABEL & INIT ───────────────────── */
 function syncMapLabels() {
-  const size = `${map.width}×${map.height}`;
+  const size = `${N}×${N}`;
 
   const badge = document.getElementById("gridBadge");
   if (badge) badge.textContent = size;
@@ -877,25 +1641,20 @@ function syncMapLabels() {
   buildMapInfo();
 }
 
-function debounce(fn, ms) {
-  let timer = null;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
+function init() {
+  generateCity();
+  prepareFurniture();
+  buildCellTypes();
 
-async function init() {
+  buildLayerControls();
   bindPanelManager();
   bindThemeToggle();
   bindMapControls();
   bindRouteDummy();
-  buildLegend();
 
   resize();
   window.addEventListener("resize", debounce(resize, 120));
 
-  await loadMapData();
   syncMapLabels();
   fitView();
   render();

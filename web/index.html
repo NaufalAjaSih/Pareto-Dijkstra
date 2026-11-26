@@ -70,6 +70,15 @@
       <span>Rute</span>
     </button>
 
+    <button id="btnToggleLayers" class="barBtn flex-1" type="button" aria-label="Buka Lapisan Peta" title="Panel Lapisan Peta">
+      <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+        <path d="m3 12 9 5 9-5"/>
+        <path d="m3 16 9 5 9-5"/>
+      </svg>
+      <span>Lapisan</span>
+    </button>
+
     <button id="btnToggleLegend" class="barBtn flex-1" type="button" aria-label="Buka Legenda Peta" title="Panel Legenda Peta">
       <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="7" height="7" rx="1.5"/>
@@ -208,7 +217,47 @@
     </button>
   </aside>
 
-  <!-- PANEL 2: LEGENDA & INFO PETA -->
+  <!-- PANEL 2: LAPISAN PETA -->
+  <aside id="layerSidebar" class="drawerPanel w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Lapisan Peta">
+    <div class="card-header w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 flex-none">
+      <div class="flex items-center justify-between">
+        <h1 class="font-semibold text-base tracking-tight text-zinc-900">
+          Lapisan Peta
+        </h1>
+        <div class="flex items-center gap-2">
+          <span id="layerCount" class="text-xs font-medium text-zinc-500 tabular-nums">7/7 Aktif</span>
+          <button id="layerCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel lapisan" title="Tutup panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 6 6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-500 mt-0.5">
+        Peta fiktif <span class="font-medium text-zinc-800">100×100</span> · Kendali visibilitas
+      </p>
+    </div>
+
+    <div class="card-layers w-full bg-white rounded-xl p-2 border border-zinc-200/70 flex-1 min-h-0 flex flex-col">
+      <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400 flex-none">
+        <span>Daftar Lapisan</span>
+        <span>Status</span>
+      </div>
+      <div id="layerPanel" class="layerPanelBody flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5" role="group" aria-label="Tampilkan lapisan"></div>
+    </div>
+
+    <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-zinc-900">Informasi Grid</span>
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">10×10 Sel</span>
+      </div>
+      <div class="text-[11px] text-zinc-500 leading-relaxed">
+        Setiap sel merepresentasikan <strong class="text-zinc-700 font-medium">10 meter</strong>. Area kota berukuran <strong class="text-zinc-700 font-medium">1.000 m × 1.000 m</strong> dengan optimasi multi-objektif.
+      </div>
+    </div>
+  </aside>
+
+  <!-- PANEL 3: LEGENDA & INFO PETA -->
   <aside id="legendSidebar" class="drawerPanel legendDrawer w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Legenda Peta">
     <div class="card-header w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 flex-none">
       <div class="flex items-center justify-between">

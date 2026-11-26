@@ -5,8 +5,8 @@
    - Shell luar: --background variant + border + rounded-2xl (16px) + p-1
    - Kartu dalam: --card + border + rounded-xl (12px)
    - Badge pastel: emerald (aktif), amber (seimbang), sky (termurah)
-   - Top Control Bar: Selebar sidebar, 3 tombol (Rute, Lapisan, Theme)
-   - Panel Rute & Panel Lapisan terpisah di bawah top bar (Full Height)
+   - Top Control Bar: Selebar sidebar, 4 tombol (Rute, Lapisan, Legenda, Theme)
+   - Panel Rute, Lapisan & Legenda terpisah di bawah top bar (Full Height)
    ══════════════════════════════════════════════════════════════ */
 
 /* ── shadcn/ui OKLCH tokens — Light ─────────────────────────── */
@@ -291,7 +291,7 @@ body.dark::before{
 
 /* ══════════════════════ TOP CONTROL BAR (KANAN ATAS) ════════════
    Diletakkan di atas sidebar, dibuat selebar sidebar (384px),
-   menampung 3 tombol: Rute (flex-1), Lapisan (flex-1), Theme (persegi). */
+   menampung Rute, Lapisan, Legenda (flex-1) dan Theme (persegi). */
 .topControlBar{
   position:fixed; top:20px; right:20px; z-index:6;
   width:min(384px, calc(100vw - 40px));
@@ -347,7 +347,7 @@ body.dark::before{
 /* ══════════════════════ DRAWER PANELS (FULL HEIGHT) ════════════
    Diletakkan terpisah di bawah top bar (top: 76px; bottom: 20px;),
    memiliki lebar yang sama persis dengan top bar (384px).
-   Hanya 1 panel yang terbuka dalam satu waktu (Sidebar atau Lapisan). */
+   Hanya 1 panel yang terbuka dalam satu waktu (Rute, Lapisan, Legenda). */
 .drawerPanel{
   position:fixed; top:76px; right:20px; bottom:20px; z-index:5;
   width:min(384px, calc(100vw - 40px));
