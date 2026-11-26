@@ -7,12 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Source files
 set(SOURCES
     src/main.cpp
-    src/core/graph.cpp
-    src/core/pareto_dijkstra.cpp
-    src/core/dijkstra.cpp
-    src/generator/map_generator.cpp
-    src/validator/brute_force.cpp
-    src/utils/json_exporter.cpp
+    src/graph.cpp
+    src/generator.cpp
+    src/pareto.cpp
 )
 
 # Main executable
@@ -21,4 +18,4 @@ target_include_directories(pareto-dijkstra PRIVATE src)
 
 # Testing (optional, bisa ditambahkan nanti)
 # enable_testing()
-# add_executable(test_dominates tests/test_dominates.cpp src/core/pareto_dijkstra.cpp)
+# add_executable(test_dominates tests/test_dominates.cpp src/pareto.cpp)

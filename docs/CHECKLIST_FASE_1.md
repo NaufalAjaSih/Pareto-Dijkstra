@@ -14,8 +14,8 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
 - [ ] **F1-04** | Fungsi `cellToId`, `idToCell`, `isWalkable` _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_
 - [ ] **F1-05** | Fungsi `getStepCost` _(Level: 🟢 | Est: 1 jam | Butuh: F1-03)_  
        _(Catatan: Pastikan menangani karakter 'A' dan 'S' sesuai update di types.h)_
-- [ ] **F1-06** | Fungsi `loadMap` (baca dan validasi file peta) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03)_  
-       _(Catatan: Validasi harus menolak file rusak dengan pesan jelas)_
+- [x] **F1-06** | Fungsi `loadMap` (baca dan validasi file peta) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03)_  
+       _(Sudah selesai: `src/generator.cpp` loadMap dengan validasi lengkap — file tidak ada, header invalid, dimensi ≤0, baris kurang, panjang baris mismatch, karakter invalid (hanya # . T K U A S); 7 test case lolos: 2 valid + 5 file rusak ditolak dengan pesan jelas)_
 - [ ] **F1-07** | Fungsi `printMap` (cetak peta di terminal) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_
 
 ## 3. Aplikasi Utama & Peta
