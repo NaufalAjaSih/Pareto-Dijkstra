@@ -513,11 +513,17 @@ body.dark::before{
   }
 }
 
+@media (max-width:700px){
+  /* Top bar selebar layar pada ponsel — HUD digeser ke bawahnya. */
+  .hudTop{ top:76px }
+}
+
 @media (max-width:480px){
   .topControlBar{ top:12px; right:12px; left:12px; width:auto }
   .drawerPanel{ top:66px; right:12px; left:12px; bottom:12px; width:auto }
-  .hudTop{ top:12px; left:12px; right:12px }
+  .hudTop{ top:72px; left:12px; right:12px }
   .hudBottom{ bottom:12px; left:12px }
+  .hudTop .hudBadge{ display:none }
 }
 
 @keyframes rise{

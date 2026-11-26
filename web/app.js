@@ -1,11 +1,20 @@
 "use strict";
 
 /* ══════════════════════════════════════════════════════════════
-   PARETOPATH — Kerangka antarmuka peta Pareto Dijkstra
+   PARETOPATH — Peta grid Pareto Dijkstra
    F1-11 :: shell UI, kanvas responsif, panel, dan tema
+   F1-12 :: pemuatan data dan render grid berwarna
    ══════════════════════════════════════════════════════════════ */
 
-const MAP_SIZE = 20;
+const TYPE_META = {
+  0: { char: "#", label: "Rintangan", light: "#d8d0bf", dark: "#3b3b45" },
+  1: { char: ".", label: "Jalan biasa", light: "#fbf9f2", dark: "#59606f" },
+  2: { char: "T", label: "Jalan tol", light: "#f4c66d", dark: "#a07b35" },
+  3: { char: "A", label: "Jalan arteri", light: "#93c9a5", dark: "#2f7a57" },
+  4: { char: "S", label: "Jalan tikus", light: "#a8c0de", dark: "#3c5f85" },
+};
+
+const UNKNOWN_TYPE = { char: "?", label: "Tidak dikenal", light: "#cfc6b4", dark: "#2a2b31" };
 
 const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
@@ -16,13 +25,25 @@ const scaleLabel = document.querySelector("#scaleBox .lbl");
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 10;
 
+const map = {
+  width: 20,
+  height: 20,
+  nodes: [],
+  nodeGrid: [],
+  edges: [],
+  degree: new Map(),
+  loaded: false,
+};
+
 let W = 0;
 let H = 0;
-let S = 0;
 let cell = 0;
 let dpr = 1;
 let zoom = 1;
 let baseS = 0;
+let baseCell = 0;
+let mapW = 0;
+let mapH = 0;
 let tx = 0;
 let ty = 0;
 let renderFrame = 0;
@@ -40,6 +61,22 @@ function setWorldTransform() {
   ctx.setTransform(dpr, 0, 0, dpr, tx * dpr, ty * dpr);
 }
 
+function computeGeometry() {
+  cell = baseCell * zoom;
+  mapW = map.width * cell;
+  mapH = map.height * cell;
+}
+
+function clampView() {
+  computeGeometry();
+
+  if (mapW <= W) tx = (W - mapW) / 2;
+  else tx = Math.min(0, Math.max(W - mapW, tx));
+
+  if (mapH <= H) ty = (H - mapH) / 2;
+  else ty = Math.min(0, Math.max(H - mapH, ty));
+}
+
 function resize() {
   W = window.innerWidth;
   H = window.innerHeight;
@@ -47,14 +84,13 @@ function resize() {
 
   const pad = Math.min(72, Math.min(W, H) * 0.09);
   baseS = Math.max(240, Math.min(W, H) - pad * 2);
+  baseCell = baseS / Math.max(map.width, map.height);
 
-  S = baseS * zoom;
-  cell = S / MAP_SIZE;
-
-  if (S <= W) tx = (W - S) / 2;
-  else tx = Math.min(0, Math.max(W - S, tx));
-  if (S <= H) ty = (H - S) / 2;
-  else ty = Math.min(0, Math.max(H - S, ty));
+  clampView();
+  if (zoom === 1) {
+    tx = (W - mapW) / 2;
+    ty = (H - mapH) / 2;
+  }
 
   mapWrap.style.width = W + "px";
   mapWrap.style.height = H + "px";
@@ -73,28 +109,92 @@ function render() {
   clearCanvas();
   setWorldTransform();
 
-  // Bidang dasar peta. Sel berwarna akan digambar pada fase F1-12.
-  ctx.fillStyle = "#EDE6D8";
-  ctx.fillRect(0, 0, S, S);
+  if (!map.loaded) {
+    drawPlaceholderGrid();
+    return;
+  }
 
-  drawEmptyGrid();
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, .38)";
+  ctx.shadowBlur = Math.max(18, Math.min(48, cell * 0.8));
+  ctx.fillStyle = isDarkTheme ? "#1c1f26" : "#EDE6D8";
+  ctx.fillRect(0, 0, mapW, mapH);
+  ctx.restore();
 
-  ctx.strokeStyle = "rgba(11,20,27,.22)";
+  drawCells();
+
+  ctx.strokeStyle = isDarkTheme ? "rgba(180,200,220,.18)" : "rgba(11,20,27,.22)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, S - 1, S - 1);
+  ctx.strokeRect(0.5, 0.5, mapW - 1, mapH - 1);
 }
 
-function drawEmptyGrid() {
+function drawPlaceholderGrid() {
+  ctx.fillStyle = "#EDE6D8";
+  ctx.fillRect(0, 0, mapW, mapH);
+
   ctx.save();
   ctx.strokeStyle = "rgba(11,20,27,.10)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let i = 1; i < MAP_SIZE; i++) {
-    const p = i * cell;
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, S);
-    ctx.moveTo(0, p);
-    ctx.lineTo(S, p);
+  for (let x = 1; x < map.width; x++) {
+    ctx.moveTo(x * cell, 0);
+    ctx.lineTo(x * cell, mapH);
+  }
+  for (let y = 1; y < map.height; y++) {
+    ctx.moveTo(0, y * cell);
+    ctx.lineTo(mapW, y * cell);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(11,20,27,.22)";
+  ctx.strokeRect(0.5, 0.5, mapW - 1, mapH - 1);
+  ctx.restore();
+}
+
+function drawCells() {
+  const lineWidth = Math.max(0.5, Math.min(1, cell * 0.025));
+
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const node = map.nodeGrid[y]?.[x];
+      const meta = node ? (TYPE_META[node.type] || UNKNOWN_TYPE) : UNKNOWN_TYPE;
+      const color = isDarkTheme ? meta.dark : meta.light;
+
+      const px = x * cell;
+      const py = y * cell;
+
+      ctx.fillStyle = color;
+      ctx.fillRect(px, py, cell, cell);
+
+      if (node && node.type === 0) drawBlockedHatch(px, py, color);
+    }
+  }
+
+  ctx.strokeStyle = isDarkTheme ? "rgba(180,200,220,.10)" : "rgba(11,20,27,.10)";
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  for (let x = 0; x <= map.width; x++) {
+    ctx.moveTo(x * cell, 0);
+    ctx.lineTo(x * cell, mapH);
+  }
+  for (let y = 0; y <= map.height; y++) {
+    ctx.moveTo(0, y * cell);
+    ctx.lineTo(mapW, y * cell);
+  }
+  ctx.stroke();
+}
+
+function drawBlockedHatch(px, py, baseColor) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(px, py, cell, cell);
+  ctx.clip();
+
+  ctx.strokeStyle = isDarkTheme ? "rgba(180,190,210,.14)" : "rgba(90,80,60,.16)";
+  ctx.lineWidth = Math.max(0.6, cell * 0.035);
+  ctx.beginPath();
+  for (let offset = -cell; offset < cell * 2; offset += Math.max(4, cell * 0.22)) {
+    ctx.moveTo(px + offset, py + cell);
+    ctx.lineTo(px + offset + cell, py);
   }
   ctx.stroke();
   ctx.restore();
@@ -116,17 +216,6 @@ function updateScaleBar() {
 }
 
 /* ─────────────────────────── ZOOM & PAN ─────────────────────── */
-function clampView() {
-  S = baseS * zoom;
-  cell = S / MAP_SIZE;
-
-  if (S <= W) tx = (W - S) / 2;
-  else tx = Math.min(0, Math.max(W - S, tx));
-
-  if (S <= H) ty = (H - S) / 2;
-  else ty = Math.min(0, Math.max(H - S, ty));
-}
-
 function applyZoom(next, ax, ay) {
   next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
   if (Math.abs(next - zoom) < 1e-4) return;
@@ -143,8 +232,9 @@ function applyZoom(next, ax, ay) {
 
 function fitView() {
   zoom = 1;
-  tx = (W - baseS) / 2;
-  ty = (H - baseS) / 2;
+  computeGeometry();
+  tx = (W - mapW) / 2;
+  ty = (H - mapH) / 2;
   clampView();
   updateScaleBar();
   scheduleRender();
@@ -250,6 +340,87 @@ function bindMapControls() {
   document.getElementById("btnFitPanel")?.addEventListener("click", fitView);
 }
 
+/* ─────────────────────────── DATA PETA ──────────────────────── */
+async function loadMapData() {
+  const response = await fetch("data/map.json", { cache: "no-store" });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+
+  const data = await response.json();
+  if (!Array.isArray(data.nodes) || !Number.isFinite(data.width) || !Number.isFinite(data.height)) {
+    throw new Error("Format map.json tidak valid");
+  }
+
+  map.width = data.width;
+  map.height = data.height;
+  map.nodes = data.nodes;
+  map.edges = Array.isArray(data.edges) ? data.edges : [];
+  map.nodesById = new Map(map.nodes.map((node) => [node.id, node]));
+  map.nodeGrid = buildNodeGrid(map.nodes);
+  map.degree = buildDegreeMap(map.edges);
+  map.loaded = true;
+}
+
+function buildNodeGrid(nodes) {
+  const grid = Array.from({ length: map.height }, () => new Array(map.width).fill(null));
+  for (const node of nodes) {
+    if (node.y >= 0 && node.y < map.height && node.x >= 0 && node.x < map.width) {
+      grid[node.y][node.x] = node;
+    }
+  }
+  return grid;
+}
+
+function buildDegreeMap(edges) {
+  const degree = new Map();
+  for (const edge of edges) {
+    degree.set(edge.source, (degree.get(edge.source) || 0) + 1);
+    degree.set(edge.target, (degree.get(edge.target) || 0) + 1);
+  }
+  return degree;
+}
+
+function syncMapLabels() {
+  const size = `${map.width}×${map.height}`;
+
+  const badge = document.getElementById("gridBadge");
+  if (badge) badge.textContent = size;
+
+  const subtitle = document.getElementById("hudSubtitle");
+  if (subtitle) subtitle.innerHTML = `Peta Fiktif · <strong>Grid ${size}</strong>`;
+
+  const legendSubtitle = document.getElementById("legendSubtitle");
+  if (legendSubtitle) {
+    legendSubtitle.innerHTML = `Grid <span class="font-medium text-zinc-800">${size}</span> · Jenis kotak pada peta`;
+  }
+
+  const infoBadge = document.getElementById("infoBadge");
+  if (infoBadge) infoBadge.textContent = `${map.nodes.length} Sel`;
+
+  const mapInfo = document.getElementById("mapInfo");
+  if (mapInfo) {
+    mapInfo.innerHTML = `<strong class="text-zinc-700 font-medium">${size}</strong> · ${map.nodes.length} sel · ${map.edges.length} sisi graf.`;
+  }
+}
+
+function showLoadError(error) {
+  console.error("Gagal memuat peta:", error);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#9fb0c0";
+  ctx.font = "500 14px 'Outfit', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Gagal memuat data/map.json", W / 2, H / 2 - 10);
+  ctx.fillStyle = "#6f8391";
+  ctx.font = "400 12px 'Outfit', sans-serif";
+  ctx.fillText("Jalankan web lewat server lokal (bukan file://).", W / 2, H / 2 + 14);
+
+  const mapInfo = document.getElementById("mapInfo");
+  if (mapInfo) {
+    mapInfo.innerHTML = `<span class="text-red-500">Gagal memuat data peta.</span> Jalankan lewat server lokal.`;
+  }
+}
+
 /* ─────────────────────────── PANEL ──────────────────────────── */
 let panelOpen = false;
 
@@ -318,13 +489,22 @@ function debounce(fn, ms) {
   };
 }
 
-function init() {
+async function init() {
   bindPanelManager();
   bindThemeToggle();
   bindMapControls();
 
   resize();
   window.addEventListener("resize", debounce(resize, 120));
+
+  try {
+    await loadMapData();
+    syncMapLabels();
+    fitView();
+    render();
+  } catch (error) {
+    showLoadError(error);
+  }
 
   if (document.fonts) document.fonts.ready.then(() => scheduleRender());
 }
