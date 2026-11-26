@@ -1,0 +1,651 @@
+/* ══════════════════════════════════════════════════════════════
+   PARETOPATH — PETA FIKTIF
+   Sistem Desain — shadcn/ui OKLCH color tokens (zinc scale)
+   - Font: Outfit
+   - Shell luar: --background variant + border + rounded-2xl (16px) + p-1
+   - Kartu dalam: --card + border + rounded-xl (12px)
+   - Badge pastel: emerald (aktif), amber (seimbang), sky (termurah)
+   - Top Control Bar: Selebar sidebar, 3 tombol (Rute, Lapisan, Theme)
+   - Panel Rute & Panel Lapisan terpisah di bawah top bar (Full Height)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── shadcn/ui OKLCH tokens — Light ─────────────────────────── */
+:root{
+  --ink:#0B141B;
+  --edge2:#2A4656;
+  --mist:#7E97A0;
+  --foam:#DCE8E6;
+  --amber-map:#FFB454;
+
+  /* shadcn base */
+  --background:         oklch(1 0 0);
+  --foreground:         oklch(0.141 0.005 285.823);
+  --card:               oklch(1 0 0);
+  --card-foreground:    oklch(0.141 0.005 285.823);
+  --muted:              oklch(0.967 0.001 286.375);
+  --muted-foreground:   oklch(0.552 0.016 285.938);
+  --border:             oklch(0.92 0.004 286.32);
+  --ring:               oklch(0.705 0.015 286.067);
+  --secondary:          oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --sidebar:            oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-border:     oklch(0.92 0.004 286.32);
+  --radius:             0.625rem;
+
+  /* Alias UI tokens yang dipakai di CSS ini
+     Outer shell  → bg-muted  (zinc-100 light / zinc-800 dark)
+     Inner cards  → bg-card   (white light / zinc-900 dark)      */
+  --side-shell:         var(--muted);
+  --side-card:          var(--card);
+  --side-fg:            var(--foreground);
+  --side-body:          oklch(0.35 0.007 285.885);
+  --side-muted:         var(--muted-foreground);
+  --side-faint:         oklch(0.63 0.013 286.067);
+  --side-line:          var(--border);
+  --side-line-solid:    oklch(0.92 0.004 286.32);
+  --side-soft:          var(--muted);
+  --side-hover:         oklch(0.975 0.001 286);
+
+  /* Emerald accent (Rute 1) */
+  --side-emerald-line:  #6ee7b7;
+  --side-emerald-soft:  rgba(236,253,245,.35);
+  --side-emerald-badge: rgba(209,250,229,.8);
+  --side-emerald-ink:   #065f46;
+}
+
+/* ── shadcn/ui OKLCH tokens — Dark ──────────────────────────── */
+body.dark {
+  --background:         oklch(0.141 0.005 285.823);
+  --foreground:         oklch(0.985 0 0);
+  --card:               oklch(0.21 0.006 285.885);
+  --card-foreground:    oklch(0.985 0 0);
+  --muted:              oklch(0.274 0.006 286.033);
+  --muted-foreground:   oklch(0.705 0.015 286.067);
+  --border:             oklch(1 0 0 / 10%);
+  --ring:               oklch(0.552 0.016 285.938);
+  --secondary:          oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --sidebar:            oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-border:     oklch(1 0 0 / 10%);
+
+  /* Alias UI tokens — dark overrides
+     Outer shell  → bg-muted  = oklch(0.274) ≈ zinc-800  (lebih terang dari card)
+     Inner cards  → bg-card   = oklch(0.21)  ≈ zinc-900  (lebih gelap, contrast)  */
+  --side-shell:         var(--muted);
+  --side-card:          var(--card);
+  --side-fg:            var(--foreground);
+  --side-body:          oklch(0.88 0.003 286);
+  --side-muted:         var(--muted-foreground);
+  --side-faint:         oklch(0.5 0.01 286);
+  --side-line:          var(--border);
+  --side-line-solid:    oklch(1 0 0 / 15%);
+  --side-soft:          oklch(0.274 0.006 286.033);
+  --side-hover:         oklch(0.28 0.007 286);
+
+  /* Emerald accent — dark: sama persis dengan Rute 1 Tercepat active card */
+  --side-emerald-line:  oklch(0.6 0.12 162 / 60%);
+  --side-emerald-soft:  oklch(0.22 0.07 162 / 25%);
+  --side-emerald-badge: oklch(0.22 0.07 162 / 70%);
+  --side-emerald-ink:   oklch(0.78 0.15 162);
+}
+
+*, ::before, ::after{ box-sizing:border-box }
+html,body{ height:100%; margin:0; padding:0 }
+
+/* ── Smooth token transitions on theme change ─────────────────── */
+body{
+  font-family:'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color:var(--foam);
+  /* Map canvas background stays dynamic (see JS), body bg just the dark overlay */
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(53,208,186,.07), transparent 60%),
+    radial-gradient(900px 480px at -10% 110%, rgba(255,180,84,.06), transparent 60%),
+    var(--ink);
+  overflow:hidden;
+  /* Smooth all CSS token changes */
+  transition:
+    background-color 500ms ease,
+    color 500ms ease;
+}
+
+/* ── View Transition — circular reveal from theme button position ─ */
+::view-transition-old(root){
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root){
+  /* Mulai dari sudut kanan atas (posisi tombol theme), expand smooth */
+  animation: theme-reveal 950ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+@keyframes theme-reveal{
+  from{ clip-path: circle(0%   at calc(100% - 44px) 44px) }
+  to  { clip-path: circle(170% at calc(100% - 44px) 44px) }
+}
+
+/* Smooth transitions for every UI token consumer */
+.hudTop, .hudCard, .hudBottom, .compass, #scaleBox,
+.topControlBar, .barBtn, .drawerPanel,
+.card-header, .card-routes, .card-tradeoff, .card-layers, .card-info,
+.sideIconBtn, .sideLayer, .sideSwitch, .sideLayerBadge{
+  transition:
+    background-color 350ms ease,
+    border-color     350ms ease,
+    color            350ms ease,
+    box-shadow       350ms ease;
+}
+
+/* Tekstur grid latar */
+body::before{
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(126,151,160,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126,151,160,.045) 1px, transparent 1px);
+  background-size:34px 34px;
+  transition:opacity 500ms ease;
+}
+body.dark::before{
+  background-image:
+    linear-gradient(rgba(100,116,139,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,116,139,.06) 1px, transparent 1px);
+}
+
+/* ── Tata letak: peta penuh layar, HUD & UI melayang di atas ── */
+#stage{
+  position:fixed; inset:0; z-index:1;
+  pointer-events:none;
+}
+
+/* ── Bingkai peta ── */
+#mapWrap{
+  position:absolute; inset:0;
+  overflow:hidden;
+  pointer-events:auto;
+  user-select:none;
+  -webkit-user-select:none;
+  animation:fade .8s ease .05s both;
+}
+
+#cv{
+  display:block;
+  cursor:grab;
+  touch-action:none;
+}
+#cv.dragging{ cursor:grabbing }
+
+/* ══════════════════════ HUD KIRI ATAS ══════════════════════════
+   Shell zinc-100 + kartu putih mengikuti desain.html Container 1 */
+.hudTop{
+  position:absolute; top:20px; left:20px; z-index:4;
+  display:flex; flex-direction:column;
+  font-family:'Outfit', system-ui, sans-serif;
+  background:var(--side-shell);
+  border:1px solid var(--side-line);
+  border-radius:16px;
+  padding:4px;
+  box-shadow:0 16px 40px -20px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.04);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  pointer-events:auto;
+  opacity:0;
+  animation:rise .6s cubic-bezier(.2,.7,.2,1) .05s forwards;
+}
+
+.hudCard{
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:10px 14px;
+}
+
+.hudHead{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+
+.hudTitle{
+  font-size:15px; font-weight:600; line-height:1.2;
+  letter-spacing:-.025em; color:var(--side-fg);
+}
+
+.hudBadge{
+  font-size:11px; font-weight:500; line-height:1.4;
+  padding:2px 8px; border-radius:6px;
+  background:var(--side-emerald-badge); color:var(--side-emerald-ink);
+  font-variant-numeric:tabular-nums;
+}
+
+.hudSub{
+  margin-top:4px;
+  font-size:12px; color:var(--side-muted); line-height:1.35;
+  display:flex; align-items:center; gap:6px;
+}
+.hudSub strong{ font-weight:500; color:var(--side-fg) }
+.hudDot{
+  width:6px; height:6px; border-radius:50%;
+  background:#059669; flex:none;
+}
+
+/* ══════════════════════ HUD KIRI BAWAH ══════════════════════════
+   Dock kompas + skala dalam shell zinc-100 mengikuti desain.html */
+.hudBottom{
+  position:absolute; left:20px; bottom:20px; z-index:4;
+  display:flex; align-items:stretch; gap:4px;
+  font-family:'Outfit', system-ui, sans-serif;
+  background:var(--side-shell);
+  border:1px solid var(--side-line);
+  border-radius:16px;
+  padding:4px;
+  box-shadow:0 16px 40px -20px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.04);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  pointer-events:auto;
+  opacity:0;
+  animation:rise .6s cubic-bezier(.2,.7,.2,1) .1s forwards;
+}
+
+.hudBottom .compass{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  width:42px; min-height:42px;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:4px;
+  pointer-events:none;
+  user-select:none;
+}
+.hudBottom .compass svg{
+  display:block;
+}
+.hudBottom .compassLabel{
+  font-size:9px; font-weight:700; line-height:1;
+  color:var(--side-muted);
+  letter-spacing:.05em;
+}
+
+.hudBottom #scaleBox{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-width:76px; padding:6px 12px;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  pointer-events:none;
+  user-select:none;
+  text-align:center;
+}
+.hudBottom #scaleBox .bar{
+  height:4px;
+  border-left:2px solid var(--side-fg);
+  border-right:2px solid var(--side-fg);
+  border-bottom:2px solid var(--side-fg);
+  transition:width .15s ease-out;
+}
+.hudBottom #scaleBox .lbl{
+  margin-top:4px;
+  font-family:'Outfit', system-ui, sans-serif;
+  font-size:11px; font-weight:600; line-height:1;
+  color:var(--side-body);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ══════════════════════ TOP CONTROL BAR (KANAN ATAS) ════════════
+   Diletakkan di atas sidebar, dibuat selebar sidebar (384px),
+   menampung 3 tombol: Rute (flex-1), Lapisan (flex-1), Theme (persegi). */
+.topControlBar{
+  position:fixed; top:20px; right:20px; z-index:6;
+  width:min(384px, calc(100vw - 40px));
+  height:48px;
+  display:flex; align-items:center; gap:4px;
+  background:var(--side-shell);
+  border:1px solid var(--side-line);
+  border-radius:16px;
+  padding:4px;
+  box-shadow:0 16px 40px -20px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.04);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  pointer-events:auto;
+}
+
+.barBtn{
+  height:38px;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:'Outfit', system-ui, sans-serif;
+  font-size:13px; font-weight:600;
+  color:var(--side-fg);
+  cursor:pointer;
+  pointer-events:auto;
+  transition:background .15s, border-color .15s, transform .1s, color .15s;
+  white-space:nowrap;
+}
+.barBtn:hover{
+  background:var(--side-hover);
+  border-color:var(--side-line-solid);
+  transform:translateY(-1px);
+}
+.barBtn:active{ transform:scale(.98) }
+.barBtn.active{
+  border-color:var(--side-emerald-line);
+  background:var(--side-emerald-soft);
+  color:var(--side-emerald-ink);
+}
+.barBtn.active .btnIcon{ color:var(--side-emerald-ink) }
+
+/* Tombol tema persegi (aspect-square) */
+.barBtn.squareBtn{
+  width:38px; height:38px;
+  flex:none;
+  padding:0;
+  aspect-ratio:1/1;
+}
+
+.btnIcon{ width:17px; height:17px; pointer-events:none; color:inherit; flex:none }
+
+/* ══════════════════════ DRAWER PANELS (FULL HEIGHT) ════════════
+   Diletakkan terpisah di bawah top bar (top: 76px; bottom: 20px;),
+   memiliki lebar yang sama persis dengan top bar (384px).
+   Hanya 1 panel yang terbuka dalam satu waktu (Sidebar atau Lapisan). */
+.drawerPanel{
+  position:fixed; top:76px; right:20px; bottom:20px; z-index:5;
+  width:min(384px, calc(100vw - 40px));
+  padding:4px;
+  display:flex; flex-direction:column; gap:4px;
+  font-family:'Outfit', system-ui, sans-serif;
+  color:var(--side-body);
+  background:var(--side-shell);
+  border:1px solid var(--side-line);
+  border-radius:16px;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.06);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transform:translateX(calc(100% + 48px));
+  opacity:0;
+  pointer-events:none;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
+}
+
+.drawerPanel.panel-open{
+  transform:translateX(0);
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* Kartu-kartu di dalam panel mengikuti padding desain.html */
+.drawerPanel .card-header{
+  flex:none;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:14px;
+}
+
+.drawerPanel .card-routes{
+  flex:none;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:8px;
+  display:flex; flex-direction:column; gap:4px;
+}
+
+.drawerPanel .card-tradeoff{
+  flex:1; min-height:0;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:14px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:12px;
+  overflow-y:auto;
+}
+
+.drawerPanel .card-layers{
+  flex:1; min-height:0;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:8px;
+  display:flex; flex-direction:column; gap:4px;
+}
+
+.drawerPanel .card-info{
+  flex:none;
+  background:var(--side-card);
+  border:1px solid var(--side-line);
+  border-radius:12px;
+  padding:12px 14px;
+}
+
+.sideIconBtn{
+  display:grid; place-items:center;
+  width:24px; height:24px; flex:none;
+  border:0; border-radius:6px;
+  background:transparent; color:var(--side-faint);
+  cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.sideIconBtn svg{ width:16px; height:16px }
+.sideIconBtn:hover{ background:var(--side-soft); color:var(--side-body) }
+.sideIconBtn:focus-visible{ outline:2px solid rgba(24,24,27,.2); outline-offset:1px }
+
+/* Tombol opsi rute pada panel sidebar */
+.route-btn{
+  cursor:pointer;
+  transition:background .15s, border-color .15s, transform .1s;
+}
+.route-btn:active{ transform:scale(.995) }
+
+/* Baris lapisan — gaya tombol opsi rute desain.html */
+.sideLayer{
+  flex:none;
+  width:100%; padding:9px 10px;
+  border:1px solid transparent; border-radius:8px;
+  background:transparent;
+  font-family:inherit; text-align:left; color:inherit;
+  cursor:pointer;
+  pointer-events:auto;
+  transition:background .15s, border-color .15s;
+}
+.sideLayer:hover{ background:var(--side-hover) }
+.sideLayer[aria-pressed="true"]{
+  border-color: transparent;
+  background: transparent;
+}
+.sideLayer[aria-pressed="true"]:hover{ background:var(--side-hover) }
+.sideLayer:focus-visible{ outline:2px solid rgba(16,185,129,.35); outline-offset:1px }
+
+.sideLayerTop{ display:flex; align-items:center; gap:8px }
+.sideLayerIcon{
+  display:grid; place-items:center;
+  width:18px; height:18px; flex:none;
+  color:var(--side-faint);
+  transition:color .15s;
+}
+.sideLayerIcon svg{ width:15px; height:15px }
+.sideLayer[aria-pressed="true"] .sideLayerIcon{ color: var(--side-muted) }
+.sideLayerName{
+  font-size:13.5px; font-weight:600; line-height:1.2;
+  letter-spacing:-.005em; color:var(--side-fg);
+}
+.sideLayerBadge{
+  font-size:11px; font-weight:500; line-height:1.4;
+  padding:2px 7px; border-radius:5px;
+  background:var(--side-emerald-badge); color:var(--side-emerald-ink);
+}
+.sideLayer[aria-pressed="false"] .sideLayerBadge{
+  background:var(--side-soft); color:var(--side-faint);
+}
+.sideLayerMeta{
+  margin-top:3px;
+  font-size:12px; color:var(--side-muted); line-height:1.3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.sideSwitch{
+  position:relative; flex:none; margin-left:auto;
+  width:32px; height:18px;
+  border-radius:999px;
+  background:var(--side-line-solid);
+  transition:background .35s ease;
+}
+.sideSwitch span{
+  position:absolute; top:2px; left:2px;
+  width:14px; height:14px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 2px rgba(24,24,27,.22);
+  transition:transform .35s ease;
+}
+.sideLayer[aria-pressed="true"] .sideSwitch{ background:var(--side-emerald-line) }
+.sideLayer[aria-pressed="true"] .sideSwitch span{ transform:translateX(14px) }
+
+.layerPanelBody::-webkit-scrollbar{ width:4px }
+.layerPanelBody::-webkit-scrollbar-thumb{ background:#d4d4d8; border-radius:999px }
+
+/* Responsif */
+@media (max-width:700px){
+  body.panel-active .hudTop,
+  body.panel-active .hudBottom{
+    visibility:hidden;
+    opacity:0;
+    pointer-events:none;
+  }
+}
+
+@media (max-width:480px){
+  .topControlBar{ top:12px; right:12px; left:12px; width:auto }
+  .drawerPanel{ top:66px; right:12px; left:12px; bottom:12px; width:auto }
+  .hudTop{ top:12px; left:12px; right:12px }
+  .hudBottom{ bottom:12px; left:12px }
+}
+
+@keyframes rise{
+  from{ opacity:0; transform:translateY(10px) }
+  to{ opacity:1; transform:none }
+}
+
+@keyframes fade{
+  from{ opacity:0 }
+  to{ opacity:1 }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DARK MODE — Override hardcoded Tailwind zinc/color text & bg
+   classes inside all UI panels (drawerPanel, topControlBar, HUD).
+   Tailwind CDN browser mode tidak mendukung dark: prefix dengan
+   class toggling, jadi kita override manual di sini.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Scope: semua element di dalam panels saat dark ────────── */
+body.dark .drawerPanel,
+body.dark .topControlBar,
+body.dark .hudTop,
+body.dark .hudBottom {
+  color: var(--side-fg);
+}
+
+/* ── Override Tailwind bg-zinc-100 / bg-white on panel shells & cards ── */
+/* Panel outer shell (aside.drawerPanel uses bg-zinc-100 Tailwind class) */
+body.dark .drawerPanel,
+body.dark aside.drawerPanel,
+body.dark .drawerPanel.bg-zinc-100 {
+  background-color: var(--side-shell) !important;
+  border-color: var(--side-line) !important;
+}
+
+/* Inner white cards (card-header, card-routes, card-tradeoff, card-layers, card-info) */
+body.dark .drawerPanel .bg-white,
+body.dark .drawerPanel [class*="bg-white"] {
+  background-color: var(--side-card) !important;
+  border-color: var(--side-line) !important;
+}
+
+/* border-zinc-200/70 override on inner cards */
+body.dark .drawerPanel .border-zinc-200\/70 {
+  border-color: var(--side-line) !important;
+}
+
+/* ── Text zinc scale ────────────────────────────────────────── */
+body.dark .drawerPanel .text-zinc-900,
+body.dark .topControlBar .text-zinc-900,
+body.dark .hudTop .text-zinc-900 {
+  color: oklch(0.985 0 0);
+}
+body.dark .drawerPanel .text-zinc-800,
+body.dark .hudTop .text-zinc-800 {
+  color: oklch(0.92 0.004 286.32);
+}
+body.dark .drawerPanel .text-zinc-700 {
+  color: oklch(0.85 0.005 286);
+}
+body.dark .drawerPanel .text-zinc-500,
+body.dark .topControlBar .text-zinc-500,
+body.dark .hudTop .text-zinc-500 {
+  color: oklch(0.705 0.015 286.067);
+}
+body.dark .drawerPanel .text-zinc-400,
+body.dark .topControlBar .text-zinc-400 {
+  color: oklch(0.58 0.012 286);
+}
+
+/* ── Badge text colors (pastel → luminous in dark) ──────────── */
+body.dark .drawerPanel .text-emerald-800 { color: oklch(0.78 0.15 162) }
+body.dark .drawerPanel .text-amber-800   { color: oklch(0.82 0.14 75)  }
+body.dark .drawerPanel .text-sky-800     { color: oklch(0.78 0.11 220) }
+
+/* ── Badge backgrounds ──────────────────────────────────────── */
+body.dark .drawerPanel .bg-emerald-100\/80 {
+  background-color: oklch(0.22 0.07 162 / 70%);
+}
+body.dark .drawerPanel .bg-amber-100\/80 {
+  background-color: oklch(0.25 0.09 75 / 70%);
+}
+body.dark .drawerPanel .bg-sky-100\/80 {
+  background-color: oklch(0.22 0.07 220 / 70%);
+}
+
+/* ── Active route button background & border ────────────────── */
+body.dark .drawerPanel .bg-emerald-50\/35 {
+  background-color: oklch(0.22 0.07 162 / 25%);
+}
+body.dark .drawerPanel .border-emerald-300 {
+  border-color: oklch(0.6 0.12 162 / 60%);
+}
+
+/* Rute 2 Seimbang — amber active in dark */
+body.dark .drawerPanel .bg-amber-50\/35 {
+  background-color: oklch(0.26 0.1 75 / 25%);
+}
+body.dark .drawerPanel .border-amber-300 {
+  border-color: oklch(0.65 0.15 75 / 60%);
+}
+
+/* Rute 3 Termurah — sky active in dark */
+body.dark .drawerPanel .bg-sky-50\/35 {
+  background-color: oklch(0.22 0.08 220 / 25%);
+}
+body.dark .drawerPanel .border-sky-300 {
+  border-color: oklch(0.6 0.12 220 / 60%);
+}
+
+/* ── Route hover bg ─────────────────────────────────────────── */
+body.dark .drawerPanel .hover\:bg-zinc-50:hover {
+  background-color: oklch(0.28 0.007 286);
+}
+
+/* ── Progress bar track (bg-zinc-100 → dark surface) ────────── */
+body.dark .drawerPanel .bg-zinc-100 {
+  background-color: oklch(0.32 0.007 286);
+}
+
+/* ── Progress bar fill colors (keep vivid in dark) ──────────── */
+body.dark .drawerPanel .bg-emerald-300 { background-color: oklch(0.6 0.14 162) }
+body.dark .drawerPanel .bg-amber-300   { background-color: oklch(0.65 0.15 75)  }
+body.dark .drawerPanel .bg-sky-300     { background-color: oklch(0.6 0.12 220)  }
+body.dark .drawerPanel .bg-zinc-300    { background-color: oklch(0.45 0.008 286) }
+
+/* ── Tradeoff footer divider border ─────────────────────────── */
+body.dark .drawerPanel .border-zinc-100 {
+  border-color: oklch(1 0 0 / 8%);
+}

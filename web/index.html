@@ -1,16 +1,146 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pareto Dijkstra - Visualisasi</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body class="bg-gray-50">
-    <div class="container mx-auto p-8">
-      <h1 class="text-3xl font-bold mb-6">Pareto Dijkstra Visualization</h1>
-      <p class="text-gray-600">Coming soon...</p>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARETOPATH — Pareto Dijkstra · Grid 20×20</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23FFB454' d='M12 2l4 8-4 12-4-12z'/></svg>">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Outfit", sans-serif;
+  }
+</style>
+<link rel="stylesheet" href="map.css">
+</head>
+<body class="font-sans">
+
+<main id="stage">
+  <!-- HUD Kiri Atas -->
+  <div class="kicker hudTop">
+    <div class="hudCard">
+      <div class="hudHead">
+        <h1 class="hudTitle">PARETOPATH</h1>
+        <span id="gridBadge" class="hudBadge">20×20</span>
+      </div>
+      <p id="chipLayer" class="hudSub">
+        <span class="hudDot"></span>
+        <span id="hudSubtitle">Peta Fiktif · <strong>Grid 20×20</strong></span>
+      </p>
     </div>
-    <script src="app.js"></script>
-  </body>
+  </div>
+
+  <!-- Kanvas Peta -->
+  <div id="mapWrap">
+    <canvas id="cv" aria-label="Peta grid Pareto Dijkstra"></canvas>
+  </div>
+
+  <!-- HUD Kiri Bawah: Kompas & Skala -->
+  <div class="hudBottom">
+    <div class="compass" title="Arah Utara" aria-label="Arah Utara">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="#e4e4e7" stroke-width="1.2"/>
+        <polygon points="12,3.5 15.5,12 12,10.2" fill="#2563eb"/>
+        <polygon points="12,3.5 8.5,12 12,10.2" fill="#3b82f6"/>
+        <polygon points="12,20.5 15.5,12 12,13.8" fill="#d4d4d8"/>
+        <polygon points="12,20.5 8.5,12 12,13.8" fill="#e4e4e7"/>
+        <circle cx="12" cy="12" r="1.6" fill="#ffffff" stroke="#71717a" stroke-width="0.8"/>
+        <text x="12" y="8" font-size="4.2" text-anchor="middle" fill="#ffffff" font-family="'Outfit', sans-serif" font-weight="700">U</text>
+      </svg>
+      <span class="compassLabel">U</span>
+    </div>
+
+    <div id="scaleBox" title="Skala peta">
+      <div class="bar"></div>
+      <div class="lbl">1 sel</div>
+    </div>
+  </div>
+
+  <!-- TOP BAR KONTROL -->
+  <div id="panelDock" class="topControlBar">
+    <button id="btnToggleLegend" class="barBtn flex-1" type="button" aria-label="Buka Legenda Peta" title="Panel Legenda Peta">
+      <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="4" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Legenda</span>
+    </button>
+
+    <button id="btnFit" class="barBtn flex-1" type="button" aria-label="Pusatkan Peta" title="Pusatkan Peta">
+      <svg class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span>Pusatkan</span>
+    </button>
+
+    <button id="btnToggleTheme" class="barBtn squareBtn" type="button" aria-label="Ganti Tema" title="Ganti Tema (Terang / Gelap)">
+      <svg id="themeIconMoon" class="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+      <svg id="themeIconSun" class="btnIcon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- PANEL LEGENDA PETA -->
+  <aside id="legendSidebar" class="drawerPanel w-96 max-w-full bg-zinc-100 border border-zinc-200/70 rounded-2xl p-1 shadow-2xl shadow-zinc-900/15 backdrop-blur-md flex flex-col gap-1" aria-label="Panel Legenda Peta">
+    <div class="card-header w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 flex-none">
+      <div class="flex items-center justify-between">
+        <h1 class="font-semibold text-base tracking-tight text-zinc-900">
+          Legenda Peta
+        </h1>
+        <div class="flex items-center gap-2">
+          <span id="legendCount" class="text-xs font-medium text-zinc-500">5 Jenis</span>
+          <button id="legendCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel legenda" title="Tutup panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 6 6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="legendSubtitle" class="text-xs text-zinc-500 mt-0.5">
+        Grid <span class="font-medium text-zinc-800">20×20</span> · Jenis kotak pada peta
+      </p>
+    </div>
+
+    <div class="card-layers w-full bg-white rounded-xl p-2 border border-zinc-200/70 flex-1 min-h-0 flex flex-col">
+      <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400 flex-none">
+        <span>Jenis Kotak</span>
+        <span>Jumlah</span>
+      </div>
+      <div id="legendList" class="layerPanelBody flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5" role="list" aria-label="Legenda jenis kotak">
+        <p class="px-2 py-3 text-xs text-zinc-400">Legenda akan dimuat dari data peta.</p>
+      </div>
+    </div>
+
+    <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-zinc-900">Informasi Peta</span>
+        <span id="infoBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">—</span>
+      </div>
+      <div id="mapInfo" class="text-[11px] text-zinc-500 leading-relaxed">
+        Menunggu data <strong class="text-zinc-700 font-medium">web/data/map.json</strong>.
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="btnFitPanel"
+      class="flex-none h-10 w-full rounded-xl border border-blue-400/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 text-sm font-medium text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] hover:from-blue-400 hover:to-blue-600 active:scale-[0.99] transition-all flex items-center justify-center cursor-pointer"
+    >
+      Pusatkan
+    </button>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
 </html>
