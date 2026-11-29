@@ -16,6 +16,17 @@ set(SOURCES
 add_executable(pareto-dijkstra ${SOURCES})
 target_include_directories(pareto-dijkstra PRIVATE src)
 
-# Testing (optional, bisa ditambahkan nanti)
-# enable_testing()
-# add_executable(test_dominates tests/test_dominates.cpp src/pareto.cpp)
+# Testing
+enable_testing()
+
+add_executable(test_f1_04 tests/test_f1_04.cpp src/graph.cpp)
+target_include_directories(test_f1_04 PRIVATE src)
+add_test(NAME test_f1_04 COMMAND test_f1_04)
+
+add_executable(test_f1_05 tests/test_f1_05.cpp src/graph.cpp)
+target_include_directories(test_f1_05 PRIVATE src)
+add_test(NAME test_f1_05 COMMAND test_f1_05)
+
+add_executable(test_loadmap tests/test_loadmap.cpp src/generator.cpp)
+target_include_directories(test_loadmap PRIVATE src)
+add_test(NAME test_loadmap COMMAND test_loadmap WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
