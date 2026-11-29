@@ -74,3 +74,30 @@ bool loadMap(const std::string& filename, GridMap& map) {
 
     return true;
 }
+
+// ---------- F1-07 ----------
+void printMap(const GridMap& map, std::ostream& os) {
+    if (map.width <= 0 || map.height <= 0) {
+        os << "(peta kosong)\n";
+        return;
+    }
+
+    os << "Peta " << map.width << " x " << map.height << "\n";
+
+    // lebar label nomor baris, mengikuti jumlah digit baris terakhir
+    const int labelW = static_cast<int>(std::to_string(map.height - 1).size());
+
+    // header nomor kolom (hanya digit terakhir agar sejajar)
+    os << std::string(labelW, ' ') << " ";
+    for (int col = 0; col < map.width; ++col) {
+        os << (col % 10);
+    }
+    os << "\n";
+
+    // isi peta
+    for (int row = 0; row < map.height; ++row) {
+        const std::string label = std::to_string(row);
+        os << std::string(labelW - label.size(), ' ') << label << " "
+           << map.cells[row] << "\n";
+    }
+}
