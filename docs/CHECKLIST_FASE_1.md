@@ -11,9 +11,10 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
 
 ## 2. Logika & Fungsi Inti C++
 
-- [ ] **F1-04** | Fungsi `cellToId`, `idToCell`, `isWalkable` _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_
-- [ ] **F1-05** | Fungsi `getStepCost` _(Level: 🟢 | Est: 1 jam | Butuh: F1-03)_  
-       _(Catatan: Pastikan menangani karakter 'A' dan 'S' sesuai update di types.h)_
+- [x] **F1-04** | Fungsi `cellToId`, `idToCell`, `isWalkable` _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_  
+       _(Sudah selesai: `src/graph.cpp` sesuai spec — `cellToId` = `baris*lebar+kolom` (-1 bila di luar), `idToCell` bertipe `void` (isi -1 bila id invalid), `isWalkable` false bila di luar peta atau `#`; diuji dengan peta 12×6 Bagian 4.1)_
+- [x] **F1-05** | Fungsi `getStepCost` _(Level: 🟢 | Est: 1 jam | Butuh: F1-03)_  
+       _(Sudah selesai: `CostVector getStepCost(char)` sesuai spec, `switch-case` untuk `# . T A K S U`; rintangan/huruf tak dikenal mengembalikan semua nol; menangani 'A' dan 'S')_
 - [x] **F1-06** | Fungsi `loadMap` (baca dan validasi file peta) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03)_  
        _(Sudah selesai: `src/generator.cpp` loadMap dengan validasi lengkap — file tidak ada, header invalid, dimensi ≤0, baris kurang, panjang baris mismatch, karakter invalid (hanya # . T K U A S); 7 test case lolos: 2 valid + 5 file rusak ditolak dengan pesan jelas)_
 - [ ] **F1-07** | Fungsi `printMap` (cetak peta di terminal) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_
