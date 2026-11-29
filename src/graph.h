@@ -13,3 +13,13 @@ bool idToCell(const GridMap& map, int id, int& row, int& col);
 
 // true jika (row, col) ada di dalam peta dan bukan rintangan '#'.
 bool isWalkable(const GridMap& map, int row, int col);
+
+// ---------- F1-05 ----------
+// Biaya satu langkah masuk ke kotak berjenis 'tile'.
+// Mengembalikan false (out tidak diubah) jika kotak tidak bisa dilewati
+// ('#') atau karakternya tidak dikenal.
+bool getStepCost(char tile, CostVector& out);
+
+// Versi peta: biaya masuk ke kotak (row, col).
+// Mengembalikan false jika di luar peta, rintangan, atau karakter tidak dikenal.
+bool getStepCost(const GridMap& map, int row, int col, CostVector& out);
