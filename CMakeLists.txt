@@ -4,6 +4,16 @@ project(ParetoDijkstra VERSION 1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Default ke Debug supaya assert() pada test tetap aktif.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+# Aturan kode Fase 1: build dengan -Wall -Wextra tanpa warning.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra)
+endif()
+
 # Source files
 set(SOURCES
     src/main.cpp
@@ -38,3 +48,24 @@ add_test(NAME test_f1_07 COMMAND test_f1_07)
 add_executable(test_f1_09 tests/test_f1_09.cpp src/generator.cpp src/graph.cpp)
 target_include_directories(test_f1_09 PRIVATE src)
 add_test(NAME test_f1_09 COMMAND test_f1_09 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+# F1-08: uji integrasi menu (menjalankan executable utama).
+add_executable(test_f1_08 tests/test_f1_08.cpp)
+target_include_directories(test_f1_08 PRIVATE src)
+add_dependencies(test_f1_08 pareto-dijkstra)
+add_test(NAME test_f1_08
+         COMMAND test_f1_08 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+# F1-10: verifikasi peta demo 100x100.
+add_executable(test_f1_10 tests/test_f1_10.cpp src/generator.cpp)
+target_include_directories(test_f1_10 PRIVATE src)
+add_test(NAME test_f1_10 COMMAND test_f1_10 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+# Target praktis: build lalu jalankan semua test sekaligus.
+add_custom_target(check
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
+            test_f1_07 test_f1_08 test_f1_09 test_f1_10
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    USES_TERMINAL)

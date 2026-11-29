@@ -1,44 +1,55 @@
 #include "generator.h"
 #include <iostream>
+#include <string>
 
-void testLoadMap(const std::string& filename, bool expectedSuccess, const std::string& testName) {
+// F1-06: uji loadMap untuk kasus valid dan semua kasus rusak yang diwajibkan.
+// Mengembalikan exit code != 0 bila ada satu saja kasus yang tidak sesuai.
+
+static int failures = 0;
+
+static void testLoadMap(const std::string& filename, bool expectedSuccess,
+                        const std::string& testName) {
     GridMap map;
-    bool result = loadMap(filename, map);
-    std::cout << "Test: " << testName << std::endl;
-    std::cout << "  File: " << filename << std::endl;
-    std::cout << "  Expected: " << (expectedSuccess ? "SUCCESS" : "FAIL") << std::endl;
-    std::cout << "  Got:      " << (result ? "SUCCESS" : "FAIL") << std::endl;
-    if (result) {
-        std::cout << "  Map size: " << map.width << "x" << map.height << " (" << map.cells.size() << " rows)" << std::endl;
+    const bool result = loadMap(filename, map);
+    const bool pass = (result == expectedSuccess);
+    if (!pass) {
+        ++failures;
     }
-    std::cout << "  " << (result == expectedSuccess ? "PASS" : "FAIL") << std::endl;
-    std::cout << std::endl;
+
+    std::cout << "Test: " << testName << "\n";
+    std::cout << "  File     : " << filename << "\n";
+    std::cout << "  Expected : " << (expectedSuccess ? "SUCCESS" : "FAIL") << "\n";
+    std::cout << "  Got      : " << (result ? "SUCCESS" : "FAIL") << "\n";
+    if (result) {
+        std::cout << "  Map size : " << map.width << "x" << map.height
+                  << " (" << map.cells.size() << " baris)\n";
+    }
+    std::cout << "  " << (pass ? "PASS" : "FAIL") << "\n\n";
 }
 
 int main() {
-    std::cout << "=== Testing loadMap Function ===" << std::endl << std::endl;
+    std::cout << "=== Testing loadMap (F1-06) ===\n\n";
 
-    // Test 1: Valid 12x6 map
-    testLoadMap("maps/map_12x6_valid.txt", true, "Valid 12x6 map");
+    // ---- Kasus valid ----
+    testLoadMap("maps/map_12x6_valid.txt", true, "Peta valid 12x6");
+    testLoadMap("maps/map_01_with_header.txt", true, "Peta valid 100x100");
+    testLoadMap("maps/uji_a_lurus_10x6.txt", true, "Peta uji F1-09 (a)");
+    testLoadMap("maps/uji_b_dua_jalur_10x7.txt", true, "Peta uji F1-09 (b)");
+    testLoadMap("maps/uji_c_terpisah_8x6.txt", true, "Peta uji F1-09 (c)");
 
-    // Test 2: Valid 100x100 map with header
-    testLoadMap("maps/map_01_with_header.txt", true, "Valid 100x100 map (with header)");
+    // ---- Kasus rusak yang diwajibkan spec ----
+    testLoadMap("maps/tidak_ada.txt", false, "File tidak ada");
+    testLoadMap("maps/map_corrupt_empty.txt", false, "File kosong");
+    testLoadMap("maps/map_corrupt_bad_header.txt", false, "Header bukan angka");
+    testLoadMap("maps/map_corrupt_invalid_dim.txt", false, "Lebar/tinggi <= 0");
+    testLoadMap("maps/map_corrupt_few_rows.txt", false, "Jumlah baris kurang");
+    testLoadMap("maps/map_corrupt_row_len.txt", false, "Panjang baris != lebar");
+    testLoadMap("maps/map_corrupt_invalid_char.txt", false, "Karakter tidak valid");
 
-    // Test 3: File not found
-    testLoadMap("maps/nonexistent.txt", false, "File not found");
-
-    // Test 4: Invalid dimensions (zero)
-    testLoadMap("maps/map_corrupt_invalid_dim.txt", false, "Invalid dimensions (zero width)");
-
-    // Test 5: Not enough rows
-    testLoadMap("maps/map_corrupt_few_rows.txt", false, "Not enough rows");
-
-    // Test 6: Row length mismatch
-    testLoadMap("maps/map_corrupt_row_len.txt", false, "Row length mismatch");
-
-    // Test 7: Invalid character
-    testLoadMap("maps/map_corrupt_invalid_char.txt", false, "Invalid character (X)");
-
-    std::cout << "=== All Tests Complete ===" << std::endl;
+    if (failures > 0) {
+        std::cout << "=== " << failures << " test GAGAL ===\n";
+        return 1;
+    }
+    std::cout << "=== Semua test F1-06 lolos ===\n";
     return 0;
 }
