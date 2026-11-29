@@ -34,3 +34,7 @@ add_test(NAME test_loadmap COMMAND test_loadmap WORKING_DIRECTORY ${CMAKE_SOURCE
 add_executable(test_f1_07 tests/test_f1_07.cpp src/generator.cpp)
 target_include_directories(test_f1_07 PRIVATE src)
 add_test(NAME test_f1_07 COMMAND test_f1_07)
+
+add_executable(test_f1_09 tests/test_f1_09.cpp src/generator.cpp src/graph.cpp)
+target_include_directories(test_f1_09 PRIVATE src)
+add_test(NAME test_f1_09 COMMAND test_f1_09 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
