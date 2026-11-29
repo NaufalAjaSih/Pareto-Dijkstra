@@ -17,7 +17,8 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
        _(Sudah selesai: `CostVector getStepCost(char)` sesuai spec, `switch-case` untuk `# . T A K S U`; rintangan/huruf tak dikenal mengembalikan semua nol; menangani 'A' dan 'S')_
 - [x] **F1-06** | Fungsi `loadMap` (baca dan validasi file peta) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03)_  
        _(Sudah selesai: `src/generator.cpp` loadMap dengan validasi lengkap — file tidak ada, header invalid, dimensi ≤0, baris kurang, panjang baris mismatch, karakter invalid (hanya # . T K U A S); 7 test case lolos: 2 valid + 5 file rusak ditolak dengan pesan jelas)_
-- [ ] **F1-07** | Fungsi `printMap` (cetak peta di terminal) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_
+- [x] **F1-07** | Fungsi `printMap` (cetak peta di terminal) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_  
+       _(Sudah selesai: `src/generator.cpp` — peta kecil (≤40×40) dicetak persis seperti isi file; peta besar (100×100) diberi nomor kolom di atas & nomor baris di kiri; diuji di `tests/test_f1_07.cpp`)_
 
 ## 3. Aplikasi Utama & Peta
 

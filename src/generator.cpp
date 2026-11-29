@@ -77,12 +77,23 @@ bool loadMap(const std::string& filename, GridMap& map) {
 
 // ---------- F1-07 ----------
 void printMap(const GridMap& map, std::ostream& os) {
-    if (map.width <= 0 || map.height <= 0) {
+    if (map.width <= 0 || map.height <= 0 || map.cells.empty()) {
         os << "(peta kosong)\n";
         return;
     }
 
-    os << "Peta " << map.width << " x " << map.height << "\n";
+    // Peta kecil dicetak persis seperti isi file (tanpa nomor).
+    // Peta besar (mis. 100 x 100) diberi nomor kolom di atas dan nomor baris
+    // di kiri supaya mudah dibaca di terminal.
+    const int SMALL_MAP_MAX = 40;
+    const bool isSmall = (map.width <= SMALL_MAP_MAX && map.height <= SMALL_MAP_MAX);
+
+    if (isSmall) {
+        for (const std::string& row : map.cells) {
+            os << row << "\n";
+        }
+        return;
+    }
 
     // lebar label nomor baris, mengikuti jumlah digit baris terakhir
     const int labelW = static_cast<int>(std::to_string(map.height - 1).size());
@@ -97,7 +108,10 @@ void printMap(const GridMap& map, std::ostream& os) {
     // isi peta
     for (int row = 0; row < map.height; ++row) {
         const std::string label = std::to_string(row);
-        os << std::string(labelW - label.size(), ' ') << label << " "
-           << map.cells[row] << "\n";
+        os << std::string(labelW - label.size(), ' ') << label << " ";
+        if (row < static_cast<int>(map.cells.size())) {
+            os << map.cells[row];
+        }
+        os << "\n";
     }
 }
