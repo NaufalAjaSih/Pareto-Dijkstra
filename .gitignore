@@ -12,6 +12,9 @@ cmake-build-*/
 .DS_Store
 Thumbs.db
 
+# Cache (clangd / LSP)
+.cache/
+
 # Data (generated)
 web/data/*.json
 !web/data/.gitkeep
