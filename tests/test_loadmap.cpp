@@ -32,7 +32,7 @@ int main() {
 
     // ---- Kasus valid ----
     testLoadMap("maps/map_12x6_valid.txt", true, "Peta valid 12x6");
-    testLoadMap("maps/map_01_with_header.txt", true, "Peta valid 100x100");
+    testLoadMap("maps/map_01.txt", true, "Peta valid 100x100");
     testLoadMap("maps/uji_a_lurus_10x6.txt", true, "Peta uji F1-09 (a)");
     testLoadMap("maps/uji_b_dua_jalur_10x7.txt", true, "Peta uji F1-09 (b)");
     testLoadMap("maps/uji_c_terpisah_8x6.txt", true, "Peta uji F1-09 (c)");

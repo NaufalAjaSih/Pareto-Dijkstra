@@ -26,11 +26,29 @@ def load_map(path: Path):
     if not path.is_file():
         raise FileNotFoundError(f"File peta tidak ditemukan: {path}")
     with open(path, "r", encoding="utf-8") as f:
-        lines = [line.rstrip("\r\n") for line in f if line.strip() != ""]
+        lines = [line.rstrip("\r\n") for line in f]
+
+    # Buang baris kosong di akhir file.
+    while lines and lines[-1].strip() == "":
+        lines.pop()
     if not lines:
         raise ValueError("File peta kosong.")
+
+    # Header opsional sesuai spesifikasi Bagian 4.1: "<lebar> <tinggi>".
+    declared = None
+    head = lines[0].split()
+    if len(head) == 2 and all(token.isdigit() for token in head):
+        declared = (int(head[0]), int(head[1]))
+        lines = lines[1:]
+        if not lines:
+            raise ValueError("File peta tidak berisi grid.")
+
     height = len(lines)
     width = len(lines[0])
+    if declared is not None and declared != (width, height):
+        raise ValueError(
+            f"Header {declared[0]}x{declared[1]} tidak cocok dengan grid {width}x{height}."
+        )
     for i, line in enumerate(lines):
         if len(line) != width:
             raise ValueError(f"Baris {i+1} memiliki panjang {len(line)}, berbeda dari lebar {width}.")

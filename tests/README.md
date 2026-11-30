@@ -45,8 +45,7 @@ test ini langsung memverifikasi perilaku menu.
 
 ## Catatan format peta F1-10
 
-`maps/map_01.txt` disimpan sebagai grid mentah (tanpa header) karena dipakai
-oleh web (`web/app.js`) dan `tools/view_map.py`. Untuk `loadMap` (format
-Bagian 4.1 yang memerlukan baris `lebar tinggi`), dipakai
-`maps/map_01_with_header.txt` yang berisi grid identik. `test_f1_10`
-memastikan kedua file tetap sinkron.
+`maps/map_01.txt` memakai format Bagian 4.1: baris pertama berisi header
+`100 100`, lalu grid 100x100. `loadMap`, `tools/view_map.py`, dan verifikasi
+web (`web/app.js`) sudah mendukung header ini. `test_f1_10` memuat file
+tersebut secara langsung dan memeriksa ukuran serta komposisi selnya.

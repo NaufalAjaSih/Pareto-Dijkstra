@@ -1684,7 +1684,10 @@ async function init() {
     const res = await fetch("maps/map_01.txt");
     if (res.ok) {
       const text = await res.text();
-      const lines = text.trim().split(/\r?\n/);
+      const raw = text.trim().split(/\r?\n/);
+      // File peta diawali header opsional "<lebar> <tinggi>".
+      const hasHeader = raw.length > 0 && /^\d+\s+\d+$/.test(raw[0].trim());
+      const lines = hasHeader ? raw.slice(1) : raw;
       if (lines.length === N && lines[0].length === N) {
         map.source = "maps/map_01.txt (terverifikasi)";
         buildMapInfo();

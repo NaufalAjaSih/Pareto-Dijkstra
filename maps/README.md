@@ -9,8 +9,8 @@ Direktori ini berisi file-file peta teks untuk evaluasi dan demonstrasi algoritm
 Peta utama untuk demo Fase 1 yang berukuran **100 × 100** kotak (100 baris, masing-masing 100 karakter). Peta ini diterjemahkan langsung dari desain grid kota yang tampil di antarmuka web (`web/app.js` dengan seed `20261124`).
 
 ### Format File
-- Format file adalah teks polos tanpa header koordinat.
-- Tepat **100 baris**, tiap baris berisi **100 karakter** (total 10.000 sel).
+- Format file mengikuti spesifikasi Bagian 4.1: baris pertama berisi header `100 100` (lebar tinggi), lalu diikuti grid.
+- Tepat **100 baris grid**, tiap baris berisi **100 karakter** (total 10.000 sel).
 - Baris mewakili sumbu `y` (baris 0 = paling utara / atas), kolom mewakili sumbu `x` (kolom 0 = paling barat / kiri).
 - Menggunakan tujuh karakter resmi yang telah dikunci di `src/types.h`:
   - `#` : Rintangan (gedung, tanah, sungai, taman)

@@ -65,7 +65,8 @@ if (!fs.existsSync(mapsDir)) {
   fs.mkdirSync(mapsDir, { recursive: true });
 }
 
-fs.writeFileSync(outMapPath, lines.join("\n") + "\n", "utf8");
+// Baris pertama = header "<lebar> <tinggi>" sesuai spesifikasi Bagian 4.1.
+fs.writeFileSync(outMapPath, `${width} ${height}\n` + lines.join("\n") + "\n", "utf8");
 
 console.log("=== Ekspor Peta maps/map_01.txt Berhasil ===");
 console.log(`Dimensi         : ${width} × ${height} (${lines.length} baris)`);
