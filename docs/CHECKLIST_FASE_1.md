@@ -22,7 +22,8 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
 
 ## 3. Aplikasi Utama & Peta
 
-- [ ] **F1-08** | `main.cpp`: Menu awal (muat peta, tampilkan peta, keluar) _(Level: 🟢 | Est: 3 jam | Butuh: F1-06, F1-07)_
+- [x] **F1-08** | `main.cpp`: Menu awal (muat peta, tampilkan peta, keluar) _(Level: 🟢 | Est: 3 jam | Butuh: F1-06, F1-07)_  
+       _(Sudah selesai: `src/main.cpp` menu 1/2/0 dengan `switch-case` + perulangan; menangani peta belum dimuat, nama file salah, dan input bukan angka; lolos `tests/test_f1_08.cpp`)_
 - [x] **F1-09** | Gambar 3 peta uji kecil (file teks di folder `maps/`) _(Level: 🟢 | Est: 2 jam | Butuh: F1-03)_  
        _(Sudah selesai: `maps/uji_a_lurus_10x6.txt` (jalur lurus), `maps/uji_b_dua_jalur_10x7.txt` (Tol vs Kampung), `maps/uji_c_terpisah_8x6.txt` (terputus rintangan); ketiganya lolos `loadMap` dan diuji di `tests/test_f1_09.cpp`)_
 - [x] **F1-10** | Siapkan peta 100 x 100 pertama (jalur sudah ditentukan) _(Level: 🟡 | Est: 4 jam | Butuh: F1-03 | PIC: Lead)_  
