@@ -278,7 +278,7 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 
 | ID    | Tugas                                                                                     | Level | Hasil                          | Butuh dulu          | Jam | Diambil oleh | Status |
 | ----- | ----------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------------------- | --- | ------------ | ------ |
-| F2-01 | Lengkapi `types.h` (Edge, Graph, Label, RouteResult, SearchStats, konstanta)              | 🟡    | `types.h` Fase 2               | -                   | 2   | Lead         | ☐      |
+| F2-01 | Lengkapi `types.h` (Edge, Graph, Label, RouteResult, SearchStats, konstanta)              | 🟡    | `types.h` Fase 2               | -                   | 2   | Lead         | ☑      |
 | F2-02 | Perbarui `getStepCost` dan validasi `loadMap` untuk 7 jenis kotak                         | 🟢    | 7 jenis kotak terbaca          | -                   | 2   |              | ☐      |
 | F2-03 | Fungsi `zeroCost`, `addCost`, `getValue`                                                  | 🟢    | 3 fungsi + uji                 | F2-01               | 2   |              | ☐      |
 | F2-04 | Fungsi `dominates` dan `weaklyDominates`                                                  | 🟡    | 2 fungsi + uji                 | F2-01               | 3   |              | ☐      |

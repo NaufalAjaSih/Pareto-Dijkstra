@@ -74,4 +74,62 @@ const double COST_TANJAKAN_TIME = 2.0;
 const double COST_TANJAKAN_ENERGY = 180.0;
 const double COST_TANJAKAN_COST = 1000.0;
 
+// ============================================================
+// Konstanta Fase 2 (F2-01)
+// ============================================================
+
+// Indeks kriteria pada CostVector: 0 jarak, 1 waktu, 2 energi, 3 biaya.
+const int NUM_CRITERIA = 4;
+
+// Toleransi perbandingan angka desimal (mis. 1.0 + 2.0 == 3.0).
+const double EPSILON = 1e-9;
+
+// Pengaman memori: pencarian berhenti bila label melewati batas ini.
+const long long MAX_LABELS = 4000000;
+
+// ============================================================
+// Edge: satu tetangga beserta harga masuk ke kotak tujuannya
+// ============================================================
+struct Edge {
+  int to;             // id kotak tujuan
+  CostVector weight;  // harga masuk ke kotak tujuan
+};
+
+// ============================================================
+// Graph: peta yang sudah diubah menjadi adjacency list
+// ============================================================
+struct Graph {
+  int numNodes;                           // jumlah simpul = lebar * tinggi
+  std::vector<std::vector<Edge>> adjList; // adjList[id] = daftar tetangga
+};
+
+// ============================================================
+// Label: satu catatan perjalanan sampai sebuah kotak
+// ============================================================
+struct Label {
+  int nodeId;           // kotak pemilik label
+  CostVector totalCost; // total empat angka sampai kotak ini
+  int parentLabel;      // indeks label sebelumnya di pool, -1 untuk titik awal
+  bool alive;           // false bila sudah dibuang karena kalah
+};
+
+// ============================================================
+// RouteResult: satu rute lengkap yang siap ditampilkan
+// ============================================================
+struct RouteResult {
+  std::vector<int> path; // urutan id kotak dari awal sampai tujuan
+  CostVector totalCost;  // total empat angka sepanjang rute
+  std::string nickname;  // contoh: Tercepat, Termurah
+};
+
+// ============================================================
+// SearchStats: statistik dan status satu pencarian
+// ============================================================
+struct SearchStats {
+  long long labelsCreated; // jumlah label yang pernah dibuat
+  long long labelsPruned;  // jumlah label yang dibuang karena didominasi
+  double timeMs;           // waktu pencarian dalam milidetik
+  bool truncated;          // true bila berhenti karena melewati MAX_LABELS
+};
+
 #endif // TYPES_H
