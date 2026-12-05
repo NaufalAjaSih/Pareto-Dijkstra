@@ -1,7 +1,8 @@
-# Test Fase 1
+# Test Fase 1 dan Fase 2
 
-Semua test otomatis untuk Fase 1 dikumpulkan di folder ini dan dijalankan lewat
-**CTest**. Setiap file `test_f1_XX.cpp` memetakan ke satu kartu tugas.
+Semua test otomatis untuk Fase 1 dan Fase 2 dikumpulkan di folder ini dan
+dijalankan lewat **CTest**. Setiap file `test_fX_XX.cpp` memetakan ke satu kartu
+tugas.
 
 ## Cara menjalankan semua test sekaligus
 
@@ -35,6 +36,7 @@ cmake --build build --target check
 | `test_f1_08` | F1-08 | Integrasi menu `main.cpp` (muat, tampilkan, salah nama file, keluar) |
 | `test_f1_09` | F1-09 | 3 peta uji: jalur lurus, dua jalur beda jenis, terputus rintangan |
 | `test_f1_10` | F1-10 | Peta demo 100×100: ukuran, karakter valid, mayoritas rintangan |
+| `test_f2_09` | F2-09 | `buildRoute`: rantai induk, rute satu label, indeks invalid, data melingkar/rusak |
 
 ## Catatan F1-08
 
