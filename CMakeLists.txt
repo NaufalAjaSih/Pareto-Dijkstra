@@ -62,6 +62,11 @@ add_executable(test_f1_10 tests/test_f1_10.cpp src/generator.cpp)
 target_include_directories(test_f1_10 PRIVATE src)
 add_test(NAME test_f1_10 COMMAND test_f1_10 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F2-02: tujuh jenis kotak dan peta uji tiny_10x10.
+add_executable(test_f2_02 tests/test_f2_02.cpp src/graph.cpp src/generator.cpp)
+target_include_directories(test_f2_02 PRIVATE src)
+add_test(NAME test_f2_02 COMMAND test_f2_02 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F2-09: buildRoute (rekonstruksi jalur dari label).
 add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
@@ -71,6 +76,7 @@ add_test(NAME test_f2_09 COMMAND test_f2_09)
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
-            test_f1_07 test_f1_08 test_f1_09 test_f1_10 test_f2_09
+            test_f1_07 test_f1_08 test_f1_09 test_f1_10
+            test_f2_02 test_f2_09
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

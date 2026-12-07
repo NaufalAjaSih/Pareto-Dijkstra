@@ -14,7 +14,7 @@ void idToCell(const GridMap& map, int id, int& row, int& col);
 // true jika (row, col) ada di dalam peta dan bukan rintangan '#'.
 bool isWalkable(const GridMap& map, int row, int col);
 
-// ---------- F1-05 ----------
+// ---------- F1-05 / F2-02 ----------
 // Biaya satu langkah masuk ke kotak berjenis cellType.
 // Mengembalikan semua nol untuk rintangan '#' atau huruf tak dikenal.
 CostVector getStepCost(char cellType);

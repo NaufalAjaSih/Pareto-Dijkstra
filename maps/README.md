@@ -4,6 +4,40 @@ Direktori ini berisi file-file peta teks untuk evaluasi dan demonstrasi algoritm
 
 ---
 
+## `maps/tiny_10x10.txt` — Peta Uji Fase 2 (F2-02)
+
+Peta kecil **10 × 10** untuk menguji pembacaan 7 jenis kotak dan algoritma Pareto-Dijkstra.
+
+- Titik awal: **baris 4, kolom 1** (id 41)
+- Titik tujuan: **baris 4, kolom 8** (id 48)
+- Format: baris pertama `10 10`, lalu 10 baris berisi 10 karakter.
+
+```text
+10 10
+##########
+##########
+#TTTTTTTT#
+#T######T#
+#AAUAUAU.#
+#S######S#
+#SSSSSSSS#
+#S######K#
+#KKKKKKKK#
+##########
+```
+
+Target hasil sesuai dokumen Fase 2 Bagian 4.6:
+
+| Rute | Julukan | Jarak | Waktu | Energi | Biaya |
+|:----:|:--------|------:|------:|-------:|------:|
+| 1 | Terpendek, Paling Hemat Energi | 7 km | 10,5 mnt | 935 Wh | Rp7.100 |
+| 2 | Tercepat | 11 km | 9,0 mnt | 960 Wh | Rp15.800 |
+| 3 | Termurah | 11 km | 31,5 mnt | 1.610 Wh | Rp6.800 |
+
+Rute tambahan yang lebih panjang (15 langkah) tetap ada di peta, tetapi **didominasi** oleh rute 3 sehingga tidak boleh muncul di hasil akhir.
+
+---
+
 ## `maps/map_01.txt` — Peta Demo 100 × 100 (F1-10)
 
 Peta utama untuk demo Fase 1 yang berukuran **100 × 100** kotak (100 baris, masing-masing 100 karakter). Peta ini diterjemahkan langsung dari desain grid kota yang tampil di antarmuka web (`web/app.js` dengan seed `20261124`).

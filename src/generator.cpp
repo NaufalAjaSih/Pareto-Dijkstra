@@ -51,7 +51,7 @@ bool loadMap(const std::string& filename, GridMap& map) {
             return false;
         }
 
-        // Validasi karakter
+        // Validasi karakter (F2-02: tujuh jenis kotak, termasuk 'A' dan 'S')
         for (int col = 0; col < width; ++col) {
             char c = line[col];
             if (c != '#' && c != '.' && c != 'T' && c != 'K' && c != 'U' && c != 'A' && c != 'S') {

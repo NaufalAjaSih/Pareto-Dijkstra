@@ -63,6 +63,7 @@ Peta utama demo berukuran **100 × 100 sel** (total 10.000 sel) yang diterjemahk
 │   └── images/            # Screenshot antarmuka web
 ├── maps/
 │   ├── README.md          # Dokumentasi spesifikasi peta
+│   ├── tiny_10x10.txt     # Peta uji kecil Fase 2 (3 rute target)
 │   └── map_01.txt         # Peta demo 100x100 format teks
 ├── src/
 │   ├── types.h            # Definisi struktur data (CostVector, GridMap) & bobot
@@ -134,7 +135,7 @@ g++ -std=c++17 src/main.cpp -Isrc -o pareto-dijkstra
   - [x] Frontend visualisasi peta interaktif 100×100.
   - [x] Peta utama demo `maps/map_01.txt` (100×100) dan tool terminal.
   - [ ] Implementasi fungsi `loadMap`, `printMap`, `cellToId`, `getStepCost` di C++.
-- **Fase 2: Mesin Rute (Pareto-Dijkstra)** *(Mendatang)*:
-  - Implementasi relasi dominansi (*Pareto dominance*).
-  - Algoritma Pareto-Dijkstra multi-kriteria.
-  - Integrasi rute optimal ke visualisasi web.
+- **Fase 2: Mesin Rute (Pareto-Dijkstra)** *(Sedang berjalan)*:
+  - [x] **F2-02**: `getStepCost` dan `loadMap` mendukung 7 jenis kotak (`# . T A K S U`), serta `maps/tiny_10x10.txt` berhasil dimuat.
+  - [ ] `buildGraph`, `dijkstraSingle`, dan algoritma Pareto-Dijkstra.
+  - [ ] Integrasi rute optimal ke visualisasi web.

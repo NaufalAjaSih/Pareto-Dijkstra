@@ -29,7 +29,8 @@ bool isWalkable(const GridMap& map, int row, int col) {
     return map.cells[row][col] != '#';
 }
 
-// ---------- F1-05 ----------
+// ---------- F1-05 / F2-02 ----------
+// F2-02 menambahkan dukungan jenis kotak 'A' (arteri) dan 'S' (jalan tikus).
 CostVector getStepCost(char cellType) {
     switch (cellType) {
         case '.':
