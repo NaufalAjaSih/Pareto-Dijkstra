@@ -19,6 +19,7 @@ set(SOURCES
     src/main.cpp
     src/graph.cpp
     src/generator.cpp
+    src/cost.cpp
     src/pareto.cpp
 )
 
@@ -67,6 +68,11 @@ add_executable(test_f2_02 tests/test_f2_02.cpp src/graph.cpp src/generator.cpp)
 target_include_directories(test_f2_02 PRIVATE src)
 add_test(NAME test_f2_02 COMMAND test_f2_02 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F2-03: operasi CostVector (zeroCost, addCost, getValue).
+add_executable(test_f2_03 tests/test_f2_03.cpp src/cost.cpp)
+target_include_directories(test_f2_03 PRIVATE src)
+add_test(NAME test_f2_03 COMMAND test_f2_03)
+
 # F2-09: buildRoute (rekonstruksi jalur dari label).
 add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
@@ -77,6 +83,6 @@ add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
-            test_f2_02 test_f2_09
+            test_f2_02 test_f2_03 test_f2_09
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

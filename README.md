@@ -70,6 +70,7 @@ Peta utama demo berukuran **100 × 100 sel** (total 10.000 sel) yang diterjemahk
 │   ├── main.cpp           # Program utama CLI
 │   ├── graph.h / .cpp     # Representasi graf grid (Fase 1)
 │   ├── generator.h / .cpp # Pembangkit / loader peta
+│   ├── cost.h / .cpp      # Operasi CostVector & dominasi (Fase 2)
 │   └── pareto.h / .cpp    # Algoritma Pareto-Dijkstra (Fase 2)
 ├── tools/
 │   ├── view_map.py        # Visualisasi peta ANSI di terminal
@@ -137,5 +138,6 @@ g++ -std=c++17 src/main.cpp -Isrc -o pareto-dijkstra
   - [ ] Implementasi fungsi `loadMap`, `printMap`, `cellToId`, `getStepCost` di C++.
 - **Fase 2: Mesin Rute (Pareto-Dijkstra)** *(Sedang berjalan)*:
   - [x] **F2-02**: `getStepCost` dan `loadMap` mendukung 7 jenis kotak (`# . T A K S U`), serta `maps/tiny_10x10.txt` berhasil dimuat.
+  - [x] **F2-03**: `zeroCost`, `addCost`, `getValue` di `src/cost.cpp`.
   - [ ] `buildGraph`, `dijkstraSingle`, dan algoritma Pareto-Dijkstra.
   - [ ] Integrasi rute optimal ke visualisasi web.
