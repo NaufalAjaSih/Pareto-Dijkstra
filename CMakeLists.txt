@@ -73,6 +73,11 @@ add_executable(test_f2_03 tests/test_f2_03.cpp src/cost.cpp)
 target_include_directories(test_f2_03 PRIVATE src)
 add_test(NAME test_f2_03 COMMAND test_f2_03)
 
+# F2-04: relasi dominasi Pareto (dominates, weaklyDominates).
+add_executable(test_f2_04 tests/test_f2_04.cpp src/cost.cpp)
+target_include_directories(test_f2_04 PRIVATE src)
+add_test(NAME test_f2_04 COMMAND test_f2_04)
+
 # F2-09: buildRoute (rekonstruksi jalur dari label).
 add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
@@ -83,6 +88,6 @@ add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
-            test_f2_02 test_f2_03 test_f2_09
+            test_f2_02 test_f2_03 test_f2_04 test_f2_09
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

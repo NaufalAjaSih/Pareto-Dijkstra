@@ -139,5 +139,6 @@ g++ -std=c++17 src/main.cpp -Isrc -o pareto-dijkstra
 - **Fase 2: Mesin Rute (Pareto-Dijkstra)** *(Sedang berjalan)*:
   - [x] **F2-02**: `getStepCost` dan `loadMap` mendukung 7 jenis kotak (`# . T A K S U`), serta `maps/tiny_10x10.txt` berhasil dimuat.
   - [x] **F2-03**: `zeroCost`, `addCost`, `getValue` di `src/cost.cpp`.
+  - [x] **F2-04**: `dominates` dan `weaklyDominates` di `src/cost.cpp`.
   - [ ] `buildGraph`, `dijkstraSingle`, dan algoritma Pareto-Dijkstra.
   - [ ] Integrasi rute optimal ke visualisasi web.
