@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iostream>
+
 #include "types.h"
 
 // ---------- F1-04 ----------
@@ -25,3 +27,10 @@ CostVector getStepCost(char cellType);
 // menjadi edge dengan bobot getStepCost dari jenis kotak TUJUAN.
 // Rintangan tidak punya simpul/edge. Peta berukuran <= 0 menghasilkan graf kosong.
 void buildGraph(const GridMap& map, Graph& graph);
+
+// ---------- F2-06 ----------
+// Cetak ringkasan graf (jumlah simpul jalan & total edge) lalu detail satu
+// kotak: posisi, jenis, dan daftar tetangganya (id, jenis, harga masuk).
+// nodeId di luar 0..numNodes-1 dicetak sebagai id tidak valid.
+void printGraphInfo(const GridMap& map, const Graph& graph, int nodeId,
+                    std::ostream& os = std::cout);

@@ -37,6 +37,7 @@ cmake --build build --target check
 | `test_f1_09` | F1-09 | 3 peta uji: jalur lurus, dua jalur beda jenis, terputus rintangan |
 | `test_f1_10` | F1-10 | Peta demo 100×100: ukuran, karakter valid, mayoritas rintangan |
 | `test_f2_05` | F2-05 | `buildGraph`: jumlah simpul/edge, tetangga id 41, bobot dari kotak tujuan, tanpa diagonal |
+| `test_f2_06` | F2-06 | `printGraphInfo`: ringkasan graf, detail tetangga id 41, rintangan, id invalid |
 | `test_f2_09` | F2-09 | `buildRoute`: rantai induk, rute satu label, indeks invalid, data melingkar/rusak |
 
 ## Catatan F1-08
