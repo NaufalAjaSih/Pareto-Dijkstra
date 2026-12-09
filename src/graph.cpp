@@ -57,3 +57,46 @@ CostVector getStepCost(char cellType) {
             return { 0.0, 0.0, 0.0, 0.0 };
     }
 }
+
+// ---------- F2-05 ----------
+// Empat arah tetangga: atas, bawah, kiri, kanan (tanpa diagonal).
+static const int NEIGHBOR_DR[4] = { -1, 1, 0, 0 };
+static const int NEIGHBOR_DC[4] = { 0, 0, -1, 1 };
+
+void buildGraph(const GridMap& map, Graph& graph) {
+    // Peta tidak valid: graf kosong, tidak ada simpul.
+    if (map.width <= 0 || map.height <= 0) {
+        graph.numNodes = 0;
+        graph.adjList.clear();
+        return;
+    }
+
+    graph.numNodes = map.width * map.height;
+    // assign() sekaligus mengosongkan isi lama bila graph dipakai ulang.
+    graph.adjList.assign(graph.numNodes, {});
+
+    for (int row = 0; row < map.height; ++row) {
+        for (int col = 0; col < map.width; ++col) {
+            if (!isWalkable(map, row, col)) {
+                continue; // rintangan tidak punya simpul
+            }
+
+            const int fromId = cellToId(map, row, col);
+            for (int k = 0; k < 4; ++k) {
+                const int nr = row + NEIGHBOR_DR[k];
+                const int nc = col + NEIGHBOR_DC[k];
+
+                // isWalkable() menolak tetangga di luar peta dan rintangan.
+                if (!isWalkable(map, nr, nc)) {
+                    continue;
+                }
+
+                Edge edge;
+                edge.to = cellToId(map, nr, nc);
+                // Bobot edge = harga masuk ke kotak tujuan.
+                edge.weight = getStepCost(map.cells[nr][nc]);
+                graph.adjList[fromId].push_back(edge);
+            }
+        }
+    }
+}

@@ -18,3 +18,10 @@ bool isWalkable(const GridMap& map, int row, int col);
 // Biaya satu langkah masuk ke kotak berjenis cellType.
 // Mengembalikan semua nol untuk rintangan '#' atau huruf tak dikenal.
 CostVector getStepCost(char cellType);
+
+// ---------- F2-05 ----------
+// Ubah peta grid menjadi graf adjacency list.
+// Setiap kotak walkable menjadi simpul; tiap tetangga 4 arah (tanpa diagonal)
+// menjadi edge dengan bobot getStepCost dari jenis kotak TUJUAN.
+// Rintangan tidak punya simpul/edge. Peta berukuran <= 0 menghasilkan graf kosong.
+void buildGraph(const GridMap& map, Graph& graph);
