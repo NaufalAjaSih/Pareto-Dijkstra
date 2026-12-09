@@ -287,7 +287,7 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 | F2-07 | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria                                      | 🟡    | Rute pembanding                | F2-03, F2-05        | 5   |              | ☐      |
 | F2-08 | `paretoDijkstra`: algoritma inti                                                          | 🔴    | Himpunan rute Pareto           | F2-03, F2-04, F2-05 | 10  | Lead         | ☑      |
 | F2-09 | `buildRoute`: rekonstruksi jalur dari label                                               | 🟡    | Rute dari label                | F2-01               | 3   | Lead         | ☑      |
-| F2-10 | `assignNicknames`: julukan otomatis rute                                                  | 🟡    | Julukan tiap rute              | F2-03               | 3   |              | ☐      |
+| F2-10 | `assignNicknames`: julukan otomatis rute                                                  | 🟡    | Julukan tiap rute              | F2-03               | 3   |              | ☑      |
 | F2-11 | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa                  | 🟡    | Fungsi perbandingan            | F2-03               | 3   |              | ☐      |
 | F2-12 | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian | 🟢    | Menu pencarian                 | F2-05               | 3   |              | ☐      |
 | F2-13 | `printRoutes`: tabel rute di terminal                                                     | 🟢    | Tampilan hasil                 | F2-01               | 3   |              | ☐      |

@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **14/14 test lulus** (7 test Fase 1 + 7 test Fase 2).
+Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **15/15 test lulus** (7 test Fase 1 + 8 test Fase 2).
 
 ## 1. Fondasi Data & Peta
 
@@ -37,8 +37,8 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 ## 5. Hasil & Tampilan Terminal
 
-- [ ] **F2-10** | `assignNicknames`: julukan otomatis rute _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
-       _(Target: rute 1 "Terpendek, Paling Hemat Energi", rute 2 "Tercepat", rute 3 "Termurah"; yang tidak terbaik di mana pun "Seimbang")_
+- [x] **F2-10** | `assignNicknames`: julukan otomatis rute _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
+       _(Sudah selesai: `src/pareto.cpp` — julukan diberikan per kriteria ("Terpendek", "Tercepat", "Paling Hemat Energi", "Termurah") lalu digabung dengan koma sesuai urutan kriteria; nilai yang sama dalam toleransi `EPSILON` membuat semua pemiliknya mendapat julukan; rute yang tidak unggul di mana pun diberi "Seimbang"; julukan lama dibersihkan dulu sehingga aman dipanggil berulang; diuji di `tests/test_f2_10.cpp` — `tiny_10x10.txt` menghasilkan "Terpendek, Paling Hemat Energi" / "Tercepat" / "Termurah", plus kasus rute kompromi, rute tunggal, nilai seri, panggilan berulang, dan daftar kosong)_
 - [ ] **F2-11** | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
        _(Target: bernilai 0 pada `tiny_10x10.txt`)_
 - [ ] **F2-12** | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian _(Level: 🟢 | Est: 3 jam | Butuh: F2-05)_  
