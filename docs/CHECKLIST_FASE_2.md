@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **8 Desember 2026** — build bersih, **11/11 test lulus** (7 test Fase 1 + 4 test Fase 2).
+Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **14/14 test lulus** (7 test Fase 1 + 7 test Fase 2).
 
 ## 1. Fondasi Data & Peta
 
@@ -29,8 +29,9 @@ Status terakhir diperbarui: **8 Desember 2026** — build bersih, **11/11 test l
 
 - [ ] **F2-07** | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria _(Level: 🟡 | Est: 5 jam | Butuh: F2-03, F2-05)_  
        _(Target uji pada `tiny_10x10.txt`: jarak 7 km, waktu 9,0 menit, energi sama dengan rute 1, biaya Rp6.800)_
-- [ ] **F2-08** | `paretoDijkstra`: algoritma inti _(Level: 🔴 | Est: 10 jam | Butuh: F2-03, F2-04, F2-05 | PIC: Lead)_  
-       _(Target: tepat 3 rute pada `tiny_10x10.txt` sesuai Bagian 4.6 dan semua kasus tepi Bagian 4.7; wajib memakai `priority_queue` + `array<double,4>` sesuai Bagian 4.4)_
+- [x] **F2-08** | `paretoDijkstra`: algoritma inti _(Level: 🔴 | Est: 10 jam | Butuh: F2-03, F2-04, F2-05 | PIC: Lead)_  
+       _(Sudah selesai: `src/pareto.cpp` — antrean `priority_queue<pair<array<double,4>,int>, ..., greater<>>` sesuai Bagian 4.4 (fungsi bantu `toArray`), label disimpan di satu `pool` + `labelsAt[node]`, dua penolakan di `insertLabel` (didominasi label di kotak yang sama, dan didominasi label yang sudah sampai tujuan), penanda `alive` untuk label yang kalah, pemakaian `MAX_LABELS` → `truncated`, lalu label hidup di tujuan dibangun jadi rute via `buildRoute` dan diurutkan leksikografis; diuji di `tests/test_f2_08.cpp` — `tiny_10x10.txt` menghasilkan tepat 3 rute (7/10,5/935/7.100 · 11/9,0/960/15.800 · 11/31,5/1.610/6.800), rute 15 km/Rp10.200 tidak muncul, plus kasus tepi awal=tujuan, tidak ada jalur, id di luar graf, peta lurus, dan dua jalur tol vs tikus)_  
+       _(Catatan: pemeriksaan "kotak rintangan atau di luar peta" yang menampilkan pesan tetap menjadi tugas menu F2-12, karena `paretoDijkstra` hanya menerima `Graph`)_
 - [x] **F2-09** | `buildRoute`: rekonstruksi jalur dari label _(Level: 🟡 | Est: 3 jam | Butuh: F2-01 | PIC: Lead)_  
        _(Sudah selesai: `src/pareto.cpp` — menelusuri `parentLabel` mundur sampai -1 lalu membalik urutan node; menangani indeks invalid, rantai melingkar, dan parent rusak (path kosong); diuji di `tests/test_f2_09.cpp`)_
 
