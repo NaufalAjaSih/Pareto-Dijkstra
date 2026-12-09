@@ -88,8 +88,14 @@ add_executable(test_f2_06 tests/test_f2_06.cpp src/graph.cpp src/generator.cpp)
 target_include_directories(test_f2_06 PRIVATE src)
 add_test(NAME test_f2_06 COMMAND test_f2_06 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F2-08: Pareto Dijkstra (himpunan rute Pareto-optimal).
+add_executable(test_f2_08 tests/test_f2_08.cpp src/pareto.cpp src/cost.cpp
+               src/graph.cpp src/generator.cpp)
+target_include_directories(test_f2_08 PRIVATE src)
+add_test(NAME test_f2_08 COMMAND test_f2_08 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F2-09: buildRoute (rekonstruksi jalur dari label).
-add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp)
+add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp src/cost.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
 add_test(NAME test_f2_09 COMMAND test_f2_09)
 
@@ -98,6 +104,6 @@ add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
-            test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_09
+            test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_08 test_f2_09
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
