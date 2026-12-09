@@ -1,0 +1,79 @@
+# Checklist Fase 2: Mesin Rute
+
+_Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
+
+Status terakhir diperbarui: **8 Desember 2026** — build bersih, **11/11 test lulus** (7 test Fase 1 + 4 test Fase 2).
+
+## 1. Fondasi Data & Peta
+
+- [x] **F2-01** | Lengkapi `types.h` (Edge, Graph, Label, RouteResult, SearchStats, konstanta) _(Level: 🟡 | Est: 2 jam | Butuh: - | PIC: Lead)_  
+       _(Sudah selesai: `src/types.h` berisi `NUM_CRITERIA`, `EPSILON`, `MAX_LABELS`, serta struct `Edge`, `Graph`, `Label`, `RouteResult`, `SearchStats` sesuai Bagian 4.2)_
+- [x] **F2-02** | Perbarui `getStepCost` dan validasi `loadMap` untuk 7 jenis kotak _(Level: 🟢 | Est: 2 jam | Butuh: - | PIC: Vindra Deny Adiswara)_  
+       _(Sudah selesai: `getStepCost` menangani `. T A K S U`; `loadMap` menerima `# . T K U A S`; peta `maps/tiny_10x10.txt` termuat tanpa error; diuji di `tests/test_f2_02.cpp` — bobot `A` = 1/1/95/1100 dan `S` = 1/3/150/600)_
+
+## 2. Operasi Biaya & Dominasi
+
+- [x] **F2-03** | Fungsi `zeroCost`, `addCost`, `getValue` _(Level: 🟢 | Est: 2 jam | Butuh: F2-01 | PIC: Vindra Deny Adiswara)_  
+       _(Sudah selesai: `src/cost.cpp` — `addCost` menjumlahkan per kriteria, `getValue` memetakan 0 jarak / 1 waktu / 2 energi / 3 biaya (di luar 0..3 = 0); diuji di `tests/test_f2_03.cpp`)_
+- [x] **F2-04** | Fungsi `dominates` dan `weaklyDominates` _(Level: 🟡 | Est: 3 jam | Butuh: F2-01 | PIC: Vindra Deny Adiswara)_  
+       _(Sudah selesai: `src/cost.cpp` — perbandingan memakai toleransi `EPSILON`; `dominates` butuh tidak lebih buruk di semua kriteria + lebih baik di minimal satu, `weaklyDominates` cukup tidak lebih buruk; seluruh kasus tabel Bagian 3.3 diuji di `tests/test_f2_04.cpp`)_
+
+## 3. Graf
+
+- [ ] **F2-05** | `buildGraph`: ubah `GridMap` menjadi `Graph` _(Level: 🟡 | Est: 4 jam | Butuh: F2-01, F2-02)_  
+       _(Target uji: id 41 punya 3 tetangga — id 31 `T`, id 42 `A`, id 51 `S`; kotak rintangan 0 tetangga; `tiny_10x10.txt` punya 38 kotak jalan)_
+- [ ] **F2-06** | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak _(Level: 🟢 | Est: 2 jam | Butuh: F2-05)_  
+       _(Target: `printGraphInfo` menampilkan ringkasan graf dan detail tetangga satu id)_
+
+## 4. Algoritma Pencarian
+
+- [ ] **F2-07** | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria _(Level: 🟡 | Est: 5 jam | Butuh: F2-03, F2-05)_  
+       _(Target uji pada `tiny_10x10.txt`: jarak 7 km, waktu 9,0 menit, energi sama dengan rute 1, biaya Rp6.800)_
+- [ ] **F2-08** | `paretoDijkstra`: algoritma inti _(Level: 🔴 | Est: 10 jam | Butuh: F2-03, F2-04, F2-05 | PIC: Lead)_  
+       _(Target: tepat 3 rute pada `tiny_10x10.txt` sesuai Bagian 4.6 dan semua kasus tepi Bagian 4.7; wajib memakai `priority_queue` + `array<double,4>` sesuai Bagian 4.4)_
+- [x] **F2-09** | `buildRoute`: rekonstruksi jalur dari label _(Level: 🟡 | Est: 3 jam | Butuh: F2-01 | PIC: Lead)_  
+       _(Sudah selesai: `src/pareto.cpp` — menelusuri `parentLabel` mundur sampai -1 lalu membalik urutan node; menangani indeks invalid, rantai melingkar, dan parent rusak (path kosong); diuji di `tests/test_f2_09.cpp`)_
+
+## 5. Hasil & Tampilan Terminal
+
+- [ ] **F2-10** | `assignNicknames`: julukan otomatis rute _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
+       _(Target: rute 1 "Terpendek, Paling Hemat Energi", rute 2 "Tercepat", rute 3 "Termurah"; yang tidak terbaik di mana pun "Seimbang")_
+- [ ] **F2-11** | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
+       _(Target: bernilai 0 pada `tiny_10x10.txt`)_
+- [ ] **F2-12** | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian _(Level: 🟢 | Est: 3 jam | Butuh: F2-05)_  
+       _(Target: input huruf, di luar peta, atau rintangan ditolak dengan pesan, bukan crash)_
+- [ ] **F2-13** | `printRoutes`: tabel rute di terminal _(Level: 🟢 | Est: 3 jam | Butuh: F2-01)_  
+       _(Target: nomor, julukan, jumlah langkah, total 4 angka, awal/tujuan (baris, kolom), plus tabel ringkas)_
+
+## 6. Pengujian
+
+- [ ] **F2-14** | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf _(Level: 🟡 | Est: 4 jam | Butuh: F2-03, F2-04)_  
+       _(Catatan: saat ini tes sudah dipisah per tugas — `test_f2_02`, `test_f2_03`, `test_f2_04`, `test_f2_09` — dan dijalankan lewat CTest; tinggal menyatukan/menambah tes graf)_
+- [ ] **F2-15** | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6 _(Level: 🟡 | Est: 4 jam | Butuh: F2-08, F2-09 | PIC: Lead)_  
+       _(Target: jumlah rute dan empat angka tiap rute persis sesuai Bagian 4.6, plus kasus tepi Bagian 4.7 pada peta uji Fase 1)_
+
+## 7. Dokumentasi & Laporan
+
+- [ ] **F2-16** | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra _(Level: 🟡 | Est: 6 jam | Butuh: -)_
+- [ ] **F2-17** | Ilustrasi penelusuran label langkah demi langkah di peta kecil _(Level: 🟢 | Est: 4 jam | Butuh: -)_  
+       _(Target: minimal 5 gambar urut yang bisa dijelaskan tanpa teks panjang)_
+- [ ] **F2-18** | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas _(Level: 🟡 | Est: 5 jam | Butuh: Panduan Awal)_
+
+## 8. Pengujian & Penutupan Fase
+
+- [ ] **F2-19** | Uji manual akhir fase dan catat bug _(Level: 🟢 | Est: 2 jam | Butuh: F2-12, F2-13)_  
+       _(Cek: semua peta uji + peta 100×100, input salah, jumlah rute dan waktu proses tiap percobaan)_
+
+---
+
+### Kriteria Selesai Fase 2 (Definition of Done)
+
+- [ ] Semua tugas F2-01 sampai F2-19 berstatus `[x]` atau dibatalkan dengan alasan.
+- [ ] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6 (tepat 3 rute, angka dan julukan benar).
+- [ ] Semua tes mini dan tes end-to-end lulus.
+- [ ] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
+- [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya.
+- [ ] Pencarian di peta 100×100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan).
+- [ ] Draft Bab 2 dan Bab 3 sudah ada.
+
+> **Catatan untuk Lead:** setelah semua checklist di atas terpenuhi, lanjutkan ke **Fase 3: Hasil dan Tampilan** (ekspor JSON, sorot rute di web, perbandingan di web).

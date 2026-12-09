@@ -279,9 +279,9 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 | ID    | Tugas                                                                                     | Level | Hasil                          | Butuh dulu          | Jam | Diambil oleh | Status |
 | ----- | ----------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------------------- | --- | ------------ | ------ |
 | F2-01 | Lengkapi `types.h` (Edge, Graph, Label, RouteResult, SearchStats, konstanta)              | 🟡    | `types.h` Fase 2               | -                   | 2   | Lead         | ☑      |
-| F2-02 | Perbarui `getStepCost` dan validasi `loadMap` untuk 7 jenis kotak                         | 🟢    | 7 jenis kotak terbaca          | -                   | 2   |              | ☐      |
-| F2-03 | Fungsi `zeroCost`, `addCost`, `getValue`                                                  | 🟢    | 3 fungsi + uji                 | F2-01               | 2   |              | ☐      |
-| F2-04 | Fungsi `dominates` dan `weaklyDominates`                                                  | 🟡    | 2 fungsi + uji                 | F2-01               | 3   |              | ☐      |
+| F2-02 | Perbarui `getStepCost` dan validasi `loadMap` untuk 7 jenis kotak                         | 🟢    | 7 jenis kotak terbaca          | -                   | 2   | Vindra       | ☑      |
+| F2-03 | Fungsi `zeroCost`, `addCost`, `getValue`                                                  | 🟢    | 3 fungsi + uji                 | F2-01               | 2   | Vindra       | ☑      |
+| F2-04 | Fungsi `dominates` dan `weaklyDominates`                                                  | 🟡    | 2 fungsi + uji                 | F2-01               | 3   | Vindra       | ☑      |
 | F2-05 | `buildGraph`: ubah `GridMap` menjadi `Graph`                                              | 🟡    | Graf adjacency list            | F2-01, F2-02        | 4   |              | ☐      |
 | F2-06 | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak                    | 🟢    | `printGraphInfo`               | F2-05               | 2   |              | ☐      |
 | F2-07 | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria                                      | 🟡    | Rute pembanding                | F2-03, F2-05        | 5   |              | ☐      |
