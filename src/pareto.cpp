@@ -242,3 +242,53 @@ std::vector<RouteResult> paretoDijkstra(const Graph& g, int startId,
 
   return routes;
 }
+
+// ============================================================
+// F2-10: julukan otomatis
+// ============================================================
+
+// Julukan untuk tiap kriteria, urut indeks 0..3 sesuai CostVector.
+static const char* NICKNAME_BY_CRITERIA[NUM_CRITERIA] = {
+    "Terpendek", "Tercepat", "Paling Hemat Energi", "Termurah"};
+
+void assignNicknames(std::vector<RouteResult>& routes) {
+  // Tidak ada rute: tidak ada yang perlu dijuluki (dan routes[0] tidak ada).
+  if (routes.empty()) {
+    return;
+  }
+
+  // Julukan lama dibuang dulu supaya fungsi ini aman dipanggil berulang.
+  for (RouteResult& route : routes) {
+    route.nickname.clear();
+  }
+
+  for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
+    // Cari nilai terkecil kriteria ini di antara semua rute.
+    double best = getValue(routes[0].totalCost, criterion);
+    for (const RouteResult& route : routes) {
+      const double value = getValue(route.totalCost, criterion);
+      if (value < best) {
+        best = value;
+      }
+    }
+
+    // Semua rute yang menyentuh nilai terkecil mendapat julukan kriteria ini,
+    // termasuk bila ada beberapa rute dengan angka yang sama.
+    for (RouteResult& route : routes) {
+      const double value = getValue(route.totalCost, criterion);
+      if (value <= best + EPSILON) {
+        if (!route.nickname.empty()) {
+          route.nickname += ", ";
+        }
+        route.nickname += NICKNAME_BY_CRITERIA[criterion];
+      }
+    }
+  }
+
+  // Rute yang tidak unggul di kriteria mana pun diberi satu julukan netral.
+  for (RouteResult& route : routes) {
+    if (route.nickname.empty()) {
+      route.nickname = "Seimbang";
+    }
+  }
+}

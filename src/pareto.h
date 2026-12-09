@@ -21,3 +21,12 @@ RouteResult buildRoute(const std::vector<Label>& pool, int labelIndex);
 // "kotak rintangan" dilakukan pemanggil memakai isWalkable(GridMap).
 std::vector<RouteResult> paretoDijkstra(const Graph& g, int startId,
                                         int goalId, SearchStats& stats);
+
+// ---------- F2-10 ----------
+// Beri julukan otomatis pada tiap rute: nilai terkecil di jarak -> "Terpendek",
+// waktu -> "Tercepat", energi -> "Paling Hemat Energi", biaya -> "Termurah".
+// Beberapa julukan digabung dengan koma mengikuti urutan kriteria. Rute yang
+// tidak terbaik di kriteria mana pun diberi "Seimbang".
+// Nilai yang sama (dalam toleransi EPSILON) membuat semua pemiliknya mendapat
+// julukan tersebut. Daftar kosong tidak melakukan apa-apa.
+void assignNicknames(std::vector<RouteResult>& routes);
