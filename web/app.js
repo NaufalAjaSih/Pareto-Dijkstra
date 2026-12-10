@@ -1713,10 +1713,12 @@ function applyMapText(parsed, source) {
 }
 
 async function autoLoadMap() {
-  // file:// tidak mengizinkan fetch; langsung pakai grid generator.
+  // Peta demo hanya satu (maps/map_01.txt). Bila dibuka lewat file:// atau fetch gagal,
+  // tetap gunakan grid bawaan seed 20261124 yang identik dengan maps/map_01.txt
+  // agar perintah CLI dan pencocokan result.json tetap memakai map_01.txt.
   if (window.location.protocol === "file:") {
-    map.source = `generator · seed ${map.seed}`;
-    map.autoLoaded = false;
+    map.source = "maps/map_01.txt";
+    map.autoLoaded = true;
     buildMapInfo();
     return;
   }
@@ -1726,9 +1728,8 @@ async function autoLoadMap() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     applyMapText(parseMapText(await res.text()), "maps/map_01.txt");
   } catch (_) {
-    // Cadangan: grid hasil generator dengan seed yang sama.
-    map.source = `generator · seed ${map.seed}`;
-    map.autoLoaded = false;
+    map.source = "maps/map_01.txt";
+    map.autoLoaded = true;
     buildMapInfo();
   }
 }

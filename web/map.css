@@ -452,21 +452,26 @@ body.dark .route-note{ color:#fcd34d }
 
 .route-row{
   display:block; width:100%; padding:8px 9px;
-  border:1px solid var(--side-line); border-radius:8px;
+  border:1px solid #d4d4d8; border-radius:8px;
   background:var(--side-card); text-align:left;
   font-family:inherit; color:inherit; cursor:pointer;
   transition:background .15s, border-color .15s, box-shadow .15s;
 }
-.route-row:hover{ background:var(--side-hover); border-color:var(--side-line-solid) }
-.route-row[aria-pressed="true"]{
-  border-color:rgba(37,99,235,.55);
+.route-row:hover{ background:var(--side-hover); border-color:#a1a1aa }
+body.dark .route-row{ border-color:rgba(255,255,255,.16) }
+body.dark .route-row:hover{ border-color:rgba(255,255,255,.28) }
+.route-row[aria-pressed="true"],
+.route-row[aria-pressed="true"]:hover{
+  border-color:#3b82f6;
   background:rgba(59,130,246,.10);
-  box-shadow:inset 0 0 0 1px rgba(37,99,235,.10);
+  box-shadow:inset 0 0 0 1px rgba(59,130,246,.15);
 }
 .route-row[aria-pressed="true"] .route-num{ color:#1d4ed8 }
-body.dark .route-row[aria-pressed="true"]{
-  border-color:rgba(96,165,250,.55);
-  background:rgba(59,130,246,.15);
+body.dark .route-row[aria-pressed="true"],
+body.dark .route-row[aria-pressed="true"]:hover{
+  border-color:#60a5fa;
+  background:rgba(59,130,246,.16);
+  box-shadow:inset 0 0 0 1px rgba(96,165,250,.18);
 }
 body.dark .route-row[aria-pressed="true"] .route-num{ color:#93c5fd }
 .route-row:focus-visible{ outline:2px solid rgba(37,99,235,.45); outline-offset:1px }
@@ -888,30 +893,6 @@ body.dark .drawerPanel .bg-sky-100\/80 {
   background-color: oklch(0.22 0.07 220 / 70%);
 }
 
-/* ── Active route button background & border ────────────────── */
-body.dark .drawerPanel .bg-emerald-50\/35 {
-  background-color: oklch(0.22 0.07 162 / 25%);
-}
-body.dark .drawerPanel .border-emerald-300 {
-  border-color: oklch(0.6 0.12 162 / 60%);
-}
-
-/* Rute 2 Seimbang — amber active in dark */
-body.dark .drawerPanel .bg-amber-50\/35 {
-  background-color: oklch(0.26 0.1 75 / 25%);
-}
-body.dark .drawerPanel .border-amber-300 {
-  border-color: oklch(0.65 0.15 75 / 60%);
-}
-
-/* Rute 3 Termurah — sky active in dark */
-body.dark .drawerPanel .bg-sky-50\/35 {
-  background-color: oklch(0.22 0.08 220 / 25%);
-}
-body.dark .drawerPanel .border-sky-300 {
-  border-color: oklch(0.6 0.12 220 / 60%);
-}
-
 /* ── Route hover bg ─────────────────────────────────────────── */
 body.dark .drawerPanel .hover\:bg-zinc-50:hover {
   background-color: oklch(0.28 0.007 286);
@@ -1009,17 +990,3 @@ body.dark .legendSwatch{ border-color:rgba(255,255,255,.18) }
 }
 body.dark .drawerPanel::-webkit-scrollbar-thumb,
 body.dark .legendDrawer .drawerScroll::-webkit-scrollbar-thumb{ background:#3f3f46 }
-
-/* Status aktif opsi rute (dipakai oleh selectRoute di app.js) */
-.route-btn.route-active-1{ border-color:#86efac; background:rgba(236,253,245,.35) }
-.route-btn.route-active-2{ border-color:#fcd34d; background:rgba(255,251,235,.35) }
-.route-btn.route-active-3{ border-color:#7dd3fc; background:rgba(240,249,255,.35) }
-body.dark .route-btn.route-active-1{
-  border-color:oklch(0.72 0.14 162); background:oklch(0.32 0.04 162 / .35);
-}
-body.dark .route-btn.route-active-2{
-  border-color:oklch(0.78 0.13 75); background:oklch(0.33 0.04 75 / .35);
-}
-body.dark .route-btn.route-active-3{
-  border-color:oklch(0.72 0.11 220); background:oklch(0.33 0.04 220 / .35);
-}
