@@ -280,7 +280,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☑ |
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
 | F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 | Lead | ☑ |
-| F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 |  | ☐ |
+| F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 | Lead | ☑ |
 | F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 |  | ☐ |
 | F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 |  | ☐ |
 | F3-18 | Skrip demo (urutan klik, perintah, rencana cadangan bila error) | 🟢 | Skrip demo | F3-10 | 3 |  | ☐ |
@@ -404,6 +404,8 @@ _(Sudah selesai: `maps/map_02.txt` berukuran 100×100 dengan awal (50, 15) dan t
 
 **Tujuan:** rantai penuh bekerja.\
 **Skenario:** (1) `tiny_10x10.txt` awal (4, 1) tujuan (4, 8) menghasilkan 3 rute. (2) Titik yang terpisah rintangan menghasilkan `no_route`. (3) Peta 100 x 100 menghasilkan hasil tanpa crash. Untuk tiap skenario, jalankan perintah, muat hasil di web, dan cocokkan dengan harapan.
+
+_(Sudah selesai: `tools/verify_f3_15.sh` menjalankan ketiga skenario dan memvalidasi JSON, lalu terdaftar di CTest sebagai `test_f3_15`. Skenario 1 menghasilkan 3 rute persis (julukan, angka, `steps`, `paretoOnlyCount` 0); skenario 2 `uji_c_terpisah_8x6.txt` (1,1) → (1,6) menghasilkan `no_route` dengan `routes`/`singles` kosong; skenario 3 `map_01.txt` (18,0) → (18,2) menghasilkan 1 rute tanpa crash. Ketiganya dimuat di web: tiny dan `no_route` tampil benar di tabel/perbandingan dengan peringatan ukuran/file peta (peta demo 100×100), sedangkan `map_01.json` termuat tanpa peringatan dan `routeMatchesMap` true. Catatan lengkap: `docs/laporan/UJI_END_TO_END_FASE_3.md`. Seluruh CTest **26/26** lulus.)_
 
 ### F3-16. Laporan Bab 3 lanjutan 🟡
 

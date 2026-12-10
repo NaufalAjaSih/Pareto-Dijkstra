@@ -175,6 +175,12 @@ add_executable(test_f3_14 tests/test_f3_14.cpp src/pareto.cpp
 target_include_directories(test_f3_14 PRIVATE src)
 add_test(NAME test_f3_14 COMMAND test_f3_14 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F3-15: skrip end-to-end tiga skenario CLI sampai result.json.
+add_custom_target(test_f3_15 DEPENDS pareto-dijkstra)
+add_test(NAME test_f3_15
+         COMMAND ${CMAKE_SOURCE_DIR}/tools/verify_f3_15.sh
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
@@ -183,5 +189,6 @@ add_custom_target(check
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
             test_f2_11 test_f2_12 test_f2_13 test_f2_15 test_f3_02 test_f3_03 test_f3_04 test_f3_05
             test_f3_14
+            test_f3_15
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
