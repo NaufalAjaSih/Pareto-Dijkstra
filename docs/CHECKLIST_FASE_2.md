@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **15/15 test lulus** (7 test Fase 1 + 8 test Fase 2).
+Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **18/18 test lulus** (7 test Fase 1 + 11 test Fase 2).
 
 ## 1. Fondasi Data & Peta
 
@@ -20,15 +20,15 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 ## 3. Graf
 
-- [ ] **F2-05** | `buildGraph`: ubah `GridMap` menjadi `Graph` _(Level: 🟡 | Est: 4 jam | Butuh: F2-01, F2-02)_  
-       _(Target uji: id 41 punya 3 tetangga — id 31 `T`, id 42 `A`, id 51 `S`; kotak rintangan 0 tetangga; `tiny_10x10.txt` punya 38 kotak jalan)_
-- [ ] **F2-06** | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak _(Level: 🟢 | Est: 2 jam | Butuh: F2-05)_  
-       _(Target: `printGraphInfo` menampilkan ringkasan graf dan detail tetangga satu id)_
+- [x] **F2-05** | `buildGraph`: ubah `GridMap` menjadi `Graph` _(Level: 🟡 | Est: 4 jam | Butuh: F2-01, F2-02)_  
+       _(Sudah selesai: `src/graph.cpp` — `numNodes = lebar × tinggi`, `adjList.resize`, tiap kotak jalan memeriksa 4 tetangga (tanpa diagonal), bobot edge = `getStepCost` kotak tujuan; kotak rintangan kosong; diuji di `tests/test_f2_05.cpp` — 38 kotak jalan, 80 edge, id 41 bertetangga 31 `T` / 42 `A` / 51 `S`)_
+- [x] **F2-06** | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak _(Level: 🟢 | Est: 2 jam | Butuh: F2-05)_  
+       _(Sudah selesai: `printGraphInfo` di `src/graph.cpp` + menu "3. Info graf" di `src/main.cpp` — menampilkan ringkasan graf dan detail tetangga satu id; rintangan dan id di luar rentang diberi pesan jelas; diuji di `tests/test_f2_06.cpp`)_
 
 ## 4. Algoritma Pencarian
 
-- [ ] **F2-07** | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria _(Level: 🟡 | Est: 5 jam | Butuh: F2-03, F2-05)_  
-       _(Target uji pada `tiny_10x10.txt`: jarak 7 km, waktu 9,0 menit, energi sama dengan rute 1, biaya Rp6.800)_
+- [x] **F2-07** | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria _(Level: 🟡 | Est: 5 jam | Butuh: F2-03, F2-05)_  
+       _(Sudah selesai: `src/dijkstra.cpp` — Dijkstra standar dengan `priority_queue` (kunci `getValue(weight, criterion)`), `totalCost` menjumlahkan 4 kriteria, rekonstruksi lewat `parent`; diuji di `tests/test_f2_07.cpp` — jarak 7 km/10,5 mnt/935 Wh/Rp7.100, waktu 11/9,0/960/15.800, energi sama dengan rute jarak, biaya 11/31,5/1.610/6.800, plus awal=tujuan, tanpa jalur, dan input invalid)_
 - [x] **F2-08** | `paretoDijkstra`: algoritma inti _(Level: 🔴 | Est: 10 jam | Butuh: F2-03, F2-04, F2-05 | PIC: Lead)_  
        _(Sudah selesai: `src/pareto.cpp` — antrean `priority_queue<pair<array<double,4>,int>, ..., greater<>>` sesuai Bagian 4.4 (fungsi bantu `toArray`), label disimpan di satu `pool` + `labelsAt[node]`, dua penolakan di `insertLabel` (didominasi label di kotak yang sama, dan didominasi label yang sudah sampai tujuan), penanda `alive` untuk label yang kalah, pemakaian `MAX_LABELS` → `truncated`, lalu label hidup di tujuan dibangun jadi rute via `buildRoute` dan diurutkan leksikografis; diuji di `tests/test_f2_08.cpp` — `tiny_10x10.txt` menghasilkan tepat 3 rute (7/10,5/935/7.100 · 11/9,0/960/15.800 · 11/31,5/1.610/6.800), rute 15 km/Rp10.200 tidak muncul, plus kasus tepi awal=tujuan, tidak ada jalur, id di luar graf, peta lurus, dan dua jalur tol vs tikus)_  
        _(Catatan: pemeriksaan "kotak rintangan atau di luar peta" yang menampilkan pesan tetap menjadi tugas menu F2-12, karena `paretoDijkstra` hanya menerima `Graph`)_
@@ -41,17 +41,17 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
        _(Sudah selesai: `src/pareto.cpp` — julukan diberikan per kriteria ("Terpendek", "Tercepat", "Paling Hemat Energi", "Termurah") lalu digabung dengan koma sesuai urutan kriteria; nilai yang sama dalam toleransi `EPSILON` membuat semua pemiliknya mendapat julukan; rute yang tidak unggul di mana pun diberi "Seimbang"; julukan lama dibersihkan dulu sehingga aman dipanggil berulang; diuji di `tests/test_f2_10.cpp` — `tiny_10x10.txt` menghasilkan "Terpendek, Paling Hemat Energi" / "Tercepat" / "Termurah", plus kasus rute kompromi, rute tunggal, nilai seri, panggilan berulang, dan daftar kosong)_
 - [ ] **F2-11** | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
        _(Target: bernilai 0 pada `tiny_10x10.txt`)_
-- [ ] **F2-12** | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian _(Level: 🟢 | Est: 3 jam | Butuh: F2-05)_  
-       _(Target: input huruf, di luar peta, atau rintangan ditolak dengan pesan, bukan crash)_
-- [ ] **F2-13** | `printRoutes`: tabel rute di terminal _(Level: 🟢 | Est: 3 jam | Butuh: F2-01)_  
-       _(Target: nomor, julukan, jumlah langkah, total 4 angka, awal/tujuan (baris, kolom), plus tabel ringkas)_
+- [x] **F2-12** | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian _(Level: 🟢 | Est: 3 jam | Butuh: F2-05)_  
+       _(Sudah selesai: menu "4. Cari rute" di `src/main.cpp` — meminta baris/kolom awal dan tujuan, menolak input bukan angka, di luar peta, atau rintangan dengan pesan; lalu menjalankan `paretoDijkstra`, `assignNicknames`, `printRoutes`, menampilkan statistik dan pembanding `dijkstraSingle` tiap kriteria; diuji di `tests/test_f2_12.cpp`)_
+- [x] **F2-13** | `printRoutes`: tabel rute di terminal _(Level: 🟢 | Est: 3 jam | Butuh: F2-01)_  
+       _(Sudah selesai: `src/display.cpp` — detail tiap rute (nomor, julukan, jumlah langkah, 4 total biaya, awal/tujuan, jalur) + tabel ringkas; jalur panjang diringkas dan daftar kosong diberi pesan; diuji di `tests/test_f2_13.cpp`)_
 
 ## 6. Pengujian
 
-- [ ] **F2-14** | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf _(Level: 🟡 | Est: 4 jam | Butuh: F2-03, F2-04)_  
-       _(Catatan: saat ini tes sudah dipisah per tugas — `test_f2_02`, `test_f2_03`, `test_f2_04`, `test_f2_09` — dan dijalankan lewat CTest; tinggal menyatukan/menambah tes graf)_
+- [x] **F2-14** | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf _(Level: 🟡 | Est: 4 jam | Butuh: F2-03, F2-04)_  
+       _(Sudah selesai: tes dipisah per tugas dan dijalankan lewat CTest — `test_f2_02` s.d. `test_f2_13`, termasuk tes graf `test_f2_05`/`test_f2_06`, hitung & dominasi `test_f2_03`/`test_f2_04`, serta tes fungsi turunan. Semua lulus.)_
 - [ ] **F2-15** | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6 _(Level: 🟡 | Est: 4 jam | Butuh: F2-08, F2-09 | PIC: Lead)_  
-       _(Target: jumlah rute dan empat angka tiap rute persis sesuai Bagian 4.6, plus kasus tepi Bagian 4.7 pada peta uji Fase 1)_
+       _(Sebagian sudah tercakup `tests/test_f2_08.cpp` — 3 rute dan empat angkanya persis, rute 15 km tidak muncul, plus awal=tujuan dan tanpa jalur. Sisa: gabungkan jadi tes end-to-end resmi dan tambah kasus `MAX_LABELS`.)_
 
 ## 7. Dokumentasi & Laporan
 

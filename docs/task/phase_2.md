@@ -282,16 +282,16 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 | F2-02 | Perbarui `getStepCost` dan validasi `loadMap` untuk 7 jenis kotak                         | 🟢    | 7 jenis kotak terbaca          | -                   | 2   | Vindra       | ☑      |
 | F2-03 | Fungsi `zeroCost`, `addCost`, `getValue`                                                  | 🟢    | 3 fungsi + uji                 | F2-01               | 2   | Vindra       | ☑      |
 | F2-04 | Fungsi `dominates` dan `weaklyDominates`                                                  | 🟡    | 2 fungsi + uji                 | F2-01               | 3   | Vindra       | ☑      |
-| F2-05 | `buildGraph`: ubah `GridMap` menjadi `Graph`                                              | 🟡    | Graf adjacency list            | F2-01, F2-02        | 4   |              | ☐      |
-| F2-06 | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak                    | 🟢    | `printGraphInfo`               | F2-05               | 2   |              | ☐      |
-| F2-07 | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria                                      | 🟡    | Rute pembanding                | F2-03, F2-05        | 5   |              | ☐      |
+| F2-05 | `buildGraph`: ubah `GridMap` menjadi `Graph`                                              | 🟡    | Graf adjacency list            | F2-01, F2-02        | 4   |              | ☑      |
+| F2-06 | Fungsi cek graf: jumlah simpul jalan, jumlah edge, tetangga satu kotak                    | 🟢    | `printGraphInfo`               | F2-05               | 2   |              | ☑      |
+| F2-07 | `dijkstraSingle`: Dijkstra biasa untuk satu kriteria                                      | 🟡    | Rute pembanding                | F2-03, F2-05        | 5   |              | ☑      |
 | F2-08 | `paretoDijkstra`: algoritma inti                                                          | 🔴    | Himpunan rute Pareto           | F2-03, F2-04, F2-05 | 10  | Lead         | ☑      |
 | F2-09 | `buildRoute`: rekonstruksi jalur dari label                                               | 🟡    | Rute dari label                | F2-01               | 3   | Lead         | ☑      |
 | F2-10 | `assignNicknames`: julukan otomatis rute                                                  | 🟡    | Julukan tiap rute              | F2-03               | 3   |              | ☑      |
 | F2-11 | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa                  | 🟡    | Fungsi perbandingan            | F2-03               | 3   |              | ☐      |
-| F2-12 | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian | 🟢    | Menu pencarian                 | F2-05               | 3   |              | ☐      |
-| F2-13 | `printRoutes`: tabel rute di terminal                                                     | 🟢    | Tampilan hasil                 | F2-01               | 3   |              | ☐      |
-| F2-14 | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf                             | 🟡    | Tes hijau atau merah           | F2-03, F2-04        | 4   |              | ☐      |
+| F2-12 | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian | 🟢    | Menu pencarian                 | F2-05               | 3   |              | ☑      |
+| F2-13 | `printRoutes`: tabel rute di terminal                                                     | 🟢    | Tampilan hasil                 | F2-01               | 3   |              | ☑      |
+| F2-14 | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf                             | 🟡    | Tes hijau atau merah           | F2-03, F2-04        | 4   |              | ☑      |
 | F2-15 | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6                              | 🟡    | Tes lulus                      | F2-08, F2-09        | 4   | Lead         | ☐      |
 | F2-16 | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra                                   | 🟡    | Bab 3 bagian algoritma         | -                   | 6   |              | ☐      |
 | F2-17 | Ilustrasi penelusuran label langkah demi langkah di peta kecil                            | 🟢    | Gambar untuk laporan dan slide | -                   | 4   |              | ☐      |
