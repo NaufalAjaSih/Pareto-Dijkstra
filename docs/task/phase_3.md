@@ -268,7 +268,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F3-01 | Finalkan kontrak JSON dan buat dua contoh file buatan tangan | 🟡 | `examples/result_tiny.json`, `result_noroute.json` | - | 3 | Lead | ☑ |
 | F3-02 | `escapeJson`, `costToJson`, `pathToJson` | 🟡 | 3 fungsi + uji | F3-01 | 3 |  | ☑ |
-| F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☐ |
+| F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☑ |
 | F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☐ |
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☐ |
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
@@ -323,6 +323,8 @@ _(Sudah selesai: `src/json_export.h` dan `src/json_export.cpp` mengimplementasik
 **Tujuan:** menyusun seluruh file sesuai kontrak.\
 **Langkah:** buka file dengan `ofstream`, tulis `version`, `status`, `map`, `start`, `goal`, `stats`, `routes`, `singles`, `paretoOnlyCount`. Status: `ok` bila ada rute, `no_route` bila kosong, `truncated` bila `stats.truncated`.\
 **Selesai bila:** hasil `tiny_10x10.txt` sama dengan contoh di Bagian 4.2 (selain angka `stats`).
+
+_(Sudah selesai: `writeResultJson` di `src/json_export.h` dan `src/json_export.cpp` menyusun seluruh kontrak JSON Fase 3 (`version`, `status` ok/no_route/truncated, `map`, `start`, `goal`, `stats`, `routes`, `singles` dengan `matchesRoute` atau `null`, serta `paretoOnlyCount` memakai `countParetoOnlyRoutes`) lalu menulisnya ke file lewat `std::ofstream` dan mengembalikan `false` bila file gagal dibuka/ditulis. Diuji di `tests/test_f3_03.cpp` pada `tiny_10x10.txt`, `uji_c_terpisah_8x6.txt` (`no_route`), kasus `truncated`, `matchesRoute: null` dengan `paretoOnlyCount: 1`, dan gagal tulis file; seluruh `check` suite 22/22 lulus tanpa warning.)_
 
 ### F3-04. Perbandingan dengan Dijkstra 🟡
 

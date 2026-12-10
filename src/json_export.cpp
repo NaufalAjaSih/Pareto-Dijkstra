@@ -2,11 +2,14 @@
 
 #include <cmath>
 #include <cstddef>
+#include <fstream>
 #include <iomanip>
 #include <locale>
 #include <sstream>
 
+#include "cost.h"
 #include "graph.h"
+#include "pareto.h"
 
 // Menulis angka desimal secara aman ke stream JSON (tanpa -0 atau NaN/Inf).
 static void writeJsonNumber(std::ostringstream& oss, double value) {
@@ -94,4 +97,163 @@ std::string pathToJson(const GridMap& map, const std::vector<int>& path) {
   oss << ']';
 
   return oss.str();
+}
+
+// Menentukan nomor rute Pareto (1-based) yang biayanya sama dengan single,
+// atau 0 bila tidak ada yang cocok.
+static int matchParetoRoute(const RouteResult& single,
+                            const std::vector<RouteResult>& routes) {
+  for (std::size_t i = 0; i < routes.size(); ++i) {
+    bool same = true;
+    for (int k = 0; k < NUM_CRITERIA; ++k) {
+      if (std::fabs(getValue(single.totalCost, k) -
+                    getValue(routes[i].totalCost, k)) > EPSILON) {
+        same = false;
+        break;
+      }
+    }
+    if (same) {
+      return static_cast<int>(i) + 1;
+    }
+  }
+  return 0;
+}
+
+// Menentukan teks status JSON sesuai kontrak Fase 3.
+static const char* resultStatus(const std::vector<RouteResult>& routes,
+                                const SearchStats& stats) {
+  if (stats.truncated) {
+    return "truncated";
+  }
+  if (routes.empty()) {
+    return "no_route";
+  }
+  return "ok";
+}
+
+// Menulis bagian array "routes" ke stream JSON.
+static void writeRoutesJson(std::ostringstream& oss, const GridMap& map,
+                            const std::vector<RouteResult>& routes) {
+  if (routes.empty()) {
+    oss << "  \"routes\": [],\n";
+    return;
+  }
+
+  oss << "  \"routes\": [\n";
+  for (std::size_t i = 0; i < routes.size(); ++i) {
+    if (i > 0) {
+      oss << ",\n";
+    }
+    const RouteResult& route = routes[i];
+    const std::size_t steps = route.path.empty() ? 0 : route.path.size() - 1;
+    oss << "    {\n";
+    oss << "      \"index\": " << (i + 1) << ",\n";
+    oss << "      \"nickname\": \"" << escapeJson(route.nickname) << "\",\n";
+    oss << "      \"total\": " << costToJson(route.totalCost) << ",\n";
+    oss << "      \"steps\": " << steps << ",\n";
+    oss << "      \"path\": " << pathToJson(map, route.path) << "\n";
+    oss << "    }";
+  }
+  oss << "\n  ],\n";
+}
+
+// Menulis bagian array "singles" ke stream JSON.
+static void writeSinglesJson(std::ostringstream& oss,
+                             const std::vector<RouteResult>& routes,
+                             const std::vector<RouteResult>& singles,
+                             const std::vector<std::size_t>& validIndices) {
+  static const char* CRITERION_KEYS[NUM_CRITERIA] = {
+      "distance", "time", "energy", "cost"};
+
+  if (validIndices.empty()) {
+    oss << "  \"singles\": [],\n";
+    return;
+  }
+
+  oss << "  \"singles\": [\n";
+  for (std::size_t k = 0; k < validIndices.size(); ++k) {
+    if (k > 0) {
+      oss << ",\n";
+    }
+    const std::size_t idx = validIndices[k];
+    const RouteResult& single = singles[idx];
+    const int match = matchParetoRoute(single, routes);
+
+    oss << "    {\n";
+    oss << "      \"criterion\": \"" << CRITERION_KEYS[idx] << "\",\n";
+    oss << "      \"total\": " << costToJson(single.totalCost) << ",\n";
+    oss << "      \"matchesRoute\": ";
+    if (match > 0) {
+      oss << match;
+    } else {
+      oss << "null";
+    }
+    oss << "\n    }";
+  }
+  oss << "\n  ],\n";
+}
+
+bool writeResultJson(const std::string& filename, const GridMap& map,
+                     const std::string& mapFile, int startId, int goalId,
+                     const std::vector<RouteResult>& routes,
+                     const std::vector<RouteResult>& singles,
+                     const SearchStats& stats) {
+  int startRow = -1;
+  int startCol = -1;
+  int goalRow = -1;
+  int goalCol = -1;
+  idToCell(map, startId, startRow, startCol);
+  idToCell(map, goalId, goalRow, goalCol);
+
+  // Hanya masukkan pembanding berjalur valid; kosongkan bila tidak ada rute.
+  std::vector<std::size_t> validSingleIndices;
+  std::vector<RouteResult> validSingles;
+  if (!routes.empty()) {
+    const std::size_t maxSingles = static_cast<std::size_t>(NUM_CRITERIA);
+    for (std::size_t i = 0; i < singles.size() && i < maxSingles; ++i) {
+      if (!singles[i].path.empty()) {
+        validSingleIndices.push_back(i);
+        validSingles.push_back(singles[i]);
+      }
+    }
+  }
+
+  const int paretoOnlyCount = countParetoOnlyRoutes(routes, validSingles);
+
+  std::ostringstream oss;
+  oss.imbue(std::locale::classic());
+  oss << std::setprecision(12);
+
+  oss << "{\n";
+  oss << "  \"version\": 1,\n";
+  oss << "  \"status\": \"" << resultStatus(routes, stats) << "\",\n";
+  oss << "  \"map\": {\n";
+  oss << "    \"file\": \"" << escapeJson(mapFile) << "\",\n";
+  oss << "    \"width\": " << map.width << ",\n";
+  oss << "    \"height\": " << map.height << "\n";
+  oss << "  },\n";
+  oss << "  \"start\": { \"row\": " << startRow << ", \"col\": " << startCol << " },\n";
+  oss << "  \"goal\": { \"row\": " << goalRow << ", \"col\": " << goalCol << " },\n";
+  oss << "  \"stats\": {\n";
+  oss << "    \"labelsCreated\": " << stats.labelsCreated << ",\n";
+  oss << "    \"labelsPruned\": " << stats.labelsPruned << ",\n";
+  oss << "    \"timeMs\": ";
+  writeJsonNumber(oss, stats.timeMs);
+  oss << ",\n";
+  oss << "    \"truncated\": " << (stats.truncated ? "true" : "false") << "\n";
+  oss << "  },\n";
+
+  writeRoutesJson(oss, map, routes);
+  writeSinglesJson(oss, routes, singles, validSingleIndices);
+
+  oss << "  \"paretoOnlyCount\": " << paretoOnlyCount << "\n";
+  oss << "}\n";
+
+  std::ofstream out(filename);
+  if (!out.is_open()) {
+    return false;
+  }
+  out << oss.str();
+  out.flush();
+  return static_cast<bool>(out);
 }
