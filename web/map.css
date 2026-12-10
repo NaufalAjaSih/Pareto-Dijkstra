@@ -634,6 +634,8 @@ body.dark .result-state[data-kind="error"]{ color:#fca5a5 }
   font-size:10.5px; padding:0 3px; border-radius:4px;
   background:var(--side-soft); color:var(--side-body);
 }
+.map-load-hint[data-kind="error"]{ color:#b91c1c }
+body.dark .map-load-hint[data-kind="error"]{ color:#fca5a5 }
 
 .result-warning{
   padding:7px 8px; border-radius:8px;

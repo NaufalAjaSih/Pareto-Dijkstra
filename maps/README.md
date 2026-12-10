@@ -80,6 +80,43 @@ Jalur tidak dibuat acak, melainkan membentuk koridor-koridor penghubung dengan k
 
 ---
 
+## `maps/map_02.txt` — Peta Kedua untuk Rute Kompromi (F3-14)
+
+Peta **100 × 100** yang dirancang khusus untuk memunculkan **rute kompromi**: rute Pareto yang tidak menjadi yang terbaik di satu kriteria pun, sehingga tidak ditemukan oleh Dijkstra biasa.
+
+- Titik awal: **baris 50, kolom 15** (id 5015)
+- Titik tujuan: **baris 50, kolom 85** (id 5085)
+- Tiga koridor terpisah yang hanya bertemu di titik awal dan tujuan:
+  1. **Tol (`T`)** — lurus di baris 50. Paling pendek, tercepat, dan paling hemat energi, tetapi paling mahal.
+  2. **Arteri (`A`)** — memutar lewat baris 40. Biaya lebih murah daripada tol, waktu dan energi lebih baik daripada jalan tikus.
+  3. **Jalan tikus (`S`)** — memutar lewat baris 70. Paling murah, tetapi paling lambat dan paling boros energi.
+- Komposisi sel: `#` 9.731 · `T` 71 · `A` 89 · `S` 109 (269 sel dapat dilalui).
+
+Hasil program untuk awal (50, 15) → tujuan (50, 85):
+
+| Rute | Julukan | Langkah | Jarak | Waktu | Energi | Biaya |
+|:----:|:--------|--------:|------:|------:|-------:|------:|
+| 1 | Terpendek, Tercepat, Paling Hemat Energi | 70 | 70 km | 52,5 mnt | 5.950 Wh | Rp105.000 |
+| 2 | Seimbang | 90 | 90 km | 89,75 mnt | 8.540 Wh | Rp99.400 |
+| 3 | Termurah | 110 | 110 km | 327,75 mnt | 16.435 Wh | Rp66.900 |
+
+Dijkstra biasa memilih rute 1 untuk jarak, waktu, dan energi, lalu rute 3 untuk biaya. **Rute 2 tidak cocok dengan satu pun hasil Dijkstra**, sehingga `paretoOnlyCount` bernilai **1**. Inilah rute kompromi yang ingin ditunjukkan di web.
+
+### Menjalankan di Terminal
+
+```bash
+./build/pareto-dijkstra --map maps/map_02.txt --start 50 15 --goal 50 85 --out result.json
+```
+
+### Menampilkan di Web
+
+1. Buka `web/index.html`, buka panel **Legenda**, lalu klik **Muat peta** dan pilih `maps/map_02.txt`.
+2. Jalankan perintah terminal di atas untuk menghasilkan `result.json`.
+3. Di panel **Lapisan**, klik **Muat result.json** dan pilih file hasilnya.
+4. Peta akan menampilkan tiga koridor. Klik rute **2 (Seimbang)** untuk menyorot jalur arteri; panel perbandingan menampilkan **“Hanya ditemukan Pareto: 1 dari 3 rute Pareto…”**.
+
+---
+
 ## Cara Menampilkan dan Menggunakan
 
 ### 1. Menampilkan di Terminal

@@ -14,7 +14,7 @@
     --font-sans: "Outfit", sans-serif;
   }
 </style>
-<link rel="stylesheet" href="map.css?v=20261210-2">
+<link rel="stylesheet" href="map.css?v=20261211-1">
 </head>
 <body class="font-sans">
 
@@ -295,6 +295,11 @@
           <span class="font-semibold text-zinc-900">Informasi Peta</span>
           <span id="infoBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">—</span>
         </div>
+        <div class="result-actions">
+          <button id="btnLoadMap" type="button" class="result-btn">Muat peta</button>
+          <input id="mapFile" type="file" accept=".txt,text/plain" hidden>
+        </div>
+        <div id="mapLoadHint" class="result-detail map-load-hint" data-kind="ok">Peta aktif: maps/map_01.txt</div>
         <div id="mapInfo" class="infoGrid"></div>
       </div>
 
@@ -315,6 +320,6 @@
   </aside>
 </main>
 
-<script src="app.js?v=20261210-2"></script>
+<script src="app.js?v=20261211-1"></script>
 </body>
 </html>

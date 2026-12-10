@@ -279,7 +279,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☑ |
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☑ |
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
-| F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 |  | ☐ |
+| F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 | Lead | ☑ |
 | F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 |  | ☐ |
 | F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 |  | ☐ |
 | F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 |  | ☐ |
@@ -397,6 +397,8 @@ _(Sudah selesai: `resetResultView` menurunkan `loadedResult`, rute aktif, dan se
 **Tujuan:** peta yang menunjukkan nilai tambah Pareto.\
 **Ketentuan:** format sama, jalur dirancang (bukan acak), setiap jalur alternatif punya keunggulan nyata, dan hasil program menunjukkan `paretoOnlyCount` lebih dari 0. Mulailah dari gambar di kertas dengan tiga sampai empat koridor, lalu uji dengan program dan sesuaikan.\
 **Selesai bila:** `maps/map_02.txt` termuat di terminal dan web, dan Lead memverifikasi hasilnya.
+
+_(Sudah selesai: `maps/map_02.txt` berukuran 100×100 dengan awal (50, 15) dan tujuan (50, 85). Tiga koridor terpisah hanya bertemu di kedua ujung: tol `T` lurus di baris 50, arteri `A` memutar lewat baris 40, dan jalan tikus `S` memutar lewat baris 70. Program menghasilkan 3 rute: rute 1 “Terpendek, Tercepat, Paling Hemat Energi” (70 langkah), rute 2 “Seimbang” (90 langkah, 90 km · 89,75 mnt · 8.540 Wh · Rp99.400), dan rute 3 “Termurah” (110 langkah). Dijkstra biasa memilih rute 1 untuk jarak/waktu/energi dan rute 3 untuk biaya, sehingga rute 2 hanya ditemukan Pareto dan `paretoOnlyCount` = 1. Web mendapat kontrol **Muat peta** di panel Legenda dan renderer koridor sederhana (`map.custom`) yang membaca `map.cells`; map_02 dimuat tanpa peringatan, `result.json`-nya cocok (`routeMatchesMap` true), rute 2 bisa disorot kuning, dan panel perbandingan menampilkan “Hanya ditemukan Pareto: 1 dari 3 rute Pareto…”. Perintah yang dihasilkan dari klik (50, 15) → (50, 85) juga memakai `--map maps/map_02.txt`. Mode map_01 tetap berfungsi (result.json peta 100×100 termuat dengan badge Siap). Diverifikasi otomatis oleh `tests/test_f3_14.cpp` (3 rute, angka, julukan, dan `paretoOnlyCount` = 1).)_
 
 ### F3-15. Uji end-to-end 🟡
 

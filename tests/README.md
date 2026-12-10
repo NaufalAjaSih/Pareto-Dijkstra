@@ -1,8 +1,8 @@
-# Test Fase 1 dan Fase 2
+# Test Fase 1, Fase 2, dan Fase 3
 
-Semua test otomatis untuk Fase 1 dan Fase 2 dikumpulkan di folder ini dan
-dijalankan lewat **CTest**. Setiap file `test_fX_XX.cpp` memetakan ke satu kartu
-tugas.
+Semua test otomatis untuk Fase 1, Fase 2, dan Fase 3 dikumpulkan di folder ini
+dan dijalankan lewat **CTest**. Setiap file `test_fX_XX.cpp` memetakan ke satu
+kartu tugas.
 
 ## Cara menjalankan semua test sekaligus
 
@@ -46,6 +46,11 @@ cmake --build build --target check
 | `test_f2_12` | F2-12 | Integrasi menu cari rute: validasi input, 3 rute `tiny_10x10`, tanpa jalur, awal=tujuan |
 | `test_f2_13` | F2-13 | `printRoutes`: detail 3 rute, tabel ringkas, daftar kosong, jalur panjang diringkas |
 | `test_f2_15` | F2-15 | End-to-end: tabel Bagian 4.6 persis, julukan, peta uji Fase 1, kasus tepi Bagian 4.7 |
+| `test_f3_02` | F3-02 | `escapeJson`, `costToJson`, `pathToJson` |
+| `test_f3_03` | F3-03 | `writeResultJson`: status `ok`/`no_route`/`truncated`, `matchesRoute`, `paretoOnlyCount` |
+| `test_f3_04` | F3-04 | `findMatchingRoute` dan `countParetoOnlyRoutes` pada `tiny_10x10` dan rute kompromi |
+| `test_f3_05` | F3-05 | `parseArgs` dan eksekusi mode perintah CLI |
+| `test_f3_14` | F3-14 | Peta kedua: 3 rute, rute 2 "Seimbang", `paretoOnlyCount` 1 |
 
 ## Catatan F1-08
 

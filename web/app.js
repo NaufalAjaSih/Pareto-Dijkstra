@@ -296,6 +296,7 @@ const map = {
   macAvg: 0,
   loaded: false,
   autoLoaded: false,
+  custom: false,
   seed: CONFIG.seed,
   source: "maps/map_01.txt",
 };
@@ -739,21 +740,46 @@ function render() {
   setWorldTransform();
   ctx.lineCap = "round";
 
-  drawGround();
-  drawZones();
-  drawTerrain();
-  drawRiver();
-  drawBuildings();
+  if (map.custom) {
+    drawCustomMap();
+  } else {
+    drawGround();
+    drawZones();
+    drawTerrain();
+    drawRiver();
+    drawBuildings();
 
-  if (CONFIG.layers.roads) drawRoads();
-  if (CONFIG.layers.congestion) drawCongestion();
-  if (CONFIG.layers.cellTypes) drawCellTypeOverlay();
-  drawFurniture();
+    if (CONFIG.layers.roads) drawRoads();
+    if (CONFIG.layers.congestion) drawCongestion();
+    if (CONFIG.layers.cellTypes) drawCellTypeOverlay();
+    drawFurniture();
+  }
   if (CONFIG.layers.grid) drawGrid();
 
   drawRouteHighlight();
   drawSelection();
   drawEndpointMarkers();
+}
+
+/* F3-14: peta kedua (koridor) digambar sederhana dari map.cells. */
+function drawCustomMap() {
+  ctx.save();
+  ctx.fillStyle = CONFIG.colors.buildings[0][0];
+  ctx.fillRect(0, 0, S, S);
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const ch = map.cells[y * N + x];
+      if (ch === "#") continue;
+      ctx.fillStyle = typeColor(ch);
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+
+  ctx.strokeStyle = CONFIG.furniture.gridBorder;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, S - 2, S - 2);
+  ctx.restore();
 }
 
 function drawCellTypeOverlay() {
@@ -1114,11 +1140,27 @@ function cellFromPoint(clientX, clientY) {
   if (x < 0 || y < 0 || x >= N || y >= N) return null;
 
   const index = idx(x, y);
+  const char = map.cells[index];
+
+  if (map.custom) {
+    return {
+      x,
+      y,
+      index,
+      char,
+      road: char !== "#",
+      cls: -1,
+      zone: 0,
+      mac: 0,
+      terrain: 0,
+    };
+  }
+
   return {
     x,
     y,
     index,
-    char: map.cells[index],
+    char,
     road: ROAD[index] === 1,
     cls: CLS[index],
     zone: ZONE[index],
@@ -1643,15 +1685,22 @@ function buildMapInfo() {
 
   if (badge) badge.textContent = `${formatNumber(total)} Sel`;
 
-  container.innerHTML = [
+  const rows = [
     infoRow("Ukuran grid", `${N} × ${N}`),
     infoRow("Dapat dilalui", formatNumber(map.roadCount)),
     infoRow("Rintangan", formatNumber(blocked)),
-    infoRow("Rata-rata macet", `${Math.round(map.macAvg * 100)}%`),
-    infoRow("Seed", map.seed),
-    infoRow("Sumber", source),
-    `<p class="infoNote">Tujuh tipe kotak types.h · bobot multiobjektif jarak · waktu · energi · biaya.</p>`,
-  ].join("");
+  ];
+
+  if (map.custom) {
+    rows.push(infoRow("Mode", "Koridor peta kedua"));
+  } else {
+    rows.push(infoRow("Rata-rata macet", `${Math.round(map.macAvg * 100)}%`));
+    rows.push(infoRow("Seed", map.seed));
+  }
+
+  rows.push(infoRow("Sumber", source));
+  rows.push(`<p class="infoNote">Tujuh tipe kotak types.h · bobot multiobjektif jarak · waktu · energi · biaya.</p>`);
+  container.innerHTML = rows.join("");
 }
 
 /* ─────────────── F3-10: MUAT PETA OTOMATIS DARI FILE ────────── */
@@ -1691,7 +1740,7 @@ function parseMapText(text) {
   return { cells };
 }
 
-function applyMapText(parsed, source) {
+function applyMapText(parsed, source, custom = false) {
   const counts = new Map();
   let walkable = 0;
 
@@ -1704,11 +1753,16 @@ function applyMapText(parsed, source) {
   map.counts = counts;
   map.roadCount = walkable;
   map.source = source;
-  map.autoLoaded = true;
+  map.autoLoaded = !custom;
+  map.custom = custom;
   map.loaded = true;
 
-  buildLegend();
-  buildMapInfo();
+  if (custom) {
+    map.macAvg = 0;
+    map.seed = "custom";
+  }
+
+  syncMapLabels();
   scheduleRender();
 }
 
@@ -1717,9 +1771,11 @@ async function autoLoadMap() {
   // tetap gunakan grid bawaan seed 20261124 yang identik dengan maps/map_01.txt
   // agar perintah CLI dan pencocokan result.json tetap memakai map_01.txt.
   if (window.location.protocol === "file:") {
+    map.custom = false;
     map.source = "maps/map_01.txt";
     map.autoLoaded = true;
     buildMapInfo();
+    setMapLoadHint("Peta aktif: maps/map_01.txt");
     return;
   }
 
@@ -1727,11 +1783,72 @@ async function autoLoadMap() {
     const res = await fetch("maps/map_01.txt", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     applyMapText(parseMapText(await res.text()), "maps/map_01.txt");
+    setMapLoadHint("Peta aktif: maps/map_01.txt");
   } catch (_) {
+    map.custom = false;
     map.source = "maps/map_01.txt";
     map.autoLoaded = true;
     buildMapInfo();
+    setMapLoadHint("Peta aktif: maps/map_01.txt");
   }
+}
+
+function setMapLoadHint(message, kind = "ok") {
+  const hint = document.getElementById("mapLoadHint");
+  if (!hint) return;
+  hint.textContent = message;
+  hint.dataset.kind = kind;
+}
+
+/* F3-14: memuat peta kedua (mis. maps/map_02.txt) lewat file picker. */
+function clearResultState() {
+  loadedResult = null;
+  activeRouteIndex = null;
+  startPoint = null;
+  goalPoint = null;
+  setResultBadge("idle", "Belum dimuat");
+  const meta = document.getElementById("resultMeta");
+  if (meta) meta.innerHTML = "Pilih file <code>result.json</code> hasil program C++.";
+  setResultWarnings([], []);
+  renderRouteTable();
+  renderTradeoff();
+  renderComparison();
+  renderEndpointState();
+  refreshEndpointHint();
+  scheduleRender();
+}
+
+function loadMapFile(file) {
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = parseMapText(String(reader.result).replace(/^\uFEFF/, ""));
+      applyMapText(parsed, `maps/${file.name}`, true);
+      clearResultState();
+      setMapLoadHint(`Peta aktif: maps/${file.name} (${N}×${N}).`);
+    } catch (error) {
+      setMapLoadHint(`Gagal memuat peta: ${error.message}`, "error");
+    }
+  };
+  reader.onerror = () => {
+    setMapLoadHint("File peta tidak dapat dibaca oleh browser.", "error");
+  };
+  reader.readAsText(file);
+}
+
+function bindMapLoader() {
+  const button = document.getElementById("btnLoadMap");
+  const input = document.getElementById("mapFile");
+  if (!button || !input) return;
+
+  button.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (file) loadMapFile(file);
+  });
 }
 
 /* ─────────────────────────── DETAIL SEL ─────────────────────── */
@@ -1755,7 +1872,9 @@ function updateCellDetail(target) {
     infoRow("Jenis kotak", `${info.char} · ${info.label}`),
   ];
 
-  if (target.road && target.cls >= 0) {
+  if (map.custom && target.road) {
+    rows.push(infoRow("Koridor", "Peta kedua"));
+  } else if (target.road && target.cls >= 0) {
     rows.push(infoRow("Kelas jalan", ROAD_CLASS_LABELS[target.cls] || "—"));
     rows.push(infoRow("Kemacetan", `${Math.round(target.mac * 100)}%`));
   } else {
@@ -1763,7 +1882,7 @@ function updateCellDetail(target) {
     rows.push(infoRow("Area", terrain));
   }
 
-  rows.push(infoRow("Zona", ZONE_LABELS[target.zone] || "Luar"));
+  if (!map.custom) rows.push(infoRow("Zona", ZONE_LABELS[target.zone] || "Luar"));
   rows.push(infoRow("Bobot", weightText(target.char)));
   rows.push(
     `<p class="infoNote">${target.road
@@ -2689,7 +2808,10 @@ function syncMapLabels() {
   if (badge) badge.textContent = size;
 
   const subtitle = document.getElementById("hudSubtitle");
-  if (subtitle) subtitle.innerHTML = `Peta Fiktif · <strong>Grid ${size}</strong>`;
+  if (subtitle) {
+    const title = map.custom ? `Peta ${baseName(map.source)}` : "Peta Fiktif";
+    subtitle.innerHTML = `${escapeHtml(title)} · <strong>Grid ${size}</strong>`;
+  }
 
   const legendSubtitle = document.getElementById("legendSubtitle");
   if (legendSubtitle) {
@@ -2712,6 +2834,7 @@ async function init() {
   bindEndpointPicker();
   bindRouteTable();
   bindResultLoader();
+  bindMapLoader();
 
   resize();
   window.addEventListener("resize", debounce(resize, 120));
