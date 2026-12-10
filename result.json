@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "status": "ok",
+  "map": {
+    "file": "maps/map_01.txt",
+    "width": 100,
+    "height": 100
+  },
+  "start": { "row": 18, "col": 0 },
+  "goal": { "row": 18, "col": 2 },
+  "stats": {
+    "labelsCreated": 3,
+    "labelsPruned": 1,
+    "timeMs": 0.663166,
+    "truncated": false
+  },
+  "routes": [
+    {
+      "index": 1,
+      "nickname": "Terpendek, Tercepat, Paling Hemat Energi, Termurah",
+      "total": {"distance":2,"time":3,"energy":220,"cost":1600},
+      "steps": 2,
+      "path": [[18,0],[18,1],[18,2]]
+    }
+  ],
+  "singles": [
+    {
+      "criterion": "distance",
+      "total": {"distance":2,"time":3,"energy":220,"cost":1600},
+      "matchesRoute": 1
+    },
+    {
+      "criterion": "time",
+      "total": {"distance":2,"time":3,"energy":220,"cost":1600},
+      "matchesRoute": 1
+    },
+    {
+      "criterion": "energy",
+      "total": {"distance":2,"time":3,"energy":220,"cost":1600},
+      "matchesRoute": 1
+    },
+    {
+      "criterion": "cost",
+      "total": {"distance":2,"time":3,"energy":220,"cost":1600},
+      "matchesRoute": 1
+    }
+  ],
+  "paretoOnlyCount": 0
+}
