@@ -168,6 +168,14 @@ add_test(NAME test_f3_05
          COMMAND test_f3_05 $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F3-06: menu "Cari rute dan ekspor JSON" (integrasi executable).
+add_executable(test_f3_06 tests/test_f3_06.cpp)
+target_include_directories(test_f3_06 PRIVATE src)
+add_dependencies(test_f3_06 pareto-dijkstra)
+add_test(NAME test_f3_06
+         COMMAND test_f3_06 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F3-14: peta kedua dengan rute kompromi.
 add_executable(test_f3_14 tests/test_f3_14.cpp src/pareto.cpp
                src/dijkstra.cpp src/cost.cpp src/graph.cpp src/generator.cpp
@@ -188,6 +196,7 @@ add_custom_target(check
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
             test_f2_11 test_f2_12 test_f2_13 test_f2_15 test_f3_02 test_f3_03 test_f3_04 test_f3_05
+            test_f3_06
             test_f3_14
             test_f3_15
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

@@ -19,6 +19,7 @@ void printMenu() {
   std::cout << "2. Tampilkan peta\n";
   std::cout << "3. Info graf\n";
   std::cout << "4. Cari rute\n";
+  std::cout << "5. Cari rute dan ekspor JSON\n";
   std::cout << "0. Keluar\n";
   std::cout << "Pilihan: ";
 }
@@ -135,6 +136,7 @@ int main(int argc, char* argv[]) {
 
   GridMap map;
   bool mapLoaded = false;
+  std::string mapFile;
   int choice = -1;
 
   while (choice != 0) {
@@ -164,6 +166,7 @@ int main(int argc, char* argv[]) {
       if (loadMap(filename, temp)) {
         map = temp;
         mapLoaded = true;
+        mapFile = filename;
         std::cout << "Peta berhasil dimuat.\n";
       } else {
         std::cout << "Peta gagal dimuat.\n";
@@ -263,6 +266,72 @@ int main(int argc, char* argv[]) {
                   << single.totalCost.energy << " Wh, Rp"
                   << single.totalCost.cost << "\n";
       }
+      break;
+    }
+    case 5: {
+      if (!mapLoaded) {
+        std::cout << "Peta belum dimuat. Pilih menu 1 dulu.\n";
+        break;
+      }
+
+      // Minta titik awal dan tujuan sebagai (baris, kolom).
+      int startRow = -1;
+      int startCol = -1;
+      int goalRow = -1;
+      int goalCol = -1;
+      if (!readInt("Baris awal: ", startRow) ||
+          !readInt("Kolom awal: ", startCol) ||
+          !readInt("Baris tujuan: ", goalRow) ||
+          !readInt("Kolom tujuan: ", goalCol)) {
+        if (std::cin.eof()) {
+          choice = 0;
+        }
+        break;
+      }
+
+      if (!validateEndpoints(map, startRow, startCol, goalRow, goalCol,
+                             std::cout)) {
+        break;
+      }
+
+      // Nama file keluaran; kosong berarti result.json.
+      std::string outFile;
+      std::cout << "Nama file JSON [result.json]: ";
+      std::getline(std::cin, outFile);
+      if (outFile.empty()) {
+        outFile = "result.json";
+      }
+
+      Graph graph;
+      buildGraph(map, graph);
+
+      const int startId = cellToId(map, startRow, startCol);
+      const int goalId = cellToId(map, goalRow, goalCol);
+
+      SearchStats stats;
+      std::vector<RouteResult> routes =
+          paretoDijkstra(graph, startId, goalId, stats);
+      assignNicknames(routes);
+
+      std::vector<RouteResult> singles;
+      if (!routes.empty()) {
+        singles.reserve(NUM_CRITERIA);
+        for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
+          singles.push_back(dijkstraSingle(graph, startId, goalId, criterion));
+        }
+      }
+
+      if (!writeResultJson(outFile, map, mapFile, startId, goalId, routes,
+                           singles, stats)) {
+        std::cout << "Gagal menulis file: " << outFile << "\n";
+        break;
+      }
+
+      const int paretoOnly = countParetoOnlyRoutes(routes, singles);
+      std::cout << "JSON tertulis ke " << outFile << ": " << routes.size()
+                << " rute, hanya Pareto: " << paretoOnly << ", "
+                << stats.labelsCreated << " label, " << stats.timeMs
+                << " ms.\n";
       break;
     }
     case 0:

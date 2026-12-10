@@ -271,7 +271,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☑ |
 | F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☑ |
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☑ |
-| F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
+| F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 | Lead | ☑ |
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
@@ -347,6 +347,8 @@ _(Sudah selesai: `src/cli.h` dan `src/cli.cpp` mengimplementasikan `parseArgs` d
 **Tujuan:** pengguna menu juga bisa menghasilkan JSON.\
 **Langkah:** tambah pilihan "Cari rute dan ekspor JSON" yang meminta awal, tujuan, dan nama file, lalu memakai fungsi yang sama dengan mode perintah.\
 **Selesai bila:** input salah ditolak dengan pesan, bukan crash.
+
+_(Sudah selesai: menu **5. Cari rute dan ekspor JSON** di `src/main.cpp` meminta baris/kolom awal, baris/kolom tujuan, dan nama file JSON (kosong berarti `result.json`). Nama file peta yang dimuat lewat menu 1 ikut disimpan dan dipakai sebagai `map.file` di JSON. Menu memakai `paretoDijkstra`, `assignNicknames`, `dijkstraSingle`, dan `writeResultJson` yang sama dengan mode perintah, lalu mencetak ringkasan “N rute, hanya Pareto: M, label, waktu”. Input bukan angka, titik di luar peta, titik rintangan, dan menu sebelum muat peta semuanya memberi pesan tanpa crash; `no_route` tetap ditulis. Diverifikasi oleh `tests/test_f3_06.cpp` (3 rute `tiny_10x10`, `no_route` `uji_c`, dan kasus input salah) — seluruh CTest **27/27** lulus.)_
 
 ### F3-07. Validasi JSON 🟢
 
