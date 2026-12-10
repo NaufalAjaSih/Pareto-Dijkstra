@@ -6,6 +6,7 @@
    F1-12 :: peta 100×100 hasil generator desain (seed 20261124)
    F1-13 :: legenda bobot, informasi peta, dan detail sel
    F3-08 :: muat result.json, validasi bentuk, peringatan peta tidak cocok
+   F3-09 :: pilih titik awal/tujuan di peta dan perintah siap salin
    Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
    Rute pada panel masih dummy (placeholder F2/F3-10).
    ══════════════════════════════════════════════════════════════ */
@@ -306,6 +307,11 @@ const MAX_ZOOM = 8;
 
 let hoveredCell = null;
 let selectedCell = null;
+
+/* F3-09: titik awal/tujuan yang dipilih di peta. */
+let endpointMode = null;
+let startPoint = null;
+let goalPoint = null;
 
 let W = 0;
 let H = 0;
@@ -742,6 +748,7 @@ function render() {
   if (CONFIG.layers.grid) drawGrid();
 
   drawSelection();
+  drawEndpointMarkers();
 }
 
 function drawCellTypeOverlay() {
@@ -1140,6 +1147,71 @@ function drawSelection() {
   if (selectedCell) highlight(selectedCell, "#2563eb", Math.max(2, cell * 0.10));
 }
 
+/* ───────────────── F3-09: PENANDA TITIK ─────────────────────── */
+function drawEndpointMarkers() {
+  if (startPoint) drawStartMarker(startPoint);
+  if (goalPoint) drawGoalMarker(goalPoint);
+}
+
+/* Titik awal digambar sebagai bulatan hijau. */
+function drawStartMarker(point) {
+  const cx = (point.col + 0.5) * cell;
+  const cy = (point.row + 0.5) * cell;
+  const r = Math.max(3.5, cell * 0.34);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)";
+  ctx.shadowBlur = Math.max(2, cell * 0.18);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#10b981";
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(1.2, cell * 0.08);
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* Titik tujuan digambar sebagai bendera. */
+function drawGoalMarker(point) {
+  const cx = (point.col + 0.5) * cell;
+  const topY = (point.row + 0.14) * cell;
+  const baseY = (point.row + 0.88) * cell;
+  const poleX = cx - cell * 0.22;
+  const flagW = cell * 0.62;
+  const flagH = cell * 0.30;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)";
+  ctx.shadowBlur = Math.max(2, cell * 0.18);
+
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = Math.max(1.2, cell * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(poleX, baseY);
+  ctx.lineTo(poleX, topY);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(poleX, topY);
+  ctx.lineTo(poleX + flagW, topY + flagH * 0.55);
+  ctx.lineTo(poleX, topY + flagH * 1.1);
+  ctx.closePath();
+  ctx.fillStyle = "#ef4444";
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(1, cell * 0.04);
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(poleX, baseY, Math.max(1.5, cell * 0.08), 0, Math.PI * 2);
+  ctx.fillStyle = "#111827";
+  ctx.fill();
+  ctx.restore();
+}
+
 /* ─────────────────────────── SKALA ──────────────────────────── */
 function updateScaleBar() {
   if (!scaleBar || !scaleLabel || !cell) return;
@@ -1257,6 +1329,36 @@ function bindMapControls() {
     }
 
     const target = cellFromPoint(event.clientX, event.clientY);
+
+    if (endpointMode) {
+      if (!target) {
+        showEndpointError("Klik di dalam area peta untuk memilih titik.");
+        return;
+      }
+      if (target.char === "#") {
+        showEndpointError(
+          `Kotak (${target.y}, ${target.x}) adalah rintangan. Pilih kotak lain.`
+        );
+        return;
+      }
+
+      if (endpointMode === "start") {
+        startPoint = { row: target.y, col: target.x };
+      } else {
+        goalPoint = { row: target.y, col: target.x };
+      }
+      endpointMode = null;
+      cv.classList.remove("picking");
+
+      selectedCell = target;
+      hoveredCell = target;
+      updateCellDetail(target);
+      renderEndpointState();
+      refreshEndpointHint();
+      scheduleRender();
+      return;
+    }
+
     selectedCell = target;
     hoveredCell = target;
     updateCellDetail(target || selectedCell);
@@ -1289,6 +1391,139 @@ function bindMapControls() {
 
   document.getElementById("btnFitRoute")?.addEventListener("click", fitView);
   document.getElementById("btnFitLegend")?.addEventListener("click", fitView);
+}
+
+/* ───────────────── F3-09: PILIH TITIK & PERINTAH ───────────── */
+function endpointCommand() {
+  if (!startPoint || !goalPoint) return "";
+
+  const file = baseName(map.source) || "map_01.txt";
+  return `./paretopath --map maps/${file} ` +
+    `--start ${startPoint.row} ${startPoint.col} ` +
+    `--goal ${goalPoint.row} ${goalPoint.col} --out result.json`;
+}
+
+function renderEndpointState() {
+  const startBtn = document.getElementById("btnSetStart");
+  const goalBtn = document.getElementById("btnSetGoal");
+  if (startBtn) startBtn.setAttribute("aria-pressed", endpointMode === "start" ? "true" : "false");
+  if (goalBtn) goalBtn.setAttribute("aria-pressed", endpointMode === "goal" ? "true" : "false");
+
+  const both = Boolean(startPoint && goalPoint);
+  const one = Boolean(startPoint || goalPoint);
+  const badge = document.getElementById("endpointBadge");
+  if (badge) {
+    badge.dataset.kind = both ? "ok" : one ? "warn" : "idle";
+    badge.textContent = both ? "Lengkap" : one ? "Sebagian" : "Belum dipilih";
+  }
+
+  const startLabel = document.getElementById("startLabel");
+  if (startLabel) {
+    startLabel.textContent = startPoint ? `(${startPoint.row}, ${startPoint.col})` : "—";
+  }
+  const goalLabel = document.getElementById("goalLabel");
+  if (goalLabel) {
+    goalLabel.textContent = goalPoint ? `(${goalPoint.row}, ${goalPoint.col})` : "—";
+  }
+
+  const summary = document.getElementById("routePointSummary");
+  if (summary) {
+    summary.textContent = startPoint && goalPoint
+      ? `(${startPoint.row}, ${startPoint.col}) → (${goalPoint.row}, ${goalPoint.col})`
+      : startPoint
+        ? `(${startPoint.row}, ${startPoint.col}) → …`
+        : goalPoint
+          ? `… → (${goalPoint.row}, ${goalPoint.col})`
+          : "A → F";
+  }
+
+  const command = endpointCommand();
+  const box = document.getElementById("commandBox");
+  if (box) box.hidden = command === "";
+  const code = document.getElementById("commandText");
+  if (code) code.textContent = command;
+
+  const copyBtn = document.getElementById("btnCopyCommand");
+  if (copyBtn) copyBtn.textContent = "Salin";
+}
+
+function refreshEndpointHint() {
+  const hint = document.getElementById("endpointHint");
+  if (!hint) return;
+
+  hint.dataset.kind = "normal";
+  if (endpointMode === "start") {
+    hint.textContent = "Klik kotak di peta untuk titik awal.";
+  } else if (endpointMode === "goal") {
+    hint.textContent = "Klik kotak di peta untuk titik tujuan.";
+  } else if (startPoint && goalPoint) {
+    hint.textContent = "Kedua titik siap. Salin perintah ke terminal.";
+  } else if (startPoint) {
+    hint.textContent = "Set Goal, lalu klik kotak tujuan di peta.";
+  } else if (goalPoint) {
+    hint.textContent = "Set Start, lalu klik kotak awal di peta.";
+  } else {
+    hint.textContent = "Pilih Set Start atau Set Goal, lalu klik kotak di peta.";
+  }
+}
+
+function showEndpointError(message) {
+  const hint = document.getElementById("endpointHint");
+  if (!hint) return;
+  hint.dataset.kind = "error";
+  hint.textContent = message;
+}
+
+function setEndpointMode(mode) {
+  endpointMode = endpointMode === mode ? null : mode;
+  cv.classList.toggle("picking", Boolean(endpointMode));
+  renderEndpointState();
+  refreshEndpointHint();
+  scheduleRender();
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {
+    // Jatuh ke cara lama bila izin clipboard ditolak.
+  }
+
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+function bindEndpointPicker() {
+  document.getElementById("btnSetStart")?.addEventListener("click", () => setEndpointMode("start"));
+  document.getElementById("btnSetGoal")?.addEventListener("click", () => setEndpointMode("goal"));
+
+  const copyBtn = document.getElementById("btnCopyCommand");
+  copyBtn?.addEventListener("click", async () => {
+    const command = endpointCommand();
+    if (!command) return;
+
+    const ok = await copyText(command);
+    copyBtn.textContent = ok ? "Tersalin" : "Gagal";
+    setTimeout(() => { copyBtn.textContent = "Salin"; }, 1600);
+  });
+
+  renderEndpointState();
+  refreshEndpointHint();
 }
 
 /* ─────────────────────────── LEGENDA ────────────────────────── */
@@ -2083,6 +2318,7 @@ async function init() {
   bindPanelManager();
   bindThemeToggle();
   bindMapControls();
+  bindEndpointPicker();
   bindRouteDummy();
   bindResultLoader();
 

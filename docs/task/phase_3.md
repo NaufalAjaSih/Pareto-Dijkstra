@@ -274,7 +274,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
-| F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☐ |
+| F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☐ |
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☐ |
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☐ |
@@ -356,6 +356,8 @@ _(Sudah selesai: kartu **Hasil Pencarian** ditempatkan di panel **Lapisan Peta**
 
 **Tujuan:** pengguna memilih titik di peta dan mendapat perintah siap salin.\
 **Isi:** mode Set Start dan Set Goal, penanda di peta, penolakan klik pada rintangan, dan kotak perintah dengan tombol Salin.
+
+_(Sudah selesai: kartu **Titik Awal & Tujuan** di panel **Lapisan Peta**, sehingga panel Rute tetap murni daftar rute; tombol Set Start dan Set Goal aktif bergantian; klik kotak menetapkan titik dan mematikan mode; klik `#` ditolak dengan pesan; titik awal digambar bulatan hijau dan tujuan digambar bendera; ringkasan koordinat tampil di header panel Rute; setelah keduanya lengkap muncul perintah `./paretopath --map maps/<file> --start r c --goal r c --out result.json` dengan tombol Salin (clipboard + fallback). Diuji dengan `(18, 0)` dan `(18, 2)` pada `map_01.txt`: perintah yang dihasilkan `./paretopath --map maps/map_01.txt --start 18 0 --goal 18 2 --out result.json`.)_
 
 ### F3-10. Web: tabel rute dan sorotan (Lead) 🟡
 

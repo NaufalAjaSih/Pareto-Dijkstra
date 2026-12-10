@@ -117,7 +117,7 @@
         </div>
       </div>
       <p class="text-xs text-zinc-500 mt-0.5">
-        Titik <span class="font-medium text-zinc-800">A → F</span> · Optimasi waktu dan biaya
+        Titik <span id="routePointSummary" class="font-medium text-zinc-800">A → F</span> · Optimasi waktu dan biaya
       </p>
     </div>
 
@@ -254,6 +254,33 @@
         Pilih file <code>result.json</code> hasil program C++.
       </div>
       <div id="resultWarnings" class="result-warning" data-kind="warn" hidden></div>
+    </div>
+
+    <!-- F3-09: pilih titik awal & tujuan di peta -->
+    <div id="endpointCard" class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-zinc-900">Titik Awal &amp; Tujuan</span>
+        <span id="endpointBadge" class="result-state" data-kind="idle">Belum dipilih</span>
+      </div>
+      <div class="endpoint-actions">
+        <button id="btnSetStart" type="button" class="endpoint-btn" aria-pressed="false">
+          <span class="endpoint-dot" data-point="start"></span> Set Start
+        </button>
+        <button id="btnSetGoal" type="button" class="endpoint-btn" aria-pressed="false">
+          <span class="endpoint-dot" data-point="goal"></span> Set Goal
+        </button>
+      </div>
+      <div class="endpoint-points">
+        <div><span>Awal</span> <strong id="startLabel">—</strong></div>
+        <div><span>Tujuan</span> <strong id="goalLabel">—</strong></div>
+      </div>
+      <p id="endpointHint" class="endpoint-hint">
+        Pilih Set Start atau Set Goal, lalu klik kotak di peta.
+      </p>
+      <div id="commandBox" class="command-box" hidden>
+        <code id="commandText"></code>
+        <button id="btnCopyCommand" type="button" class="command-copy">Salin</button>
+      </div>
     </div>
 
     <div class="card-layers w-full bg-white rounded-xl p-2 border border-zinc-200/70 flex-1 min-h-0 flex flex-col">

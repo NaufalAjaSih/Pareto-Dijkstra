@@ -174,6 +174,7 @@ body.dark::before{
   touch-action:none;
 }
 #cv.dragging{ cursor:grabbing }
+#cv.picking{ cursor:crosshair }
 
 /* ══════════════════════ HUD KIRI ATAS ══════════════════════════
    Shell zinc-100 + kartu putih mengikuti desain.html Container 1 */
@@ -499,6 +500,74 @@ body.dark .result-state[data-kind="error"]{ color:#fca5a5 }
 .result-warning > div + div{ margin-top:3px }
 body.dark .result-warning{ color:#fcd34d }
 body.dark .result-warning[data-kind="error"]{ color:#fca5a5 }
+
+/* F3-09: pemilih titik awal & tujuan */
+.endpoint-actions{ display:flex; gap:6px }
+.endpoint-btn{
+  flex:1; height:30px; padding:0 8px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  border:1px solid var(--side-line); border-radius:8px;
+  background:var(--side-soft); color:var(--side-fg);
+  font-family:inherit; font-size:11.5px; font-weight:600;
+  cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.endpoint-btn:hover{ background:var(--side-hover) }
+.endpoint-btn:focus-visible{ outline:2px solid rgba(16,185,129,.35); outline-offset:1px }
+.endpoint-btn[aria-pressed="true"]{
+  border-color:rgba(16,185,129,.55);
+  background:rgba(16,185,129,.13);
+  color:#047857;
+}
+body.dark .endpoint-btn[aria-pressed="true"]{ color:#6ee7b7 }
+
+.endpoint-dot{
+  width:8px; height:8px; flex:none; border-radius:50%;
+  background:var(--side-faint);
+}
+.endpoint-dot[data-point="start"]{ background:#10b981 }
+.endpoint-dot[data-point="goal"]{ background:#ef4444 }
+
+.endpoint-points{
+  display:flex; flex-direction:column; gap:2px;
+  font-size:11px; line-height:1.5; color:var(--side-muted);
+}
+.endpoint-points > div{ display:flex; align-items:center; justify-content:space-between; gap:8px }
+.endpoint-points strong{
+  color:var(--side-fg); font-weight:600; font-variant-numeric:tabular-nums;
+}
+
+.endpoint-hint{
+  font-size:10.5px; line-height:1.45; color:var(--side-muted);
+}
+.endpoint-hint[data-kind="error"]{ color:#b91c1c }
+body.dark .endpoint-hint[data-kind="error"]{ color:#fca5a5 }
+
+.command-box{
+  display:flex; align-items:flex-start; gap:6px;
+  padding:7px 8px; border-radius:8px;
+  border:1px solid var(--side-line);
+  background:var(--side-soft);
+}
+.command-box[hidden]{ display:none }
+.command-box code{
+  flex:1; min-width:0;
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size:10px; line-height:1.45;
+  color:var(--side-body);
+  overflow-wrap:anywhere;
+  user-select:all; -webkit-user-select:all;
+}
+.command-copy{
+  flex:none; height:24px; padding:0 8px;
+  border:1px solid var(--side-line); border-radius:6px;
+  background:var(--side-card); color:var(--side-fg);
+  font-family:inherit; font-size:10.5px; font-weight:600;
+  cursor:pointer;
+  transition:background .15s, border-color .15s;
+}
+.command-copy:hover{ background:var(--side-hover) }
+.command-copy:focus-visible{ outline:2px solid rgba(16,185,129,.35); outline-offset:1px }
 
 /* Baris lapisan — gaya tombol opsi rute desain.html */
 .sideLayer{
