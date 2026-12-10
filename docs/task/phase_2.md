@@ -294,7 +294,7 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 | F2-14 | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf                             | 🟡    | Tes hijau atau merah           | F2-03, F2-04        | 4   |              | ☑      |
 | F2-15 | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6                              | 🟡    | Tes lulus                      | F2-08, F2-09        | 4   | Lead         | ☑      |
 | F2-16 | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra                                   | 🟡    | Bab 3 bagian algoritma         | -                   | 6   |              | ☑      |
-| F2-17 | Ilustrasi penelusuran label langkah demi langkah di peta kecil                            | 🟢    | Gambar untuk laporan dan slide | -                   | 4   |              | ☐      |
+| F2-17 | Ilustrasi penelusuran label langkah demi langkah di peta kecil                            | 🟢    | Gambar untuk laporan dan slide | -                   | 4   |              | ☑      |
 | F2-18 | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas                     | 🟡    | Bab 2 lengkap                  | Panduan Awal        | 5   |              | ☑      |
 | F2-19 | Uji manual akhir fase dan catat bug                                                       | 🟢    | Daftar hasil uji               | F2-12, F2-13        | 2   |              | ☑      |
 
@@ -414,6 +414,8 @@ Beban sudah diseimbangkan. Boleh bertukar tugas asal diumumkan di grup.
 **Tujuan:** membantu orang awam melihat algoritma bekerja.\
 **Isi:** gambar beberapa langkah di peta kecil: label menyebar, satu label dibuang karena kalah, dan hasil akhir. Boleh digambar tangan, slide, atau di aplikasi gambar.\
 **Selesai bila:** minimal 5 gambar urut yang bisa dijelaskan tanpa teks panjang.
+
+_(Sudah selesai: lima SVG berurutan di `docs/images/` (`label_01_awal.svg` sampai `label_05_hasil.svg`) yang menunjukkan label awal, penyebaran, label kalah dibuang, tujuan tercapai, dan hasil akhir (dua rute). Penjelasan tiap gambar ada di `docs/laporan/ILUSTRASI_PENELUSURAN.md`; gambar dibuat oleh `tools/make_label_illustrations.py` sehingga bisa dibuat ulang.)_
 
 ### F2-18. Laporan Bab 2 lanjutan 🟡
 

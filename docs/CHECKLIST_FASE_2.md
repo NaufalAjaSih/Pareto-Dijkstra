@@ -57,8 +57,9 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 - [x] **F2-16** | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra _(Level: 🟡 | Est: 6 jam | Butuh: -)_  
        _(Sudah selesai: `docs/laporan/BAB_3.md` — arsitektur modul, struktur data (Graph/Edge/Label/pool/priority queue), pseudocode `PARETO-DIJKSTRA` dan `COBA-SISIPKAN`, dua flowchart Mermaid (prosedur utama & penyisipan label), rekonstruksi rute, pengurutan/julukan, kasus tepi, pemetaan pseudocode ke C++, dan contoh hasil `tiny_10x10.txt`)_
-- [ ] **F2-17** | Ilustrasi penelusuran label langkah demi langkah di peta kecil _(Level: 🟢 | Est: 4 jam | Butuh: -)_  
-       _(Target: minimal 5 gambar urut yang bisa dijelaskan tanpa teks panjang)_
+- [x] **F2-17** | Ilustrasi penelusuran label langkah demi langkah di peta kecil _(Level: 🟢 | Est: 4 jam | Butuh: -)_  
+       _(Target: minimal 5 gambar urut yang bisa dijelaskan tanpa teks panjang)_  
+       _(Sudah selesai: lima SVG di `docs/images/label_01_awal.svg` … `label_05_hasil.svg` (label awal, menyebar, kalah dibuang, tujuan tercapai, hasil akhir) dengan penjelasan di `docs/laporan/ILUSTRASI_PENELUSURAN.md`; dibuat oleh `tools/make_label_illustrations.py`.)_
 - [x] **F2-18** | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas _(Level: 🟡 | Est: 5 jam | Butuh: Panduan Awal)_  
        _(Sudah selesai: `docs/laporan/BAB_2_LANJUTAN.md` — masalah lintasan terpendek, Dijkstra (gagasan, pseudocode, kompleksitas), antrean prioritas & kunci `array<double,4>`, definisi dominasi kuat/lemah, Pareto frontier, toleransi `EPSILON`, perbandingan Dijkstra vs Pareto Dijkstra, serta batas memori `MAX_LABELS`)_
 
@@ -72,7 +73,7 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 ### Kriteria Selesai Fase 2 (Definition of Done)
 
-- [ ] Semua tugas F2-01 sampai F2-19 berstatus `[x]` atau dibatalkan dengan alasan.
+- [x] Semua tugas F2-01 sampai F2-19 berstatus `[x]` atau dibatalkan dengan alasan.
 - [x] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6 (tepat 3 rute, angka dan julukan benar).
 - [x] Semua tes mini dan tes end-to-end lulus.
 - [x] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
