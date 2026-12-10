@@ -3,10 +3,12 @@
 #include <limits>
 #include <string>
 
+#include "cli.h"
 #include "dijkstra.h"
 #include "display.h"
 #include "generator.h"
 #include "graph.h"
+#include "json_export.h"
 #include "pareto.h"
 #include "types.h"
 
@@ -37,7 +39,100 @@ static bool readInt(const char* prompt, int& value) {
   return true;
 }
 
-int main() {
+// Memeriksa apakah titik awal dan tujuan berada di dalam peta dan bukan rintangan.
+static bool validateEndpoints(const GridMap& map, int startRow, int startCol,
+                              int goalRow, int goalCol, std::ostream& err) {
+  const bool startInside = startRow >= 0 && startRow < map.height &&
+                           startCol >= 0 && startCol < map.width;
+  if (!startInside) {
+    err << "Titik awal di luar peta.\n";
+    return false;
+  }
+  if (!isWalkable(map, startRow, startCol)) {
+    err << "Titik awal adalah rintangan ('#'), tidak bisa dilewati.\n";
+    return false;
+  }
+
+  const bool goalInside = goalRow >= 0 && goalRow < map.height &&
+                          goalCol >= 0 && goalCol < map.width;
+  if (!goalInside) {
+    err << "Titik tujuan di luar peta.\n";
+    return false;
+  }
+  if (!isWalkable(map, goalRow, goalCol)) {
+    err << "Titik tujuan adalah rintangan ('#'), tidak bisa dilewati.\n";
+    return false;
+  }
+
+  return true;
+}
+
+// Menjalankan mode perintah tanpa menu: validasi peta & titik, cari rute,
+// ekspor result.json, lalu cetak ringkasan. Mengembalikan exit code (0 atau 1).
+static int runCliMode(int argc, char* argv[]) {
+  std::string mapFile;
+  std::string outFile;
+  int sRow = -1;
+  int sCol = -1;
+  int gRow = -1;
+  int gCol = -1;
+
+  if (!parseArgs(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile)) {
+    std::cerr << "Pemakaian: " << argv[0]
+              << " --map <file> --start <baris> <kolom> --goal <baris> <kolom>"
+                 " --out <file>\n";
+    return 1;
+  }
+
+  GridMap map;
+  if (!loadMap(mapFile, map)) {
+    std::cerr << "Gagal memuat peta: " << mapFile << "\n";
+    return 1;
+  }
+
+  if (!validateEndpoints(map, sRow, sCol, gRow, gCol, std::cerr)) {
+    return 1;
+  }
+
+  Graph graph;
+  buildGraph(map, graph);
+
+  const int startId = cellToId(map, sRow, sCol);
+  const int goalId = cellToId(map, gRow, gCol);
+
+  SearchStats stats = {0, 0, 0.0, false};
+  std::vector<RouteResult> routes =
+      paretoDijkstra(graph, startId, goalId, stats);
+  assignNicknames(routes);
+
+  std::vector<RouteResult> singles;
+  if (!routes.empty()) {
+    singles.reserve(NUM_CRITERIA);
+    for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
+      singles.push_back(dijkstraSingle(graph, startId, goalId, criterion));
+    }
+  }
+
+  if (!writeResultJson(outFile, map, mapFile, startId, goalId, routes, singles,
+                       stats)) {
+    std::cerr << "Gagal menulis file hasil: " << outFile << "\n";
+    return 1;
+  }
+
+  const int paretoOnly = countParetoOnlyRoutes(routes, singles);
+  std::cout << "Peta " << mapFile << " (" << map.width << "x" << map.height
+            << "), (" << sRow << "," << sCol << ") -> (" << gRow << ","
+            << gCol << "): " << routes.size() << " rute, hanya Pareto: "
+            << paretoOnly << ", " << stats.labelsCreated << " label, "
+            << stats.timeMs << " ms -> " << outFile << "\n";
+  return 0;
+}
+
+int main(int argc, char* argv[]) {
+  if (argc > 1) {
+    return runCliMode(argc, argv);
+  }
+
   GridMap map;
   bool mapLoaded = false;
   int choice = -1;
@@ -122,27 +217,9 @@ int main() {
         break;
       }
 
-      // Validasi titik awal.
-      const bool startInside = startRow >= 0 && startRow < map.height &&
-                               startCol >= 0 && startCol < map.width;
-      if (!startInside) {
-        std::cout << "Titik awal di luar peta.\n";
-        break;
-      }
-      if (!isWalkable(map, startRow, startCol)) {
-        std::cout << "Titik awal adalah rintangan ('#'), tidak bisa dilewati.\n";
-        break;
-      }
-
-      // Validasi titik tujuan.
-      const bool goalInside = goalRow >= 0 && goalRow < map.height &&
-                              goalCol >= 0 && goalCol < map.width;
-      if (!goalInside) {
-        std::cout << "Titik tujuan di luar peta.\n";
-        break;
-      }
-      if (!isWalkable(map, goalRow, goalCol)) {
-        std::cout << "Titik tujuan adalah rintangan ('#'), tidak bisa dilewati.\n";
+      // Validasi titik awal dan tujuan.
+      if (!validateEndpoints(map, startRow, startCol, goalRow, goalCol,
+                             std::cout)) {
         break;
       }
 

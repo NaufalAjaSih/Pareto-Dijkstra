@@ -25,6 +25,7 @@ set(SOURCES
     src/display.cpp
     src/json_export.cpp
     src/compare.cpp
+    src/cli.cpp
 )
 
 # Main executable
@@ -159,12 +160,20 @@ add_executable(test_f3_04 tests/test_f3_04.cpp src/compare.cpp src/pareto.cpp
 target_include_directories(test_f3_04 PRIVATE src)
 add_test(NAME test_f3_04 COMMAND test_f3_04 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F3-05: mode perintah CLI (parseArgs + validasi executable).
+add_executable(test_f3_05 tests/test_f3_05.cpp src/cli.cpp)
+target_include_directories(test_f3_05 PRIVATE src)
+add_dependencies(test_f3_05 pareto-dijkstra)
+add_test(NAME test_f3_05
+         COMMAND test_f3_05 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
-            test_f2_11 test_f2_12 test_f2_13 test_f2_15 test_f3_02 test_f3_03 test_f3_04
+            test_f2_11 test_f2_12 test_f2_13 test_f2_15 test_f3_02 test_f3_03 test_f3_04 test_f3_05
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

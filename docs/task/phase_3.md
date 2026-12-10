@@ -270,7 +270,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-02 | `escapeJson`, `costToJson`, `pathToJson` | 🟡 | 3 fungsi + uji | F3-01 | 3 |  | ☑ |
 | F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☑ |
 | F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☑ |
-| F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☐ |
+| F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☑ |
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
@@ -339,6 +339,8 @@ _(Sudah selesai: `src/compare.h` dan `src/compare.cpp` mengimplementasikan `find
 **Tujuan:** program bisa dijalankan sekali tanpa menu.\
 **Langkah:** baca `argc` dan `argv`, cari `--map`, `--start`, `--goal`, `--out`, ubah angka dengan aman, dan validasi: peta termuat, titik di dalam peta dan bukan rintangan. Gagal berarti pesan jelas dan kode keluar 1.\
 **Contoh uji:** perintah di Bagian 4.4 menghasilkan `result.json`. `--start 99 99` pada peta 10x10 ditolak.
+
+_(Sudah selesai: `src/cli.h` dan `src/cli.cpp` mengimplementasikan `parseArgs` dengan parsing angka ketat (`parseIntStrict`) untuk `--map`, `--start`, `--goal`, `--out` dalam urutan bebas, menolak flag asing/duplikat/kurang/bukan angka; `src/main.cpp` memakai `validateEndpoints` bersama menu 4 dan `runCliMode` yang memuat peta, memvalidasi titik awal/tujuan, menjalankan Pareto + Dijkstra pembanding, menulis JSON lewat `writeResultJson`, mencetak ringkasan, dan mengembalikan kode keluar `0` (atau `1` tanpa menulis file bila gagal). Diuji di `tests/test_f3_05.cpp` (unit test `parseArgs` dan eksekusi CLI langsung pada `pareto-dijkstra`) dan seluruh `check` suite 24/24 lulus tanpa warning.)_
 
 ### F3-06. Menu ekspor 🟢
 
