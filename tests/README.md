@@ -38,6 +38,7 @@ cmake --build build --target check
 | `test_f1_10` | F1-10 | Peta demo 100×100: ukuran, karakter valid, mayoritas rintangan |
 | `test_f2_05` | F2-05 | `buildGraph`: jumlah simpul/edge, tetangga id 41, bobot dari kotak tujuan, tanpa diagonal |
 | `test_f2_06` | F2-06 | `printGraphInfo`: ringkasan graf, detail tetangga id 41, rintangan, id invalid |
+| `test_f2_07` | F2-07 | `dijkstraSingle`: rute per kriteria pada `tiny_10x10`, awal=tujuan, tanpa jalur, input invalid |
 | `test_f2_08` | F2-08 | `paretoDijkstra`: 3 rute `tiny_10x10`, pruning rute terdominasi, kasus tepi |
 | `test_f2_09` | F2-09 | `buildRoute`: rantai induk, rute satu label, indeks invalid, data melingkar/rusak |
 | `test_f2_10` | F2-10 | `assignNicknames`: julukan `tiny_10x10`, "Seimbang", nilai seri, panggilan berulang |
