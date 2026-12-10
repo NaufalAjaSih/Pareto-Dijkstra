@@ -51,6 +51,7 @@ cmake --build build --target check
 | `test_f3_04` | F3-04 | `findMatchingRoute` dan `countParetoOnlyRoutes` pada `tiny_10x10` dan rute kompromi |
 | `test_f3_05` | F3-05 | `parseArgs` dan eksekusi mode perintah CLI |
 | `test_f3_06` | F3-06 | Menu "Cari rute dan ekspor JSON": 3 rute, `no_route`, input salah |
+| `test_f3_07` | F3-07 | Validasi JSON: 3 rute, tanpa rute, awal = tujuan, tanpa koma berlebih |
 | `test_f3_14` | F3-14 | Peta kedua: 3 rute, rute 2 "Seimbang", `paretoOnlyCount` 1 |
 | `test_f3_15` | F3-15 | End-to-end CLI: tiny 3 rute, `no_route`, peta 100×100 tanpa crash |
 

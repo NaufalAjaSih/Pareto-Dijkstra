@@ -272,7 +272,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☑ |
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☑ |
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 | Lead | ☑ |
-| F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
+| F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 | Lead | ☑ |
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☑ |
@@ -354,6 +354,8 @@ _(Sudah selesai: menu **5. Cari rute dan ekspor JSON** di `src/main.cpp` meminta
 
 **Tujuan:** memastikan keluaran C++ selalu JSON yang sah.\
 **Isi:** jalankan program pada tiga skenario (tiga rute, tanpa rute, awal sama tujuan), lalu periksa tiap file dengan validator (misalnya `python3 -m json.tool result.json` atau validator online). Catat bila ada koma berlebih atau kutip yang kurang.
+
+_(Sudah selesai: `tools/verify_f3_07.sh` menjalankan tiga skenario dan memvalidasi tiap JSON dengan `python3 -m json.tool` plus pemeriksaan koma berlebih. Skenario: (1) `tiny_10x10` (4,1)→(4,8) status `ok` 3 rute; (2) `uji_c_terpisah` (1,1)→(1,6) status `no_route` dengan `routes`/`singles` kosong; (3) `tiny_10x10` (4,1)→(4,1) status `ok` 1 rute `steps` 0 dan semua total 0. Tidak ada koma berlebih/kutip kurang. Skrip terdaftar di CTest sebagai `test_f3_07`; seluruh CTest **28/28** lulus.)_
 
 ### F3-08. Web: muat hasil (Lead) 🟡
 
