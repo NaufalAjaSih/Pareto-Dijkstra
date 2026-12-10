@@ -276,7 +276,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☑ |
-| F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☐ |
+| F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☑ |
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☐ |
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
 | F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 |  | ☐ |
@@ -370,6 +370,8 @@ _(Sudah selesai: daftar rute dummy diganti tabel dari `routes`; tiap baris memua
 
 **Tujuan:** menunjukkan nilai tambah Pareto.\
 **Isi:** tabel `singles` dengan keterangan cocok dengan rute berapa, teks "hanya ditemukan Pareto" dari `paretoOnlyCount`, dan statistik dari `stats`.
+
+_(Sudah selesai: kartu **Perbandingan Dijkstra & Statistik** di panel Rute menampilkan satu baris per `singles[]`, dengan kriteria (Jarak/Waktu/Energi/Biaya), nilai total keempat dimensi, dan label **Rute N** bila `matchesRoute` terisi atau **Hanya Pareto** bila `null`. Di bawahnya ditampilkan statistik `stats`: label dibuat, label dipangkas, waktu, dan status **Lengkap/Terpotong**; `paretoOnlyCount > 0` menghasilkan kalimat **“Hanya ditemukan Pareto: N dari M hasil Dijkstra…”**, sedangkan `no_route` menampilkan “Tidak ada hasil Dijkstra untuk titik ini.” Diuji dengan `result_tiny.json` (4 baris, semua cocok), hasil buatan dengan satu `matchesRoute: null` (baris Hanya Pareto + catatan 1 dari 4), `result_noroute.json`, data `truncated` (status Terpotong), dan JSON rusak (kotak kembali kosong tanpa error console).)_
 
 ### F3-12. Web: kasus tepi (Lead) 🟢
 

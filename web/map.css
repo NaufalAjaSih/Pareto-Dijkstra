@@ -516,6 +516,73 @@ body.dark .route-tag[data-criterion="cost"]{ color:#c4b5fd }
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 
+/* F3-11: perbandingan Dijkstra & statistik */
+.comparison-list{ display:flex; flex-direction:column; gap:4px }
+.single-row{
+  display:grid; grid-template-columns:58px minmax(0,1fr) 64px;
+  gap:6px; align-items:center;
+  padding:5px 6px; border-radius:6px;
+  background:var(--side-soft);
+  font-size:10px; line-height:1.35;
+}
+.single-row[data-match="null"]{
+  border:1px solid rgba(245,158,11,.30);
+  background:rgba(245,158,11,.12);
+}
+.single-criterion{
+  font-weight:600; color:var(--side-fg);
+  white-space:nowrap;
+}
+.single-total{
+  color:var(--side-muted);
+  font-variant-numeric:tabular-nums;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.single-match{
+  text-align:right; font-size:9px; font-weight:600;
+  color:#047857; white-space:nowrap;
+}
+.single-row[data-match="null"] .single-match{ color:#92400e }
+body.dark .single-match{ color:#6ee7b7 }
+body.dark .single-row[data-match="null"] .single-match{ color:#fcd34d }
+
+.search-stats{ display:flex; flex-direction:column; gap:5px }
+.stat-grid{
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:5px;
+}
+.stat-cell{
+  min-width:0; padding:6px 7px;
+  border:1px solid var(--side-line); border-radius:7px;
+  background:var(--side-card);
+}
+.stat-cell em{
+  display:block; font-style:normal;
+  font-size:8.5px; line-height:1.2;
+  letter-spacing:.03em; text-transform:uppercase;
+  color:var(--side-faint);
+}
+.stat-cell b{
+  display:block; margin-top:1px;
+  font-size:10px; font-weight:600; line-height:1.35;
+  color:var(--side-body);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.stat-cell.is-warning{
+  border-color:rgba(245,158,11,.50);
+  background:rgba(245,158,11,.12);
+}
+.pareto-note{
+  padding:6px 7px; border-radius:6px;
+  font-size:10px; line-height:1.4;
+  background:rgba(245,158,11,.12); color:#92400e;
+}
+body.dark .pareto-note{ color:#fcd34d }
+.pareto-note.is-muted{
+  background:transparent; color:var(--side-muted);
+}
+
 /* F3-08: kartu muat hasil result.json */
 .result-actions{ display:flex; gap:6px }
 .result-btn{

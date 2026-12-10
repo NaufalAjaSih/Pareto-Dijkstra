@@ -8,6 +8,7 @@
    F3-08 :: muat result.json, validasi bentuk, peringatan peta tidak cocok
    F3-09 :: pilih titik awal/tujuan di peta dan perintah siap salin
    F3-10 :: tabel rute dari result.json dan sorot jalur kuning
+   F3-11 :: perbandingan Dijkstra (singles) & statistik pencarian
    Peta  :: otomatis dimuat dari maps/map_01.txt saat halaman dibuka
    Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
    Rute pada panel diisi dari result.json (bukan dummy).
@@ -2074,6 +2075,75 @@ function updateRouteSelection() {
   }
 }
 
+/* ───────────────── F3-11: PERBANDINGAN & STATISTIK ───────────── */
+const SINGLE_CRITERIA = [
+  { key: "distance", label: "Jarak" },
+  { key: "time", label: "Waktu" },
+  { key: "energy", label: "Energi" },
+  { key: "cost", label: "Biaya" },
+];
+
+function singleTotalText(total) {
+  return `${formatNumber(total.distance)} km · ${formatNumber(total.time)} mnt · ` +
+    `${formatNumber(total.energy)} Wh · Rp ${formatNumber(total.cost)}`;
+}
+
+function renderComparison() {
+  const list = document.getElementById("singlesList");
+  const stats = document.getElementById("searchStats");
+  const badge = document.getElementById("comparisonBadge");
+  if (!list || !stats) return;
+
+  if (!loadedResult) {
+    if (badge) badge.textContent = "—";
+    list.innerHTML = `<p class="route-empty">Muat <code>result.json</code> untuk perbandingan dan statistik.</p>`;
+    stats.innerHTML = "";
+    return;
+  }
+
+  const singles = Array.isArray(loadedResult.singles) ? loadedResult.singles : [];
+  const paretoOnly = isIntegerValue(loadedResult.paretoOnlyCount)
+    ? loadedResult.paretoOnlyCount
+    : 0;
+
+  if (badge) {
+    badge.textContent = singles.length > 0 ? `${singles.length} Pembanding` : "—";
+  }
+
+  if (singles.length === 0) {
+    list.innerHTML = `<p class="route-empty">Tidak ada data Dijkstra untuk titik ini.</p>`;
+  } else {
+    list.innerHTML = singles.map((single) => {
+      const criterion = SINGLE_CRITERIA.find((item) => item.key === single.criterion) ||
+        { label: single.criterion };
+      const match = single.matchesRoute;
+      return `<div class="single-row" data-match="${match === null ? "null" : match}">
+        <span class="single-criterion">${escapeHtml(criterion.label)}</span>
+        <span class="single-total">${singleTotalText(single.total)}</span>
+        <span class="single-match">${match === null ? "Hanya Pareto" : `Rute ${match}`}</span>
+      </div>`;
+    }).join("");
+  }
+
+  const info = loadedResult.stats || {};
+  const truncated = Boolean(info.truncated);
+  const note = singles.length === 0
+    ? `<p class="pareto-note is-muted">Tidak ada hasil Dijkstra untuk titik ini.</p>`
+    : paretoOnly > 0
+      ? `<p class="pareto-note"><strong>Hanya ditemukan Pareto:</strong> ${paretoOnly} dari ${singles.length} hasil Dijkstra tidak ada rute yang cocok.</p>`
+      : `<p class="pareto-note is-muted">Semua hasil Dijkstra punya rute yang cocok.</p>`;
+
+  stats.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-cell"><em>Label dibuat</em><b>${formatNumber(info.labelsCreated)}</b></div>
+      <div class="stat-cell"><em>Label dipangkas</em><b>${formatNumber(info.labelsPruned)}</b></div>
+      <div class="stat-cell"><em>Waktu</em><b>${formatResultTime(info.timeMs)}</b></div>
+      <div class="stat-cell ${truncated ? "is-warning" : ""}"><em>Status</em><b>${truncated ? "Terpotong" : "Lengkap"}</b></div>
+    </div>
+    ${note}
+  `;
+}
+
 function selectRoute(index) {
   activeRouteIndex = index;
   updateRouteSelection();
@@ -2083,6 +2153,7 @@ function selectRoute(index) {
 function bindRouteTable() {
   renderRouteTable();
   renderTradeoff();
+  renderComparison();
 }
 
 /* ─────────────────── F3-08: MUAT HASIL JSON ─────────────────── */
@@ -2432,6 +2503,7 @@ function renderResultError(file, message) {
   setResultWarnings([message], []);
   renderRouteTable();
   renderTradeoff();
+  renderComparison();
   scheduleRender();
 }
 
@@ -2487,6 +2559,7 @@ function loadResultFile(file) {
     activeRouteIndex = null;
     renderRouteTable();
     renderTradeoff();
+    renderComparison();
     scheduleRender();
 
     if (validation.errors.length === 0) {
