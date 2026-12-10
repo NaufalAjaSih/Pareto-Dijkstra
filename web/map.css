@@ -437,6 +437,69 @@ body.dark::before{
 }
 .route-btn:active{ transform:scale(.995) }
 
+/* F3-08: kartu muat hasil result.json */
+.result-actions{ display:flex; gap:6px }
+.result-btn{
+  flex:1; height:30px; padding:0 10px;
+  border:1px solid var(--side-line); border-radius:8px;
+  background:var(--side-soft); color:var(--side-fg);
+  font-family:inherit; font-size:12px; font-weight:600;
+  cursor:pointer; transition:background .15s, border-color .15s;
+}
+.result-btn:hover{ background:var(--side-hover) }
+.result-btn:focus-visible{ outline:2px solid rgba(16,185,129,.35); outline-offset:1px }
+
+.result-state{
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 7px; border-radius:6px;
+  border:1px solid transparent;
+  font-size:10.5px; font-weight:600; white-space:nowrap;
+}
+.result-state[data-kind="idle"]{ background:var(--side-soft); color:var(--side-muted) }
+.result-state[data-kind="ok"]{
+  background:rgba(16,185,129,.14); color:#047857;
+  border-color:rgba(16,185,129,.28);
+}
+.result-state[data-kind="warn"]{
+  background:rgba(245,158,11,.15); color:#92400e;
+  border-color:rgba(245,158,11,.32);
+}
+.result-state[data-kind="error"]{
+  background:rgba(239,68,68,.13); color:#b91c1c;
+  border-color:rgba(239,68,68,.30);
+}
+body.dark .result-state[data-kind="ok"]{ color:#6ee7b7 }
+body.dark .result-state[data-kind="warn"]{ color:#fcd34d }
+body.dark .result-state[data-kind="error"]{ color:#fca5a5 }
+
+.result-detail{
+  font-size:11px; line-height:1.55;
+  color:var(--side-muted);
+  overflow-wrap:anywhere;
+}
+.result-detail strong{ color:var(--side-fg); font-weight:600 }
+.result-detail code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size:10.5px; padding:0 3px; border-radius:4px;
+  background:var(--side-soft); color:var(--side-body);
+}
+
+.result-warning{
+  padding:7px 8px; border-radius:8px;
+  border:1px solid rgba(245,158,11,.35);
+  background:rgba(245,158,11,.10);
+  color:#92400e;
+  font-size:11px; line-height:1.5;
+}
+.result-warning[data-kind="error"]{
+  border-color:rgba(239,68,68,.35);
+  background:rgba(239,68,68,.09);
+  color:#b91c1c;
+}
+.result-warning > div + div{ margin-top:3px }
+body.dark .result-warning{ color:#fcd34d }
+body.dark .result-warning[data-kind="error"]{ color:#fca5a5 }
+
 /* Baris lapisan — gaya tombol opsi rute desain.html */
 .sideLayer{
   flex:none;

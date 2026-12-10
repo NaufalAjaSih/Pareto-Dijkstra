@@ -5,8 +5,9 @@
    F1-11 :: shell UI, kanvas responsif, panel, dan tema
    F1-12 :: peta 100×100 hasil generator desain (seed 20261124)
    F1-13 :: legenda bobot, informasi peta, dan detail sel
+   F3-08 :: muat result.json, validasi bentuk, peringatan peta tidak cocok
    Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
-   Rute pada panel masih dummy (placeholder F2).
+   Rute pada panel masih dummy (placeholder F2/F3-10).
    ══════════════════════════════════════════════════════════════ */
 
 const CELL_METERS = 10;
@@ -1594,6 +1595,417 @@ function bindRouteDummy() {
   selectRoute(0);
 }
 
+/* ─────────────────── F3-08: MUAT HASIL JSON ─────────────────── */
+const RESULT_STATUS_LABEL = {
+  ok: "ok",
+  no_route: "tanpa rute",
+  truncated: "terpotong",
+};
+
+let loadedResult = null;
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isNumberValue(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isIntegerValue(value) {
+  return Number.isInteger(value);
+}
+
+function isCoordinate(value) {
+  return isPlainObject(value) &&
+    isIntegerValue(value.row) && value.row >= 0 &&
+    isIntegerValue(value.col) && value.col >= 0;
+}
+
+function isCostVector(value) {
+  return isPlainObject(value) &&
+    ["distance", "time", "energy", "cost"].every(
+      (key) => isNumberValue(value[key]) && value[key] >= 0
+    );
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+function baseName(path) {
+  return String(path || "")
+    .split(/[\\/]/)
+    .pop()
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+}
+
+function samePoint(a, b) {
+  return Array.isArray(a) && Array.isArray(b) &&
+    a[0] === b[0] && a[1] === b[1];
+}
+
+function validateRoute(route, index, data, fail, warn) {
+  const at = `routes[${index}]`;
+
+  if (!isPlainObject(route)) {
+    fail(`${at} wajib berupa objek.`);
+    return;
+  }
+
+  if (!isIntegerValue(route.index) || route.index < 1) {
+    fail(`${at}.index harus bilangan bulat >= 1.`);
+  } else if (route.index !== index + 1) {
+    warn(`${at}.index sebaiknya ${index + 1}.`);
+  }
+
+  if (typeof route.nickname !== "string") {
+    fail(`${at}.nickname wajib berupa teks.`);
+  }
+  if (!isCostVector(route.total)) {
+    fail(`${at}.total wajib berisi distance, time, energy, dan cost berupa angka >= 0.`);
+  }
+  if (!isIntegerValue(route.steps) || route.steps < 0) {
+    fail(`${at}.steps harus bilangan bulat >= 0.`);
+  }
+
+  if (!Array.isArray(route.path)) {
+    fail(`${at}.path wajib berupa daftar.`);
+    return;
+  }
+  if (route.path.length === 0) {
+    fail(`${at}.path tidak boleh kosong.`);
+  }
+
+  route.path.forEach((point, pointIndex) => {
+    if (!Array.isArray(point) || point.length !== 2 ||
+        !isIntegerValue(point[0]) || !isIntegerValue(point[1])) {
+      fail(`${at}.path[${pointIndex}] harus berupa [baris, kolom] bilangan bulat.`);
+      return;
+    }
+
+    const mapInfo = data.map;
+    if (isPlainObject(mapInfo) && isIntegerValue(mapInfo.width) && isIntegerValue(mapInfo.height)) {
+      if (point[0] < 0 || point[1] < 0 ||
+          point[0] >= mapInfo.height || point[1] >= mapInfo.width) {
+        warn(`${at}.path[${pointIndex}] berada di luar ukuran peta ${mapInfo.width}×${mapInfo.height}.`);
+      }
+    }
+  });
+
+  if (isIntegerValue(route.steps) && route.path.length > 0 &&
+      route.steps !== route.path.length - 1) {
+    warn(`${at}.steps ${route.steps} tidak sama dengan jumlah langkah ${route.path.length - 1}.`);
+  }
+  if (isCoordinate(data.start) && route.path.length > 0 &&
+      Array.isArray(route.path[0]) &&
+      !samePoint(route.path[0], [data.start.row, data.start.col])) {
+    warn(`${at}.path tidak dimulai di start (${data.start.row}, ${data.start.col}).`);
+  }
+  if (isCoordinate(data.goal) && route.path.length > 0 &&
+      Array.isArray(route.path[route.path.length - 1]) &&
+      !samePoint(route.path[route.path.length - 1], [data.goal.row, data.goal.col])) {
+    warn(`${at}.path tidak berakhir di goal (${data.goal.row}, ${data.goal.col}).`);
+  }
+}
+
+function validateSingle(single, index, routeCount, fail) {
+  const at = `singles[${index}]`;
+
+  if (!isPlainObject(single)) {
+    fail(`${at} wajib berupa objek.`);
+    return;
+  }
+
+  if (!["distance", "time", "energy", "cost"].includes(single.criterion)) {
+    fail(`${at}.criterion harus distance, time, energy, atau cost.`);
+  }
+  if (!isCostVector(single.total)) {
+    fail(`${at}.total wajib berisi distance, time, energy, dan cost berupa angka >= 0.`);
+  }
+
+  const match = single.matchesRoute;
+  if (!(match === null || (isIntegerValue(match) && match >= 1))) {
+    fail(`${at}.matchesRoute harus null atau nomor rute >= 1.`);
+  } else if (isIntegerValue(match) && routeCount >= 0 && match > routeCount) {
+    fail(`${at}.matchesRoute ${match} melebihi jumlah rute (${routeCount}).`);
+  }
+}
+
+/* Memeriksa bentuk dan konsistensi dasar file result.json. */
+function validateResult(data) {
+  const errors = [];
+  const warnings = [];
+  const fail = (message) => errors.push(message);
+  const warn = (message) => warnings.push(message);
+
+  if (!isPlainObject(data)) {
+    fail("Isi file harus berupa objek JSON.");
+    return { errors, warnings };
+  }
+
+  if (data.version !== 1) {
+    fail("version harus bernilai 1.");
+  }
+  if (!Object.prototype.hasOwnProperty.call(RESULT_STATUS_LABEL, data.status)) {
+    fail("status harus ok, no_route, atau truncated.");
+  }
+
+  if (!isPlainObject(data.map)) {
+    fail("map wajib berupa objek.");
+  } else {
+    if (typeof data.map.file !== "string" || !data.map.file.trim()) {
+      fail("map.file wajib berupa teks.");
+    }
+    if (!isIntegerValue(data.map.width) || data.map.width <= 0) {
+      fail("map.width harus bilangan bulat lebih dari 0.");
+    }
+    if (!isIntegerValue(data.map.height) || data.map.height <= 0) {
+      fail("map.height harus bilangan bulat lebih dari 0.");
+    }
+  }
+
+  if (!isCoordinate(data.start)) {
+    fail("start wajib berisi row dan col bilangan bulat >= 0.");
+  }
+  if (!isCoordinate(data.goal)) {
+    fail("goal wajib berisi row dan col bilangan bulat >= 0.");
+  }
+
+  if (!isPlainObject(data.stats)) {
+    fail("stats wajib berupa objek.");
+  } else {
+    if (!isIntegerValue(data.stats.labelsCreated) || data.stats.labelsCreated < 0) {
+      fail("stats.labelsCreated harus bilangan bulat >= 0.");
+    }
+    if (!isIntegerValue(data.stats.labelsPruned) || data.stats.labelsPruned < 0) {
+      fail("stats.labelsPruned harus bilangan bulat >= 0.");
+    }
+    if (!isNumberValue(data.stats.timeMs) || data.stats.timeMs < 0) {
+      fail("stats.timeMs harus angka >= 0.");
+    }
+    if (typeof data.stats.truncated !== "boolean") {
+      fail("stats.truncated harus true atau false.");
+    }
+  }
+
+  const routes = data.routes;
+  const routeCount = Array.isArray(routes) ? routes.length : -1;
+
+  if (!Array.isArray(routes)) {
+    fail("routes wajib berupa daftar.");
+  } else {
+    routes.forEach((route, index) => validateRoute(route, index, data, fail, warn));
+  }
+
+  if (!Array.isArray(data.singles)) {
+    fail("singles wajib berupa daftar.");
+  } else {
+    data.singles.forEach((single, index) => validateSingle(single, index, routeCount, fail));
+  }
+
+  if (!isIntegerValue(data.paretoOnlyCount) || data.paretoOnlyCount < 0) {
+    fail("paretoOnlyCount harus bilangan bulat >= 0.");
+  }
+
+  if (data.status === "no_route" && Array.isArray(routes) && routes.length > 0) {
+    warn("status no_route tetapi routes tidak kosong.");
+  }
+  if (data.status === "ok" && Array.isArray(routes) && routes.length === 0) {
+    warn("status ok tetapi tidak ada rute; seharusnya no_route.");
+  }
+  if (data.status === "truncated" && data.stats && data.stats.truncated === false) {
+    warn("status truncated tetapi stats.truncated bernilai false.");
+  }
+  if (data.status !== "truncated" && data.stats && data.stats.truncated === true) {
+    warn("stats.truncated bernilai true tetapi status bukan truncated.");
+  }
+  if (data.status === "ok" && Array.isArray(data.singles) && data.singles.length !== 4) {
+    warn("status ok sebaiknya memiliki 4 hasil Dijkstra pada singles.");
+  }
+  if (data.status === "no_route" && Array.isArray(data.singles) && data.singles.length !== 0) {
+    warn("status no_route sebaiknya memiliki singles kosong.");
+  }
+  if (isIntegerValue(data.paretoOnlyCount) && Array.isArray(data.singles)) {
+    const actualParetoOnly = data.singles.filter(
+      (single) => single && single.matchesRoute === null
+    ).length;
+    if (actualParetoOnly !== data.paretoOnlyCount) {
+      warn(`paretoOnlyCount ${data.paretoOnlyCount} tidak sama dengan jumlah matchesRoute null (${actualParetoOnly}).`);
+    }
+  }
+
+  return { errors, warnings };
+}
+
+/* Membandingkan peta di JSON dengan peta yang sedang tampil. */
+function compareResultWithMap(data) {
+  const warnings = [];
+  if (!isPlainObject(data.map)) return warnings;
+
+  const width = data.map.width;
+  const height = data.map.height;
+  if (isIntegerValue(width) && isIntegerValue(height) &&
+      (width !== map.width || height !== map.height)) {
+    warnings.push(
+      `Peta di JSON ${width}×${height} berbeda dengan peta yang tampil ` +
+      `${map.width}×${map.height}. Jalur tidak dapat dicocokkan.`
+    );
+  }
+
+  const currentFile = baseName(map.source);
+  if (typeof data.map.file === "string" && currentFile &&
+      baseName(data.map.file) !== currentFile) {
+    warnings.push(
+      `Nama file peta di JSON (${data.map.file}) berbeda dengan peta yang tampil ` +
+      `(${currentFile}).`
+    );
+  }
+
+  return warnings;
+}
+
+function formatResultTime(ms) {
+  return isNumberValue(ms) ? `${ms.toFixed(3)} ms` : "—";
+}
+
+function setResultBadge(kind, text) {
+  const badge = document.getElementById("resultBadge");
+  if (!badge) return;
+  badge.dataset.kind = kind;
+  badge.textContent = text;
+}
+
+function setResultWarnings(errors, warnings) {
+  const box = document.getElementById("resultWarnings");
+  if (!box) return;
+
+  const messages = [...errors, ...warnings];
+  if (messages.length === 0) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+
+  box.dataset.kind = errors.length > 0 ? "error" : "warn";
+  box.hidden = false;
+  box.innerHTML = messages
+    .map((message) => `<div>• ${escapeHtml(message)}</div>`)
+    .join("");
+}
+
+function resultSummary(data, file) {
+  const mapInfo = isPlainObject(data.map) ? data.map : {};
+  const stats = isPlainObject(data.stats) ? data.stats : {};
+  const status = RESULT_STATUS_LABEL[data.status] || data.status || "—";
+  const routeCount = Array.isArray(data.routes) ? data.routes.length : 0;
+  const singleCount = Array.isArray(data.singles) ? data.singles.length : 0;
+  const start = isCoordinate(data.start) ? `(${data.start.row}, ${data.start.col})` : "—";
+  const goal = isCoordinate(data.goal) ? `(${data.goal.row}, ${data.goal.col})` : "—";
+  const width = isIntegerValue(mapInfo.width) ? mapInfo.width : "?";
+  const height = isIntegerValue(mapInfo.height) ? mapInfo.height : "?";
+  const paretoOnly = isIntegerValue(data.paretoOnlyCount) ? data.paretoOnlyCount : "—";
+  const labelsCreated = isIntegerValue(stats.labelsCreated) ? stats.labelsCreated : "—";
+  const labelsPruned = isIntegerValue(stats.labelsPruned) ? stats.labelsPruned : "—";
+
+  let note = "";
+  if (data.status === "no_route") {
+    note = "<div><strong>Tidak ada jalur</strong> untuk titik ini.</div>";
+  } else if (data.status === "truncated") {
+    note = "<div><strong>Hasil terpotong</strong> karena batas label; rute mungkin belum lengkap.</div>";
+  }
+
+  return `
+    <div><strong>${escapeHtml(file.name)}</strong> · status <strong>${escapeHtml(status)}</strong></div>
+    <div>Peta <strong>${escapeHtml(mapInfo.file || "—")}</strong> (${width}×${height}) · awal ${start} → tujuan ${goal}</div>
+    <div>${routeCount} rute · ${singleCount} pembanding · hanya Pareto: <strong>${paretoOnly}</strong></div>
+    <div>${labelsCreated} label · ${labelsPruned} dipangkas · ${formatResultTime(stats.timeMs)}</div>
+    ${note}
+  `;
+}
+
+function renderResultError(file, message) {
+  loadedResult = null;
+  setResultBadge("error", "Gagal dibaca");
+  const meta = document.getElementById("resultMeta");
+  if (meta) {
+    meta.innerHTML = `<strong>${escapeHtml(file.name)}</strong> · file tidak dapat dibaca.`;
+  }
+  setResultWarnings([message], []);
+}
+
+function renderResult(data, file, errors, warnings) {
+  const meta = document.getElementById("resultMeta");
+  if (meta) meta.innerHTML = resultSummary(data, file);
+
+  if (errors.length > 0) {
+    loadedResult = null;
+    setResultBadge("error", "Tidak valid");
+    setResultWarnings(errors, warnings);
+    return;
+  }
+
+  loadedResult = data;
+  setResultBadge(
+    warnings.length > 0 ? "warn" : "ok",
+    warnings.length > 0 ? "Dimuat, cek peringatan" : "Siap"
+  );
+  setResultWarnings([], warnings);
+}
+
+function loadResultFile(file) {
+  if (!file) return;
+
+  setResultBadge("idle", "Membaca…");
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    let data;
+    try {
+      data = JSON.parse(String(reader.result));
+    } catch (error) {
+      renderResultError(file, `JSON tidak valid: ${error.message}`);
+      return;
+    }
+
+    const validation = validateResult(data);
+    const warnings = [...validation.warnings, ...compareResultWithMap(data)];
+    renderResult(data, file, validation.errors, warnings);
+
+    if (validation.errors.length === 0) {
+      document.dispatchEvent(new CustomEvent("pareto:result-loaded", {
+        detail: { data, file },
+      }));
+    }
+  };
+
+  reader.onerror = () => {
+    renderResultError(file, "File tidak dapat dibaca oleh browser.");
+  };
+
+  reader.readAsText(file);
+}
+
+function bindResultLoader() {
+  const button = document.getElementById("btnLoadResult");
+  const input = document.getElementById("resultFile");
+  if (!button || !input) return;
+
+  button.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (file) loadResultFile(file);
+  });
+}
+
 /* ─────────────────────────── TEMA ───────────────────────────── */
 function applyMapPalette(mode) {
   const palette = MAP_PALETTE[mode];
@@ -1672,6 +2084,7 @@ async function init() {
   bindThemeToggle();
   bindMapControls();
   bindRouteDummy();
+  bindResultLoader();
 
   resize();
   window.addEventListener("resize", debounce(resize, 120));

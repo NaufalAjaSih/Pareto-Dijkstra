@@ -273,7 +273,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☐ |
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
-| F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☐ |
+| F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☐ |
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☐ |
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☐ |
@@ -349,6 +349,8 @@ _(Sudah selesai: `examples/result_tiny.json` berisi 3 rute `tiny_10x10` persis s
 
 **Tujuan:** web membaca `result.json`.\
 **Isi:** tombol pilih file, `FileReader`, `JSON.parse` dengan penanganan error, pemeriksaan isian wajib, dan peringatan bila `map.width` atau `map.height` berbeda dengan peta yang sedang tampil.
+
+_(Sudah selesai: kartu **Hasil Pencarian** ditempatkan di panel **Lapisan Peta** (bukan panel Rute), sehingga panel Rute berisi murni daftar rute; tombol Muat `result.json`; validasi menyeluruh untuk `version`, `status`, `map`, `start`, `goal`, `stats`, `routes[]`, `singles[]`, dan `paretoOnlyCount`; peringatan bila ukuran/nama peta berbeda dengan peta yang tampil; badge status `idle/ok/warn/error`; pesan JSON rusak ditangkap `JSON.parse`. Diuji di browser dengan `examples/result_tiny.json`, `examples/result_noroute.json`, file peta 100×100 yang cocok, JSON rusak, dan JSON tanpa `stats`.)_
 
 ### F3-09. Web: pilih awal dan tujuan (Lead) 🟡
 
