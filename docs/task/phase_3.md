@@ -267,7 +267,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | ID | Tugas | Level | Hasil | Butuh dulu | Jam | Diambil oleh | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F3-01 | Finalkan kontrak JSON dan buat dua contoh file buatan tangan | 🟡 | `examples/result_tiny.json`, `result_noroute.json` | - | 3 | Lead | ☑ |
-| F3-02 | `escapeJson`, `costToJson`, `pathToJson` | 🟡 | 3 fungsi + uji | F3-01 | 3 |  | ☐ |
+| F3-02 | `escapeJson`, `costToJson`, `pathToJson` | 🟡 | 3 fungsi + uji | F3-01 | 3 |  | ☑ |
 | F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☐ |
 | F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☐ |
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☐ |
@@ -315,6 +315,8 @@ _(Sudah selesai: `examples/result_tiny.json` berisi 3 rute `tiny_10x10` persis s
 **Aturan:** `escapeJson` mengganti `"` dengan `\"` dan `\` dengan `\\`. `costToJson` menghasilkan satu kelompok isian dari `CostVector`. `pathToJson` mengubah tiap id memakai `idToCell`, lalu menyusun `[[baris,kolom],...]`.\
 **Contoh uji:** `pathToJson` dengan id `41, 42` pada peta selebar 10 menghasilkan `[[4,1],[4,2]]`. Daftar kosong menghasilkan `[]`.\
 **Petunjuk:** gunakan `ostringstream`, dan tambahkan koma **sebelum** elemen kedua dan seterusnya.
+
+_(Sudah selesai: `src/json_export.h` dan `src/json_export.cpp` mengimplementasikan `escapeJson` (meloloskan `"`, `\`, `\b`, `\f`, `\n`, `\r`, `\t`, serta karakter kontrol ASCII `< 0x20` ke `\u00XX`), `costToJson` (`std::locale::classic()`, presisi 12 digit, tanpa `-0` atau `NaN/Inf`), dan `pathToJson` (memakai `idToCell`, koma hanya sebelum elemen ke-2+, array kosong `[]`). Diuji di `tests/test_f3_02.cpp` dan lulus bersama seluruh `check` suite 21/21 tanpa warning.)_
 
 ### F3-03. `writeResultJson` 🟡
 

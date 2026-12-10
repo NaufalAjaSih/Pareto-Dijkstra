@@ -23,6 +23,7 @@ set(SOURCES
     src/pareto.cpp
     src/dijkstra.cpp
     src/display.cpp
+    src/json_export.cpp
 )
 
 # Main executable
@@ -139,12 +140,17 @@ add_executable(test_f2_15 tests/test_f2_15.cpp src/pareto.cpp src/cost.cpp
 target_include_directories(test_f2_15 PRIVATE src)
 add_test(NAME test_f2_15 COMMAND test_f2_15 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F3-02: fungsi bantu JSON (escapeJson, costToJson, pathToJson).
+add_executable(test_f3_02 tests/test_f3_02.cpp src/json_export.cpp src/graph.cpp)
+target_include_directories(test_f3_02 PRIVATE src)
+add_test(NAME test_f3_02 COMMAND test_f3_02)
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
-            test_f2_11 test_f2_12 test_f2_13 test_f2_15
+            test_f2_11 test_f2_12 test_f2_13 test_f2_15 test_f3_02
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
