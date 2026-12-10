@@ -281,8 +281,8 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
 | F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 | Lead | ☑ |
 | F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 | Lead | ☑ |
-| F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 |  | ☐ |
-| F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 |  | ☐ |
+| F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 | Lead | ☑ |
+| F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 | Lead | ☑ |
 | F3-18 | Skrip demo (urutan klik, perintah, rencana cadangan bila error) | 🟢 | Skrip demo | F3-10 | 3 |  | ☐ |
 | F3-19 | Uji manual akhir fase dan catat bug | 🟢 | Daftar hasil uji | F3-15 | 2 |  | ☐ |
 
@@ -415,9 +415,13 @@ _(Sudah selesai: `tools/verify_f3_15.sh` menjalankan ketiga skenario dan memvali
 
 **Isi:** diagram alur data C++ ke web, penjelasan JSON dan kontrak, serta alasan memilih pertukaran lewat file.
 
+_(Sudah selesai: `docs/laporan/BAB_3.md` ditambah **3.11 Komunikasi C++ dan Web** (mengapa lewat file, diagram Mermaid alur data lengkap, pembagian peran C++/web, dua pintu masuk CLI dan menu) dan **3.12 Kontrak JSON `result.json`** (tabel isian, arti `status`, `matchesRoute`, `paretoOnlyCount`, dan pemeriksaan sisi web). Bab 3 juga memuat contoh potongan JSON dan ringkasan baru. Tabel verifikasi diperbarui ke **28/28 test**.)_
+
 ### F3-17. Laporan Bab 4 awal 🟡
 
 **Isi:** skenario uji, tangkapan layar terminal dan web, tabel hasil rute, dan penjelasan singkat tiap hasil.
+
+_(Sudah selesai: `docs/laporan/BAB_4.md` (draft) memuat empat skenario (tiny 3 rute, `no_route`, peta 100×100, peta kompromi), tabel hasil rute di terminal, hasil di web, dan penjelasan tiap skenario. Tangkapan layar `docs/images/map_02_demo.jpeg` menunjukkan `map_02.txt` dengan rute 2 “Seimbang” tersorot kuning; `docs/images/web_view.png` untuk peta demo. Temuan dicatat: peta demo web masih 100×100 sehingga hasil peta kecil hanya tampil di tabel, dan uji offline (F3-13) masih terbuka.)_
 
 ### F3-18. Skrip demo 🟢
 

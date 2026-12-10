@@ -1,8 +1,8 @@
 # BAB 3 — Rancangan Algoritma Pareto Dijkstra
 
-> **Status:** draft untuk tugas **F2-16**.
-> **Acuan implementasi:** `src/pareto.cpp`, `src/dijkstra.cpp`, `src/cost.cpp`, `src/graph.cpp`, `src/display.cpp`, `src/main.cpp`.
-> **Spesifikasi resmi:** `docs/task/phase_2.md` Bagian 4.
+> **Status:** draft untuk tugas **F2-16** dan **F3-16** (bagian komunikasi).
+> **Acuan implementasi:** `src/pareto.cpp`, `src/dijkstra.cpp`, `src/cost.cpp`, `src/graph.cpp`, `src/display.cpp`, `src/main.cpp`, `src/json_export.cpp`, `src/compare.cpp`, `src/cli.cpp`, `web/app.js`.
+> **Spesifikasi resmi:** `docs/task/phase_2.md` Bagian 4 dan `docs/task/phase_3.md` Bagian 4.
 > **Catatan:** diagram pada bab ini ditulis dengan Mermaid agar mudah
 > dirawat; diagram dapat diekspor menjadi PNG/SVG saat laporan final disusun.
 
@@ -377,13 +377,113 @@ Rancangan ini diverifikasi oleh test otomatis yang dijalankan lewat CTest:
 | `test_f2_12` | Menu pencarian dan validasi input |
 | `test_f2_13` | Tampilan rute di terminal |
 | `test_f2_15` | End-to-end sesuai tabel Bagian 4.6 |
+| `test_f3_03` | `writeResultJson` untuk `ok`, `no_route`, dan `truncated` |
+| `test_f3_04` | `findMatchingRoute` dan `paretoOnlyCount` |
+| `test_f3_06` | Menu “Cari rute dan ekspor JSON” |
+| `test_f3_07` | Validasi JSON tiga skenario |
+| `test_f3_14` | Peta kedua dengan rute kompromi |
+| `test_f3_15` | End-to-end CLI sampai `result.json` |
 
-Hasil terakhir: **20/20 test lulus** (7 test Fase 1 + 13 test Fase 2), build
-tanpa warning `-Wall -Wextra`.
+Hasil terakhir: **28/28 test lulus**, build tanpa warning `-Wall -Wextra`.
 
 ---
 
-## 3.11 Ringkasan Bab
+## 3.11 Komunikasi C++ dan Web (F3-16)
+
+### 3.11.1 Mengapa lewat file
+
+Perhitungan Pareto Dijkstra ada di C++, sedangkan tampilan interaktif ada di
+web yang ditulis dengan JavaScript biasa. Keduanya tidak dipanggil langsung:
+hasil C++ disimpan ke `result.json`, lalu web membacanya.
+
+Alasan memilih file sebagai perantara:
+
+1. Web bisa dibuka langsung dari berkas (`file://`) atau server lokal tanpa
+   program perantara lain; `FileReader` cukup untuk membaca `result.json`.
+2. Berkas bisa diperiksa ulang dengan validator JSON dan dipakai kembali
+   tanpa menjalankan pencarian lagi.
+3. Kontrak isian menjadi jelas: C++ penulis, web pembaca.
+
+### 3.11.2 Alur data lengkap
+
+```mermaid
+flowchart LR
+    M[File peta maps/*.txt] --> A[loadMap + buildGraph]
+    S[Pilih titik awal/tujuan] --> A
+    A --> B[paretoDijkstra + assignNicknames]
+    A --> C[dijkstraSingle per kriteria]
+    B --> D[countParetoOnlyRoutes]
+    B --> E[writeResultJson]
+    C --> E
+    D --> E
+    E --> F[(result.json)]
+    F --> G[FileReader + JSON.parse]
+    G --> H[Tabel rute dan sorot jalur]
+    G --> I[Panel perbandingan dan statistik]
+```
+
+Kedua pintu masuk C++ memakai fungsi yang sama:
+
+- Mode perintah: `./paretopath --map ... --start r c --goal r c --out result.json`.
+- Menu: pilihan `5. Cari rute dan ekspor JSON`.
+
+### 3.11.3 Pembagian peran
+
+| Bagian | Tugas |
+|---|---|
+| C++ | Membaca peta, membangun graf, mencari rute Pareto dan Dijkstra, memberi julukan, menghitung `paretoOnlyCount`, menulis `result.json` |
+| Web | Membaca `result.json`, memeriksa bentuknya, menampilkan tabel rute, menyorot jalur, membandingkan dengan Dijkstra, dan menampilkan statistik |
+
+Koordinat memakai `(baris, kolom)` yang sama dengan file peta, sehingga jalur
+yang dihitung C++ bisa digambar tepat di atas web.
+
+## 3.12 Kontrak JSON `result.json`
+
+Semua nama isian huruf kecil gaya `camelCase`; baris dan kolom mulai dari 0;
+angka memakai titik desimal.
+
+| Isian | Tipe | Arti |
+|---|---|---|
+| `version` | angka | Selalu `1` |
+| `status` | teks | `ok`, `no_route`, atau `truncated` |
+| `map` | kelompok | `file`, `width`, `height` peta yang dipakai |
+| `start`, `goal` | kelompok | `row` dan `col` titik awal dan tujuan |
+| `stats` | kelompok | `labelsCreated`, `labelsPruned`, `timeMs`, `truncated` |
+| `routes` | daftar | Rute Pareto-optimal: `index`, `nickname`, `total`, `steps`, `path` |
+| `singles` | daftar | Empat hasil Dijkstra per kriteria dengan `matchesRoute` |
+| `paretoOnlyCount` | angka | Jumlah rute Pareto tanpa pasangan di `singles` |
+
+`routes[].path` berisi pasangan `[baris, kolom]` dari awal sampai tujuan;
+`routes[].total` berisi `distance`, `time`, `energy`, dan `cost`.
+`singles[].matchesRoute` berisi nomor rute Pareto yang vektor biayanya sama,
+atau `null` bila tidak ada.
+
+Web tidak mempercayai isi file: setiap isian wajib diperiksa, peta yang dimuat
+web dibandingkan dengan peta di JSON, dan kasus `no_route`, `truncated`, serta
+JSON rusak diberi pesan khusus (lihat `web/app.js`).
+
+Contoh potongan `result.json` untuk `tiny_10x10.txt`:
+
+```json
+{
+  "version": 1,
+  "status": "ok",
+  "map": { "file": "maps/tiny_10x10.txt", "width": 10, "height": 10 },
+  "start": { "row": 4, "col": 1 },
+  "goal": { "row": 4, "col": 8 },
+  "stats": {
+    "labelsCreated": 40,
+    "labelsPruned": 38,
+    "timeMs": 0.34,
+    "truncated": false
+  },
+  "routes": [],
+  "singles": [],
+  "paretoOnlyCount": 0
+}
+```
+
+## 3.13 Ringkasan Bab
 
 1. Program dipisah menjadi modul tipe data, peta, graf, biaya, Dijkstra,
    Pareto Dijkstra, tampilan, dan menu.
@@ -396,3 +496,7 @@ tanpa warning `-Wall -Wextra`.
 5. Kasus tepi dan batas memori ditangani tanpa crash.
 6. Seluruh rancangan dibuktikan oleh test otomatis dan hasil `tiny_10x10.txt`
    yang persis sesuai spesifikasi.
+7. Komunikasi C++ dan web memakai `result.json`: C++ menghitung dan menulis,
+   web membaca dengan `FileReader` lalu menampilkan hasil.
+8. Kontrak JSON menyepakati nama isian antara penulis (C++) dan pembaca (web),
+   sehingga pesan kasus tepi dan validasi di web bisa konsisten.
