@@ -296,7 +296,7 @@ Sama seperti Fase 1: baca semua kartu tugas dulu, tulis nama di kolom **Diambil 
 | F2-16 | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra                                   | 🟡    | Bab 3 bagian algoritma         | -                   | 6   |              | ☑      |
 | F2-17 | Ilustrasi penelusuran label langkah demi langkah di peta kecil                            | 🟢    | Gambar untuk laporan dan slide | -                   | 4   |              | ☐      |
 | F2-18 | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas                     | 🟡    | Bab 2 lengkap                  | Panduan Awal        | 5   |              | ☑      |
-| F2-19 | Uji manual akhir fase dan catat bug                                                       | 🟢    | Daftar hasil uji               | F2-12, F2-13        | 2   |              | ☐      |
+| F2-19 | Uji manual akhir fase dan catat bug                                                       | 🟢    | Daftar hasil uji               | F2-12, F2-13        | 2   |              | ☑      |
 
 ### 5.3 Paket saran (untuk yang bingung memilih)
 
@@ -424,6 +424,8 @@ Beban sudah diseimbangkan. Boleh bertukar tugas asal diumumkan di grup.
 
 **Tujuan:** menemukan bug sebelum Fase 3.\
 **Isi:** jalankan pencarian di semua peta uji dan peta 100 x 100, coba input salah, catat hasil yang aneh (waktu sangat lama, rute tidak masuk akal, crash), dan catat jumlah rute serta waktu proses tiap percobaan.
+
+_(Sudah selesai: `docs/laporan/UJI_MANUAL_FASE_2.md` mencatat tujuh peta uji/100×100 (jumlah rute, `paretoOnlyCount`, label, waktu), enam peta rusak, dan input CLI salah. Tidak ada crash, `truncated` selalu false, dan tidak ada bug baru. `map_12x6_valid` menghasilkan 7 rute (`paretoOnlyCount` 5) sebagai bukti nilai tambah Pareto.)_
 
 ---
 

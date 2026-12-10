@@ -64,8 +64,9 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 ## 8. Pengujian & Penutupan Fase
 
-- [ ] **F2-19** | Uji manual akhir fase dan catat bug _(Level: 🟢 | Est: 2 jam | Butuh: F2-12, F2-13)_  
-       _(Cek: semua peta uji + peta 100×100, input salah, jumlah rute dan waktu proses tiap percobaan)_
+- [x] **F2-19** | Uji manual akhir fase dan catat bug _(Level: 🟢 | Est: 2 jam | Butuh: F2-12, F2-13)_  
+       _(Cek: semua peta uji + peta 100×100, input salah, jumlah rute dan waktu proses tiap percobaan)_  
+       _(Sudah selesai: `docs/laporan/UJI_MANUAL_FASE_2.md` — pencarian di `tiny_10x10`, `uji_a`, `uji_b`, `uji_c`, `map_12x6_valid`, `map_01`, dan `map_02` tanpa crash; `map_12x6_valid` menghasilkan 7 rute (`paretoOnlyCount` 5) dan `map_02` 3 rute (`paretoOnlyCount` 1); `truncated` selalu false; peta rusak dan input salah memberi pesan jelas. Tidak ada bug baru.)_
 
 ---
 
@@ -76,7 +77,7 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 - [x] Semua tes mini dan tes end-to-end lulus.
 - [x] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
 - [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya.
-- [ ] Pencarian di peta 100×100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan).
+- [x] Pencarian di peta 100×100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan). _(Tidak ada percobaan yang menyentuh `MAX_LABELS`; `truncated` selalu false.)_
 - [x] Draft Bab 2 dan Bab 3 sudah ada.
 
 > **Catatan untuk Lead:** setelah semua checklist di atas terpenuhi, lanjutkan ke **Fase 3: Hasil dan Tampilan** (ekspor JSON, sorot rute di web, perbandingan di web).
