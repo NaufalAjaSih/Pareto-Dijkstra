@@ -283,7 +283,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 | Lead | ☑ |
 | F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 | Lead | ☑ |
 | F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 | Lead | ☑ |
-| F3-18 | Skrip demo (urutan klik, perintah, rencana cadangan bila error) | 🟢 | Skrip demo | F3-10 | 3 |  | ☐ |
+| F3-18 | Skrip demo (urutan klik, perintah, rencana cadangan bila error) | 🟢 | Skrip demo | F3-10 | 3 | Lead | ☑ |
 | F3-19 | Uji manual akhir fase dan catat bug | 🟢 | Daftar hasil uji | F3-15 | 2 |  | ☐ |
 
 ### 5.3 Paket saran (untuk yang bingung memilih)
@@ -426,6 +426,8 @@ _(Sudah selesai: `docs/laporan/BAB_4.md` (draft) memuat empat skenario (tiny 3 r
 ### F3-18. Skrip demo 🟢
 
 **Isi:** urutan klik dan perintah yang akan dilakukan saat demo, siapa bicara apa, dan rencana cadangan bila terminal atau web bermasalah (misalnya file `result.json` siap pakai).
+
+_(Sudah selesai: `docs/laporan/SKRIP_DEMO.md` berisi persiapan, empat bagian demo (alur dasar di peta demo, tiga rute `tiny_10x10`, rute kompromi `map_02`, dan kasus tepi) dengan kalimat pembawa, tabel rencana cadangan, dan daftar perintah siap pakai. Cadangan mencakup tangkapan layar, `examples/*.json`, dan `tools/verify_f3_15.sh` bila terminal/web bermasalah.)_
 
 ### F3-19. Uji manual akhir fase 🟢
 
