@@ -42,6 +42,7 @@ cmake --build build --target check
 | `test_f2_08` | F2-08 | `paretoDijkstra`: 3 rute `tiny_10x10`, pruning rute terdominasi, kasus tepi |
 | `test_f2_09` | F2-09 | `buildRoute`: rantai induk, rute satu label, indeks invalid, data melingkar/rusak |
 | `test_f2_10` | F2-10 | `assignNicknames`: julukan `tiny_10x10`, "Seimbang", nilai seri, panggilan berulang |
+| `test_f2_11` | F2-11 | `countParetoOnlyRoutes`: 0 pada `tiny_10x10`, rute kompromi, toleransi `EPSILON`, kasus kosong |
 | `test_f2_12` | F2-12 | Integrasi menu cari rute: validasi input, 3 rute `tiny_10x10`, tanpa jalur, awal=tujuan |
 | `test_f2_13` | F2-13 | `printRoutes`: detail 3 rute, tabel ringkas, daftar kosong, jalur panjang diringkas |
 

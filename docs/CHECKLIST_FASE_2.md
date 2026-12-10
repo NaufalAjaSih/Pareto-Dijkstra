@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **18/18 test lulus** (7 test Fase 1 + 11 test Fase 2).
+Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **19/19 test lulus** (7 test Fase 1 + 12 test Fase 2).
 
 ## 1. Fondasi Data & Peta
 
@@ -39,8 +39,8 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 - [x] **F2-10** | `assignNicknames`: julukan otomatis rute _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
        _(Sudah selesai: `src/pareto.cpp` — julukan diberikan per kriteria ("Terpendek", "Tercepat", "Paling Hemat Energi", "Termurah") lalu digabung dengan koma sesuai urutan kriteria; nilai yang sama dalam toleransi `EPSILON` membuat semua pemiliknya mendapat julukan; rute yang tidak unggul di mana pun diberi "Seimbang"; julukan lama dibersihkan dulu sehingga aman dipanggil berulang; diuji di `tests/test_f2_10.cpp` — `tiny_10x10.txt` menghasilkan "Terpendek, Paling Hemat Energi" / "Tercepat" / "Termurah", plus kasus rute kompromi, rute tunggal, nilai seri, panggilan berulang, dan daftar kosong)_
-- [ ] **F2-11** | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
-       _(Target: bernilai 0 pada `tiny_10x10.txt`)_
+- [x] **F2-11** | `countParetoOnlyRoutes`: hitung rute yang tidak ditemukan Dijkstra biasa _(Level: 🟡 | Est: 3 jam | Butuh: F2-03)_  
+       _(Sudah selesai: `src/pareto.cpp` — tiap rute Pareto dibandingkan vektor biaya 4 kriteria dengan semua hasil `dijkstraSingle` memakai toleransi `EPSILON`; rute tanpa pasangan dihitung. Diuji di `tests/test_f2_11.cpp` — 0 pada `tiny_10x10.txt`, rute kompromi dihitung 1, batas toleransi, biaya sama dengan jalur berbeda, dan kasus daftar kosong)_
 - [x] **F2-12** | Menu: input titik awal dan tujuan (baris, kolom) dengan validasi, lalu jalankan pencarian _(Level: 🟢 | Est: 3 jam | Butuh: F2-05)_  
        _(Sudah selesai: menu "4. Cari rute" di `src/main.cpp` — meminta baris/kolom awal dan tujuan, menolak input bukan angka, di luar peta, atau rintangan dengan pesan; lalu menjalankan `paretoDijkstra`, `assignNicknames`, `printRoutes`, menampilkan statistik dan pembanding `dijkstraSingle` tiap kriteria; diuji di `tests/test_f2_12.cpp`)_
 - [x] **F2-13** | `printRoutes`: tabel rute di terminal _(Level: 🟢 | Est: 3 jam | Butuh: F2-01)_  

@@ -30,3 +30,10 @@ std::vector<RouteResult> paretoDijkstra(const Graph& g, int startId,
 // Nilai yang sama (dalam toleransi EPSILON) membuat semua pemiliknya mendapat
 // julukan tersebut. Daftar kosong tidak melakukan apa-apa.
 void assignNicknames(std::vector<RouteResult>& routes);
+
+// ---------- F2-11 ----------
+// Hitung berapa rute Pareto yang TIDAK ditemukan oleh Dijkstra biasa.
+// Sebuah rute dihitung bila vektor biayanya (4 kriteria) tidak sama dengan
+// satupun rute pembanding, memakai toleransi EPSILON. Daftar kosong -> 0.
+int countParetoOnlyRoutes(const std::vector<RouteResult>& pareto,
+                          const std::vector<RouteResult>& singles);

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <functional>
 #include <queue>
 #include <utility>
@@ -291,4 +292,40 @@ void assignNicknames(std::vector<RouteResult>& routes) {
       route.nickname = "Seimbang";
     }
   }
+}
+
+// ============================================================
+// F2-11: nilai tambah Pareto dibanding Dijkstra biasa
+// ============================================================
+
+// true bila keempat kriteria kedua biaya sama dalam toleransi EPSILON.
+static bool sameCost(const CostVector& a, const CostVector& b) {
+  for (int i = 0; i < NUM_CRITERIA; ++i) {
+    if (std::fabs(getValue(a, i) - getValue(b, i)) > EPSILON) {
+      return false;
+    }
+  }
+  return true;
+}
+
+int countParetoOnlyRoutes(const std::vector<RouteResult>& pareto,
+                          const std::vector<RouteResult>& singles) {
+  int count = 0;
+
+  // Setiap rute Pareto dicari pasangannya di hasil Dijkstra biasa.
+  // Bila tidak ada yang biayanya sama, rute itu hanya ditemukan oleh Pareto.
+  for (const RouteResult& route : pareto) {
+    bool ditemukan = false;
+    for (const RouteResult& single : singles) {
+      if (sameCost(route.totalCost, single.totalCost)) {
+        ditemukan = true;
+        break;
+      }
+    }
+    if (!ditemukan) {
+      ++count;
+    }
+  }
+
+  return count;
 }

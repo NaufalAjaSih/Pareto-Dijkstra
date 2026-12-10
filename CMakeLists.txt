@@ -108,6 +108,12 @@ add_executable(test_f2_10 tests/test_f2_10.cpp src/pareto.cpp src/cost.cpp
 target_include_directories(test_f2_10 PRIVATE src)
 add_test(NAME test_f2_10 COMMAND test_f2_10 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F2-11: countParetoOnlyRoutes (rute Pareto yang tidak ditemukan Dijkstra).
+add_executable(test_f2_11 tests/test_f2_11.cpp src/pareto.cpp src/cost.cpp
+               src/dijkstra.cpp src/graph.cpp src/generator.cpp)
+target_include_directories(test_f2_11 PRIVATE src)
+add_test(NAME test_f2_11 COMMAND test_f2_11 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F2-09: buildRoute (rekonstruksi jalur dari label).
 add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp src/cost.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
@@ -133,6 +139,6 @@ add_custom_target(check
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
-            test_f2_12 test_f2_13
+            test_f2_11 test_f2_12 test_f2_13
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
