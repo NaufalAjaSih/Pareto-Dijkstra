@@ -277,7 +277,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☑ |
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☑ |
-| F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☐ |
+| F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☑ |
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
 | F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 |  | ☐ |
 | F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 |  | ☐ |
@@ -379,11 +379,13 @@ _(Sudah selesai: daftar rute dummy diganti tabel dari `routes`; tiap baris memua
 **Tujuan:** menunjukkan nilai tambah Pareto.\
 **Isi:** tabel `singles` dengan keterangan cocok dengan rute berapa, teks "hanya ditemukan Pareto" dari `paretoOnlyCount`, dan statistik dari `stats`.
 
-_(Sudah selesai: kartu **Perbandingan Dijkstra & Statistik** di panel Rute menampilkan satu baris per `singles[]`, dengan kriteria (Jarak/Waktu/Energi/Biaya), nilai total keempat dimensi, dan label **Rute N** bila `matchesRoute` terisi atau **Hanya Pareto** bila `null`. Di bawahnya ditampilkan statistik `stats`: label dibuat, label dipangkas, waktu, dan status **Lengkap/Terpotong**; `paretoOnlyCount > 0` menghasilkan kalimat **“Hanya ditemukan Pareto: N dari M hasil Dijkstra…”**, sedangkan `no_route` menampilkan “Tidak ada hasil Dijkstra untuk titik ini.” Diuji dengan `result_tiny.json` (4 baris, semua cocok), hasil buatan dengan satu `matchesRoute: null` (baris Hanya Pareto + catatan 1 dari 4), `result_noroute.json`, data `truncated` (status Terpotong), dan JSON rusak (kotak kembali kosong tanpa error console).)_
+_(Sudah selesai: kartu **Perbandingan Dijkstra & Statistik** di panel Rute menampilkan satu baris per `singles[]`, dengan kriteria (Jarak/Waktu/Energi/Biaya), nilai total keempat dimensi, dan label **Rute N** bila `matchesRoute` terisi atau **Tidak ada pasangan** bila `null`. Di bawahnya ditampilkan statistik `stats`: label dibuat, label dipangkas, waktu, dan status **Lengkap/Terpotong**; `paretoOnlyCount > 0` menghasilkan kalimat **“Hanya ditemukan Pareto: N dari M rute Pareto…”**, sedangkan `no_route` menampilkan “Tidak ada hasil Dijkstra untuk titik ini.” Diuji dengan `result_tiny.json` (4 baris, semua cocok), hasil buatan dengan satu `matchesRoute: null` (baris Tidak ada pasangan + catatan 1 dari 4), `result_noroute.json`, data `truncated` (status Terpotong), dan JSON rusak (kotak kembali kosong tanpa error console). Label dan kalimat `paretoOnlyCount` diperbaiki di F3-12 karena `null` berarti single tanpa pasangan Pareto, sedangkan `paretoOnlyCount` adalah rute Pareto tanpa pasangan di singles.)_
 
 ### F3-12. Web: kasus tepi (Lead) 🟢
 
 **Isi:** pesan untuk `no_route`, peringatan untuk `truncated`, pesan untuk JSON rusak atau isian yang hilang.
+
+_(Sudah selesai: `resetResultView` menurunkan `loadedResult`, rute aktif, dan semua panel (tabel rute, trade-off, perbandingan) saat JSON rusak atau tidak sesuai kontrak, sehingga hasil lama tidak tersisa. Badge dan pesan kini eksplisit: `Tanpa rute` (plus peringatan bila ada), `Terpotong` dengan catatan batas label, `Tidak valid` untuk kesalahan struktur, dan `Gagal dibaca` untuk JSON cacat/file tidak terbaca. Validasi `paretoOnlyCount` dihitung dari rute Pareto tanpa pasangan di `singles`, bukan dari jumlah `matchesRoute: null`, sehingga hasil `truncated` dengan rute kompromi tidak memunculkan peringatan palsu; catatan perbandingan dan label baris single juga dikoreksi. BOM UTF-8 dibuang sebelum `JSON.parse`. Diuji di browser: no_route bersih, truncated hasil buatan 4 rute + 1 rute kompromi, `stats` hilang, file berupa array, JSON rusak, ok dengan rute tambahan, `paretoOnlyCount` salah, single dengan `matchesRoute: null`, dan BOM; pemuatan ulang file invalid menghapus tabel/rute lama.)_
 
 ### F3-13. Uji tanpa internet 🟢
 

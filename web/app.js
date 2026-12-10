@@ -2121,18 +2121,19 @@ function renderComparison() {
       return `<div class="single-row" data-match="${match === null ? "null" : match}">
         <span class="single-criterion">${escapeHtml(criterion.label)}</span>
         <span class="single-total">${singleTotalText(single.total)}</span>
-        <span class="single-match">${match === null ? "Hanya Pareto" : `Rute ${match}`}</span>
+        <span class="single-match">${match === null ? "Tidak ada pasangan" : `Rute ${match}`}</span>
       </div>`;
     }).join("");
   }
 
   const info = loadedResult.stats || {};
   const truncated = Boolean(info.truncated);
+  const routeCount = currentRoutes().length;
   const note = singles.length === 0
     ? `<p class="pareto-note is-muted">Tidak ada hasil Dijkstra untuk titik ini.</p>`
     : paretoOnly > 0
-      ? `<p class="pareto-note"><strong>Hanya ditemukan Pareto:</strong> ${paretoOnly} dari ${singles.length} hasil Dijkstra tidak ada rute yang cocok.</p>`
-      : `<p class="pareto-note is-muted">Semua hasil Dijkstra punya rute yang cocok.</p>`;
+      ? `<p class="pareto-note"><strong>Hanya ditemukan Pareto:</strong> ${paretoOnly} dari ${routeCount} rute Pareto tidak ada pasangannya di hasil Dijkstra.</p>`
+      : `<p class="pareto-note is-muted">Semua rute Pareto punya pasangan di hasil Dijkstra.</p>`;
 
   stats.innerHTML = `
     <div class="stat-grid">
@@ -2212,6 +2213,22 @@ function baseName(path) {
 function samePoint(a, b) {
   return Array.isArray(a) && Array.isArray(b) &&
     a[0] === b[0] && a[1] === b[1];
+}
+
+const COST_KEYS = ["distance", "time", "energy", "cost"];
+const COST_EPSILON = 1e-9;
+
+function sameCost(a, b) {
+  if (!isCostVector(a) || !isCostVector(b)) return false;
+  return COST_KEYS.every((key) => Math.abs(a[key] - b[key]) <= COST_EPSILON);
+}
+
+/* Jumlah rute Pareto yang tidak ada pasangannya di hasil Dijkstra. */
+function countParetoOnlyRoutes(routes, singles) {
+  if (!Array.isArray(routes) || !Array.isArray(singles)) return -1;
+  return routes.filter((route) =>
+    !singles.some((single) => sameCost(route && route.total, single && single.total))
+  ).length;
 }
 
 function validateRoute(route, index, data, fail, warn) {
@@ -2395,12 +2412,11 @@ function validateResult(data) {
   if (data.status === "no_route" && Array.isArray(data.singles) && data.singles.length !== 0) {
     warn("status no_route sebaiknya memiliki singles kosong.");
   }
-  if (isIntegerValue(data.paretoOnlyCount) && Array.isArray(data.singles)) {
-    const actualParetoOnly = data.singles.filter(
-      (single) => single && single.matchesRoute === null
-    ).length;
+  if (isIntegerValue(data.paretoOnlyCount) &&
+      Array.isArray(data.routes) && Array.isArray(data.singles)) {
+    const actualParetoOnly = countParetoOnlyRoutes(data.routes, data.singles);
     if (actualParetoOnly !== data.paretoOnlyCount) {
-      warn(`paretoOnlyCount ${data.paretoOnlyCount} tidak sama dengan jumlah matchesRoute null (${actualParetoOnly}).`);
+      warn(`paretoOnlyCount ${data.paretoOnlyCount} tidak sama dengan jumlah rute Pareto yang tidak ada pasangannya di singles (${actualParetoOnly}).`);
     }
   }
 
@@ -2493,38 +2509,64 @@ function resultSummary(data, file) {
   `;
 }
 
-function renderResultError(file, message) {
+/* ───────────────── F3-12: CASUS TEPI HASIL ───────────────── */
+function resetResultView(file, headline, errors, warnings, badgeText = "Tidak valid") {
   loadedResult = null;
   activeRouteIndex = null;
-  setResultBadge("error", "Gagal dibaca");
+  setResultBadge("error", badgeText);
   const meta = document.getElementById("resultMeta");
   if (meta) {
-    meta.innerHTML = `<strong>${escapeHtml(file.name)}</strong> · file tidak dapat dibaca.`;
+    meta.innerHTML = `<strong>${escapeHtml(file.name)}</strong> · ${escapeHtml(headline)}`;
   }
-  setResultWarnings([message], []);
+  setResultWarnings(errors, warnings);
   renderRouteTable();
   renderTradeoff();
   renderComparison();
   scheduleRender();
 }
 
-function renderResult(data, file, errors, warnings) {
-  const meta = document.getElementById("resultMeta");
-  if (meta) meta.innerHTML = resultSummary(data, file);
+function renderResultError(file, message) {
+  resetResultView(file, "file tidak dapat dibaca.", [message], [], "Gagal dibaca");
+}
 
+function renderResult(data, file, errors, warnings) {
   if (errors.length > 0) {
-    loadedResult = null;
-    setResultBadge("error", "Tidak valid");
-    setResultWarnings(errors, warnings);
+    resetResultView(
+      file,
+      `valid JSON, tetapi tidak sesuai kontrak (${errors.length} masalah).`,
+      errors,
+      warnings
+    );
     return;
   }
 
+  const statusNotes = data.status === "truncated"
+    ? ["Hasil terpotong batas label; rute mungkin belum lengkap."]
+    : [];
+  const allWarnings = [...warnings, ...statusNotes];
+  const meta = document.getElementById("resultMeta");
+  if (meta) meta.innerHTML = resultSummary(data, file);
+
   loadedResult = data;
-  setResultBadge(
-    warnings.length > 0 ? "warn" : "ok",
-    warnings.length > 0 ? "Dimuat, cek peringatan" : "Siap"
-  );
-  setResultWarnings([], warnings);
+
+  let badgeKind = "ok";
+  let badgeText = "Siap";
+  if (data.status === "no_route") {
+    badgeText = "Tanpa rute";
+    if (allWarnings.length > 0) {
+      badgeKind = "warn";
+      badgeText = "Tanpa rute, cek peringatan";
+    }
+  } else if (data.status === "truncated") {
+    badgeKind = "warn";
+    badgeText = allWarnings.length > 1 ? "Terpotong, cek peringatan" : "Terpotong";
+  } else if (allWarnings.length > 0) {
+    badgeKind = "warn";
+    badgeText = "Dimuat, cek peringatan";
+  }
+
+  setResultBadge(badgeKind, badgeText);
+  setResultWarnings([], allWarnings);
 }
 
 function loadResultFile(file) {
@@ -2536,7 +2578,7 @@ function loadResultFile(file) {
   reader.onload = () => {
     let data;
     try {
-      data = JSON.parse(String(reader.result));
+      data = JSON.parse(String(reader.result).replace(/^\uFEFF/, ""));
     } catch (error) {
       renderResultError(file, `JSON tidak valid: ${error.message}`);
       return;
