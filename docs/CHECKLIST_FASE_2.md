@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 2 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **19/19 test lulus** (7 test Fase 1 + 12 test Fase 2).
+Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning), **20/20 test lulus** (7 test Fase 1 + 13 test Fase 2).
 
 ## 1. Fondasi Data & Peta
 
@@ -50,8 +50,8 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 - [x] **F2-14** | `tests.cpp`: tes mini untuk fungsi hitung, dominasi, dan graf _(Level: 🟡 | Est: 4 jam | Butuh: F2-03, F2-04)_  
        _(Sudah selesai: tes dipisah per tugas dan dijalankan lewat CTest — `test_f2_02` s.d. `test_f2_13`, termasuk tes graf `test_f2_05`/`test_f2_06`, hitung & dominasi `test_f2_03`/`test_f2_04`, serta tes fungsi turunan. Semua lulus.)_
-- [ ] **F2-15** | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6 _(Level: 🟡 | Est: 4 jam | Butuh: F2-08, F2-09 | PIC: Lead)_  
-       _(Sebagian sudah tercakup `tests/test_f2_08.cpp` — 3 rute dan empat angkanya persis, rute 15 km tidak muncul, plus awal=tujuan dan tanpa jalur. Sisa: gabungkan jadi tes end-to-end resmi dan tambah kasus `MAX_LABELS`.)_
+- [x] **F2-15** | Tes end-to-end pada `tiny_10x10.txt` sesuai tabel Bagian 4.6 _(Level: 🟡 | Est: 4 jam | Butuh: F2-08, F2-09 | PIC: Lead)_  
+       _(Sudah selesai: `tests/test_f2_15.cpp` — rantai penuh `loadMap` → `buildGraph` → `paretoDijkstra` → `assignNicknames`; 3 rute dan empat angkanya persis Bagian 4.6, julukan persis, rute 15 km tidak muncul, `countParetoOnlyRoutes` = 0, plus awal=tujuan, rintangan/luar peta, tanpa jalur (`uji_c`), jalur lurus (`uji_a`), dan dua jalur tol vs kampung (`uji_b`). Catatan: jalur `MAX_LABELS` (4 juta label) tidak dibuat di tes unit; diperiksa saat uji 100×100 / F2-19.)_
 
 ## 7. Dokumentasi & Laporan
 
@@ -70,9 +70,9 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 ### Kriteria Selesai Fase 2 (Definition of Done)
 
 - [ ] Semua tugas F2-01 sampai F2-19 berstatus `[x]` atau dibatalkan dengan alasan.
-- [ ] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6 (tepat 3 rute, angka dan julukan benar).
-- [ ] Semua tes mini dan tes end-to-end lulus.
-- [ ] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
+- [x] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6 (tepat 3 rute, angka dan julukan benar).
+- [x] Semua tes mini dan tes end-to-end lulus.
+- [x] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
 - [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya.
 - [ ] Pencarian di peta 100×100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan).
 - [ ] Draft Bab 2 dan Bab 3 sudah ada.

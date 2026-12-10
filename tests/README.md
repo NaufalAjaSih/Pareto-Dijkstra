@@ -45,6 +45,7 @@ cmake --build build --target check
 | `test_f2_11` | F2-11 | `countParetoOnlyRoutes`: 0 pada `tiny_10x10`, rute kompromi, toleransi `EPSILON`, kasus kosong |
 | `test_f2_12` | F2-12 | Integrasi menu cari rute: validasi input, 3 rute `tiny_10x10`, tanpa jalur, awal=tujuan |
 | `test_f2_13` | F2-13 | `printRoutes`: detail 3 rute, tabel ringkas, daftar kosong, jalur panjang diringkas |
+| `test_f2_15` | F2-15 | End-to-end: tabel Bagian 4.6 persis, julukan, peta uji Fase 1, kasus tepi Bagian 4.7 |
 
 ## Catatan F1-08
 
