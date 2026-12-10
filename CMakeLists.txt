@@ -32,6 +32,13 @@ set(SOURCES
 add_executable(pareto-dijkstra ${SOURCES})
 target_include_directories(pareto-dijkstra PRIVATE src)
 
+# Salin binary ke root agar ./pareto-dijkstra dan ./paretopath (tautan)
+# selalu memakai hasil build terbaru, bukan salinan lama.
+add_custom_command(TARGET pareto-dijkstra POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:pareto-dijkstra>
+            ${CMAKE_SOURCE_DIR}/pareto-dijkstra)
+
 # Testing
 enable_testing()
 

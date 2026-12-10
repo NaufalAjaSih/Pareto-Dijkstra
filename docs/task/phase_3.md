@@ -284,7 +284,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 | Lead | ☑ |
 | F3-17 | Laporan Bab 4 awal: hasil demo, tangkapan layar, tabel hasil | 🟡 | Bab 4 draft | F3-15 | 5 | Lead | ☑ |
 | F3-18 | Skrip demo (urutan klik, perintah, rencana cadangan bila error) | 🟢 | Skrip demo | F3-10 | 3 | Lead | ☑ |
-| F3-19 | Uji manual akhir fase dan catat bug | 🟢 | Daftar hasil uji | F3-15 | 2 |  | ☐ |
+| F3-19 | Uji manual akhir fase dan catat bug | 🟢 | Daftar hasil uji | F3-15 | 2 | Lead | ☑ |
 
 ### 5.3 Paket saran (untuk yang bingung memilih)
 
@@ -432,6 +432,8 @@ _(Sudah selesai: `docs/laporan/SKRIP_DEMO.md` berisi persiapan, empat bagian dem
 ### F3-19. Uji manual akhir fase 🟢
 
 **Isi:** jalankan semua skenario di dua laptop, coba input salah, catat temuan, dan pastikan bug penting sudah ditangani.
+
+_(Sudah selesai di laptop ini: `docs/laporan/UJI_MANUAL_FASE_3.md` mencatat skenario CLI sah (tiny, map_02, no_route, awal=goal), input CLI salah, dan menu, semuanya berperilaku benar. Temuan: binary root `pareto-dijkstra` kedaluwarsa — diperbaiki dengan menyalin binary build ke root setiap build dan menambahkan tautan `paretopath`. Pengulangan di laptop kedua/browser lain menunggu anggota tim. Sisa Fase 3: F3-13 (offline) bila ingin demo tanpa internet.)_
 
 ---
 
