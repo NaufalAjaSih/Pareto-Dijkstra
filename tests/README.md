@@ -41,6 +41,7 @@ cmake --build build --target check
 | `test_f2_08` | F2-08 | `paretoDijkstra`: 3 rute `tiny_10x10`, pruning rute terdominasi, kasus tepi |
 | `test_f2_09` | F2-09 | `buildRoute`: rantai induk, rute satu label, indeks invalid, data melingkar/rusak |
 | `test_f2_10` | F2-10 | `assignNicknames`: julukan `tiny_10x10`, "Seimbang", nilai seri, panggilan berulang |
+| `test_f2_13` | F2-13 | `printRoutes`: detail 3 rute, tabel ringkas, daftar kosong, jalur panjang diringkas |
 
 ## Catatan F1-08
 
