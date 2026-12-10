@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "status": "no_route",
+  "map": {
+    "file": "uji_c_terpisah_8x6.txt",
+    "width": 8,
+    "height": 6
+  },
+  "start": {
+    "row": 1,
+    "col": 1
+  },
+  "goal": {
+    "row": 1,
+    "col": 6
+  },
+  "stats": {
+    "labelsCreated": 0,
+    "labelsPruned": 0,
+    "timeMs": 0,
+    "truncated": false
+  },
+  "routes": [],
+  "singles": [],
+  "paretoOnlyCount": 0
+}

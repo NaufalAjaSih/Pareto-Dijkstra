@@ -191,19 +191,19 @@ Kolom **Butuh dulu** berarti tugas itu baru bisa dimulai setelah tugas yang dise
 
 | ID    | Tugas                                                            | Level | Hasil                          | Butuh dulu   | Jam | Diambil oleh | Status |
 | ----- | ---------------------------------------------------------------- | ----- | ------------------------------ | ------------ | --- | ------------ | ------ |
-| F1-01 | Siapkan repositori Git dan struktur folder                       | 🟢    | Repo + folder sesuai 4.4       | -            | 2   |              | ☐      |
-| F1-02 | Buat `CMakeLists.txt` dan catat perintah cadangan `g++`          | 🟡    | Proyek bisa dibuild 1 perintah | F1-01        | 2   |              | ☐      |
-| F1-03 | Tulis `types.h` final dan kunci angka bobot jenis kotak          | 🟡    | `types.h`                      | -            | 2   | Lead         | ☐      |
-| F1-04 | Fungsi `cellToId`, `idToCell`, `isWalkable`                      | 🟢    | 3 fungsi + uji                 | F1-03        | 2   |              | ☐      |
-| F1-05 | Fungsi `getStepCost`                                             | 🟢    | 1 fungsi + uji                 | F1-03        | 1   |              | ☐      |
-| F1-06 | Fungsi `loadMap` (baca dan validasi file peta)                   | 🟡    | `loadMap`                      | F1-03        | 4   |              | ☐      |
-| F1-07 | Fungsi `printMap`                                                | 🟢    | Peta tercetak di terminal      | F1-03        | 2   |              | ☐      |
-| F1-08 | `main.cpp`: menu awal (muat peta, tampilkan peta, keluar)        | 🟢    | Menu berjalan                  | F1-06, F1-07 | 3   |              | ☐      |
-| F1-09 | Gambar 3 peta uji kecil (file teks)                              | 🟢    | 3 file di `maps/`              | F1-03        | 2   |              | ☐      |
-| F1-10 | Siapkan peta 100 x 100 pertama (jalur sudah ditentukan)          | 🟡    | `maps/map_01.txt`              | F1-03        | 4   | Lead         | ☐      |
-| F1-11 | Web: kerangka `index.html` + Tailwind CDN + `style.css` cadangan | 🟢    | Halaman dasar                  | F1-01        | 3   |              | ☐      |
-| F1-12 | Web: pilih file peta lalu tampilkan sebagai grid berwarna        | 🟡    | Peta tampil di web             | F1-11        | 5   |              | ☐      |
-| F1-13 | Web: legenda warna dan info peta (ukuran, jumlah kotak jalan)    | 🟢    | Legenda + info                 | F1-12        | 2   |              | ☐      |
+| F1-01 | Siapkan repositori Git dan struktur folder                       | 🟢    | Repo + folder sesuai 4.4       | -            | 2   |              | ☑      |
+| F1-02 | Buat `CMakeLists.txt` dan catat perintah cadangan `g++`          | 🟡    | Proyek bisa dibuild 1 perintah | F1-01        | 2   |              | ☑      |
+| F1-03 | Tulis `types.h` final dan kunci angka bobot jenis kotak          | 🟡    | `types.h`                      | -            | 2   | Lead         | ☑      |
+| F1-04 | Fungsi `cellToId`, `idToCell`, `isWalkable`                      | 🟢    | 3 fungsi + uji                 | F1-03        | 2   |              | ☑      |
+| F1-05 | Fungsi `getStepCost`                                             | 🟢    | 1 fungsi + uji                 | F1-03        | 1   |              | ☑      |
+| F1-06 | Fungsi `loadMap` (baca dan validasi file peta)                   | 🟡    | `loadMap`                      | F1-03        | 4   |              | ☑      |
+| F1-07 | Fungsi `printMap`                                                | 🟢    | Peta tercetak di terminal      | F1-03        | 2   |              | ☑      |
+| F1-08 | `main.cpp`: menu awal (muat peta, tampilkan peta, keluar)        | 🟢    | Menu berjalan                  | F1-06, F1-07 | 3   |              | ☑      |
+| F1-09 | Gambar 3 peta uji kecil (file teks)                              | 🟢    | 3 file di `maps/`              | F1-03        | 2   |              | ☑      |
+| F1-10 | Siapkan peta 100 x 100 pertama (jalur sudah ditentukan)          | 🟡    | `maps/map_01.txt`              | F1-03        | 4   | Lead         | ☑      |
+| F1-11 | Web: kerangka `index.html` + Tailwind CDN + `style.css` cadangan | 🟢    | Halaman dasar                  | F1-01        | 3   |              | ☑      |
+| F1-12 | Web: pilih file peta lalu tampilkan sebagai grid berwarna        | 🟡    | Peta tampil di web             | F1-11        | 5   |              | ☑      |
+| F1-13 | Web: legenda warna dan info peta (ukuran, jumlah kotak jalan)    | 🟢    | Legenda + info                 | F1-12        | 2   |              | ☑      |
 | F1-14 | Laporan: draft Bab 1 Pendahuluan                                 | 🟢    | Bab 1 draft                    | -            | 4   |              | ☑      |
 | F1-15 | Laporan: draft Bab 2 bagian graf dan representasi grid           | 🟡    | Bab 2 bagian awal              | Panduan Awal | 4   |              | ☑      |
 | F1-16 | Uji manual akhir fase dan catat bug                              | 🟢    | Daftar hasil uji               | F1-08, F1-12 | 2   |              | ☑      |
