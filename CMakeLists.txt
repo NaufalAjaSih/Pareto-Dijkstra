@@ -113,6 +113,14 @@ add_executable(test_f2_09 tests/test_f2_09.cpp src/pareto.cpp src/cost.cpp)
 target_include_directories(test_f2_09 PRIVATE src)
 add_test(NAME test_f2_09 COMMAND test_f2_09)
 
+# F2-12: uji integrasi menu pencarian (menjalankan executable utama).
+add_executable(test_f2_12 tests/test_f2_12.cpp)
+target_include_directories(test_f2_12 PRIVATE src)
+add_dependencies(test_f2_12 pareto-dijkstra)
+add_test(NAME test_f2_12
+         COMMAND test_f2_12 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F2-13: printRoutes (detail rute dan tabel ringkas di terminal).
 add_executable(test_f2_13 tests/test_f2_13.cpp src/display.cpp src/pareto.cpp
                src/cost.cpp src/graph.cpp src/generator.cpp)
@@ -125,6 +133,6 @@ add_custom_target(check
     DEPENDS pareto-dijkstra test_f1_04 test_f1_05 test_loadmap
             test_f1_07 test_f1_08 test_f1_09 test_f1_10
             test_f2_02 test_f2_03 test_f2_04 test_f2_05 test_f2_06 test_f2_07 test_f2_08 test_f2_09 test_f2_10
-            test_f2_13
+            test_f2_12 test_f2_13
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
