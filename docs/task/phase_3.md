@@ -22,10 +22,10 @@ Di akhir fase ini:
 
 ### Prasyarat (cek dulu sebelum mulai)
 
-- [ ] Fase 2 selesai: `paretoDijkstra`, `dijkstraSingle`, `assignNicknames`, `countParetoOnlyRoutes`, dan `printRoutes` berjalan.
-- [ ] Hasil `tiny_10x10.txt` persis sesuai tabel di dokumen Fase 2 (3 rute).
-- [ ] Web dari Fase 1 bisa memuat dan menampilkan peta.
-- [ ] Semua anggota paham gambaran besar: C++ menghitung, web menampilkan.
+- [x] Fase 2 selesai: `paretoDijkstra`, `dijkstraSingle`, `assignNicknames`, `countParetoOnlyRoutes`, dan `printRoutes` berjalan.
+- [x] Hasil `tiny_10x10.txt` persis sesuai tabel di dokumen Fase 2 (3 rute).
+- [x] Web dari Fase 1 bisa memuat dan menampilkan peta.
+- [x] Semua anggota paham gambaran besar: C++ menghitung, web menampilkan.
 
 ---
 
@@ -462,14 +462,14 @@ _(Sudah selesai di laptop ini: `docs/laporan/UJI_MANUAL_FASE_3.md` mencatat sken
 
 **Fase 3 dianggap selesai bila:**
 
-- [ ] Semua tugas F3-01 sampai F3-19 berstatus ☑ atau dibatalkan dengan alasan.
-- [ ] `result.json` selalu valid pada semua skenario uji.
-- [ ] Web menampilkan rute, sorotan, perbandingan, dan statistik dengan benar.
-- [ ] Peta kedua menghasilkan `paretoOnlyCount` lebih dari 0.
-- [ ] Demo berjalan penuh tanpa internet dan tanpa server.
-- [ ] Tidak ada warning, tidak ada `class`, tidak ada fungsi di dalam `struct`.
-- [ ] Semua fungsi ditinjau minimal satu anggota lain.
-- [ ] Draft Bab 3 (komunikasi) dan awal Bab 4 sudah ada.
+- [ ] Semua tugas F3-01 sampai F3-19 berstatus ☑ atau dibatalkan dengan alasan. _(F3-13 ditunda; sisanya ☑)_
+- [x] `result.json` selalu valid pada semua skenario uji. _(F3-07, F3-15)_
+- [x] Web menampilkan rute, sorotan, perbandingan, dan statistik dengan benar. _(F3-10, F3-11)_
+- [x] Peta kedua menghasilkan `paretoOnlyCount` lebih dari 0. _(F3-14: `map_02.txt` = 1)_
+- [ ] Demo berjalan penuh tanpa internet dan tanpa server. _(menunggu F3-13)_
+- [x] Tidak ada warning, tidak ada `class`, tidak ada fungsi di dalam `struct`.
+- [ ] Semua fungsi ditinjau minimal satu anggota lain. _(menunggu review tim)_
+- [x] Draft Bab 3 (komunikasi) dan awal Bab 4 sudah ada. _(F3-16, F3-17)_
 
 Setelah semua tercentang, Lead membuat dokumen **Fase 4: Pengujian dan Benchmark**.
 
