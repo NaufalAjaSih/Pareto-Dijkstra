@@ -269,7 +269,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-01 | Finalkan kontrak JSON dan buat dua contoh file buatan tangan | 🟡 | `examples/result_tiny.json`, `result_noroute.json` | - | 3 | Lead | ☑ |
 | F3-02 | `escapeJson`, `costToJson`, `pathToJson` | 🟡 | 3 fungsi + uji | F3-01 | 3 |  | ☑ |
 | F3-03 | `writeResultJson`: menyusun seluruh file | 🟡 | File JSON dari hasil pencarian | F3-02 | 4 |  | ☑ |
-| F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☐ |
+| F3-04 | `findMatchingRoute` dan penghitungan `paretoOnlyCount` | 🟡 | Fungsi perbandingan | F3-01 | 3 |  | ☑ |
 | F3-05 | Mode perintah: `parseArgs` dengan validasi | 🟡 | Program jalan tanpa menu | F3-01 | 3 |  | ☐ |
 | F3-06 | Menu baru: Cari rute dan ekspor JSON | 🟢 | Pilihan menu | F3-03 | 2 |  | ☐ |
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
@@ -331,6 +331,8 @@ _(Sudah selesai: `writeResultJson` di `src/json_export.h` dan `src/json_export.c
 **Tujuan:** menentukan rute Pareto mana yang sama dengan hasil Dijkstra biasa.\
 **Aturan:** `findMatchingRoute` membandingkan empat angka dengan toleransi kecil dan mengembalikan nomor rute (mulai 1), atau 0 bila tidak ada. `paretoOnlyCount` adalah jumlah rute Pareto yang tidak cocok dengan satu pun hasil Dijkstra.\
 **Contoh uji:** pada `tiny_10x10.txt`, keempat hasil Dijkstra cocok dengan rute 1, 2, 1, dan 3, dan `paretoOnlyCount` bernilai 0.
+
+_(Sudah selesai: `src/compare.h` dan `src/compare.cpp` mengimplementasikan `findMatchingRoute` (membandingkan 4 kriteria dengan toleransi `EPSILON`, mengembalikan nomor rute 1-based atau 0), dan `src/json_export.cpp` kini memakai `findMatchingRoute` untuk mengisi `matchesRoute` dan `countParetoOnlyRoutes` untuk `paretoOnlyCount`. Diuji di `tests/test_f3_04.cpp` pada `tiny_10x10.txt` (1, 2, 1, 3 dan `paretoOnlyCount` 0), rute kompromi, batas toleransi `EPSILON`, daftar kosong, dan duplikat; seluruh `check` suite 23/23 lulus tanpa warning.)_
 
 ### F3-05. Mode perintah 🟡
 

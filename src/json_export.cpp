@@ -7,7 +7,7 @@
 #include <locale>
 #include <sstream>
 
-#include "cost.h"
+#include "compare.h"
 #include "graph.h"
 #include "pareto.h"
 
@@ -99,26 +99,6 @@ std::string pathToJson(const GridMap& map, const std::vector<int>& path) {
   return oss.str();
 }
 
-// Menentukan nomor rute Pareto (1-based) yang biayanya sama dengan single,
-// atau 0 bila tidak ada yang cocok.
-static int matchParetoRoute(const RouteResult& single,
-                            const std::vector<RouteResult>& routes) {
-  for (std::size_t i = 0; i < routes.size(); ++i) {
-    bool same = true;
-    for (int k = 0; k < NUM_CRITERIA; ++k) {
-      if (std::fabs(getValue(single.totalCost, k) -
-                    getValue(routes[i].totalCost, k)) > EPSILON) {
-        same = false;
-        break;
-      }
-    }
-    if (same) {
-      return static_cast<int>(i) + 1;
-    }
-  }
-  return 0;
-}
-
 // Menentukan teks status JSON sesuai kontrak Fase 3.
 static const char* resultStatus(const std::vector<RouteResult>& routes,
                                 const SearchStats& stats) {
@@ -177,7 +157,7 @@ static void writeSinglesJson(std::ostringstream& oss,
     }
     const std::size_t idx = validIndices[k];
     const RouteResult& single = singles[idx];
-    const int match = matchParetoRoute(single, routes);
+    const int match = findMatchingRoute(single, routes);
 
     oss << "    {\n";
     oss << "      \"criterion\": \"" << CRITERION_KEYS[idx] << "\",\n";
