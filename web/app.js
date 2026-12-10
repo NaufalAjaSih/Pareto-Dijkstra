@@ -7,8 +7,10 @@
    F1-13 :: legenda bobot, informasi peta, dan detail sel
    F3-08 :: muat result.json, validasi bentuk, peringatan peta tidak cocok
    F3-09 :: pilih titik awal/tujuan di peta dan perintah siap salin
+   F3-10 :: tabel rute dari result.json dan sorot jalur kuning
+   Peta  :: otomatis dimuat dari maps/map_01.txt saat halaman dibuka
    Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
-   Rute pada panel masih dummy (placeholder F2/F3-10).
+   Rute pada panel diisi dari result.json (bukan dummy).
    ══════════════════════════════════════════════════════════════ */
 
 const CELL_METERS = 10;
@@ -292,6 +294,7 @@ const map = {
   roadCount: 0,
   macAvg: 0,
   loaded: false,
+  autoLoaded: false,
   seed: CONFIG.seed,
   source: "maps/map_01.txt",
 };
@@ -747,6 +750,7 @@ function render() {
   drawFurniture();
   if (CONFIG.layers.grid) drawGrid();
 
+  drawRouteHighlight();
   drawSelection();
   drawEndpointMarkers();
 }
@@ -1212,6 +1216,47 @@ function drawGoalMarker(point) {
   ctx.restore();
 }
 
+/* ───────────────── F3-10: SOROT JALUR KUNING ────────────────── */
+function activeRoute() {
+  if (activeRouteIndex === null) return null;
+  return currentRoutes().find((route) => route.index === activeRouteIndex) || null;
+}
+
+function drawRouteHighlight() {
+  const route = activeRoute();
+  if (!route || !routeMatchesMap()) return;
+
+  const path = Array.isArray(route.path) ? route.path : [];
+  const points = path
+    .filter((point) => Array.isArray(point) && point.length === 2 &&
+      Number.isInteger(point[0]) && Number.isInteger(point[1]) &&
+      point[0] >= 0 && point[0] < N && point[1] >= 0 && point[1] < N)
+    .map(([row, col]) => ({ row, col }));
+  if (points.length === 0) return;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(250, 204, 21, .42)";
+  for (const point of points) {
+    ctx.fillRect(point.col * cell, point.row * cell, cell, cell);
+  }
+
+  if (points.length > 1) {
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(1.5, cell * 0.18);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.beginPath();
+    points.forEach((point, i) => {
+      const x = (point.col + 0.5) * cell;
+      const y = (point.row + 0.5) * cell;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /* ─────────────────────────── SKALA ──────────────────────────── */
 function updateScaleBar() {
   if (!scaleBar || !scaleLabel || !cell) return;
@@ -1593,6 +1638,7 @@ function buildMapInfo() {
 
   const total = N * N;
   const blocked = total - map.roadCount;
+  const source = map.autoLoaded ? `${map.source} · otomatis` : map.source;
 
   if (badge) badge.textContent = `${formatNumber(total)} Sel`;
 
@@ -1602,9 +1648,88 @@ function buildMapInfo() {
     infoRow("Rintangan", formatNumber(blocked)),
     infoRow("Rata-rata macet", `${Math.round(map.macAvg * 100)}%`),
     infoRow("Seed", map.seed),
-    infoRow("Sumber", map.source),
+    infoRow("Sumber", source),
     `<p class="infoNote">Tujuh tipe kotak types.h · bobot multiobjektif jarak · waktu · energi · biaya.</p>`,
   ].join("");
+}
+
+/* ─────────────── F3-10: MUAT PETA OTOMATIS DARI FILE ────────── */
+/* Peta demo hanya satu (maps/map_01.txt), jadi file langsung
+   dibaca saat halaman dibuka. Grid hasil generator tetap dipakai
+   sebagai cadangan bila halaman dibuka lewat file:// atau fetch gagal. */
+function parseMapText(text) {
+  const raw = String(text).replace(/\r/g, "").trim().split("\n");
+  if (raw.length === 0 || raw[0].trim() === "") {
+    throw new Error("File peta kosong.");
+  }
+
+  const header = raw[0].trim().split(/\s+/).map(Number);
+  const hasHeader = header.length === 2 &&
+    header.every((value) => Number.isInteger(value) && value > 0);
+  const lines = hasHeader ? raw.slice(1) : raw;
+
+  if (lines.length !== MAP_SIZE) {
+    throw new Error(`Tinggi peta ${lines.length}, seharusnya ${MAP_SIZE}.`);
+  }
+  if (lines.some((line) => line.length !== MAP_SIZE)) {
+    throw new Error(`Lebar peta harus ${MAP_SIZE} kolom.`);
+  }
+  if (hasHeader && (header[0] !== MAP_SIZE || header[1] !== MAP_SIZE)) {
+    throw new Error(`Header peta ${header[0]}×${header[1]}, seharusnya ${MAP_SIZE}×${MAP_SIZE}.`);
+  }
+
+  const allowed = new Set(CELL_ORDER);
+  const cells = [];
+  for (const line of lines) {
+    for (const char of line) {
+      if (!allowed.has(char)) throw new Error(`Karakter peta tidak dikenal: ${char}`);
+      cells.push(char);
+    }
+  }
+
+  return { cells };
+}
+
+function applyMapText(parsed, source) {
+  const counts = new Map();
+  let walkable = 0;
+
+  for (const char of parsed.cells) {
+    counts.set(char, (counts.get(char) || 0) + 1);
+    if (char !== "#") walkable++;
+  }
+
+  map.cells = parsed.cells;
+  map.counts = counts;
+  map.roadCount = walkable;
+  map.source = source;
+  map.autoLoaded = true;
+  map.loaded = true;
+
+  buildLegend();
+  buildMapInfo();
+  scheduleRender();
+}
+
+async function autoLoadMap() {
+  // file:// tidak mengizinkan fetch; langsung pakai grid generator.
+  if (window.location.protocol === "file:") {
+    map.source = `generator · seed ${map.seed}`;
+    map.autoLoaded = false;
+    buildMapInfo();
+    return;
+  }
+
+  try {
+    const res = await fetch("maps/map_01.txt", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    applyMapText(parseMapText(await res.text()), "maps/map_01.txt");
+  } catch (_) {
+    // Cadangan: grid hasil generator dengan seed yang sama.
+    map.source = `generator · seed ${map.seed}`;
+    map.autoLoaded = false;
+    buildMapInfo();
+  }
 }
 
 /* ─────────────────────────── DETAIL SEL ─────────────────────── */
@@ -1778,56 +1903,186 @@ function updateLayerCount() {
   if (el) el.textContent = `${active}/${total} Aktif`;
 }
 
-/* ─────────────────────────── RUTE DUMMY ─────────────────────── */
-const ROUTE_META = [
-  {
-    label: "Rute 1 · Tercepat",
-    badge: "text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800",
-  },
-  {
-    label: "Rute 2 · Seimbang",
-    badge: "text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800",
-  },
-  {
-    label: "Rute 3 · Termurah",
-    badge: "text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-800",
-  },
+/* ─────────────────── F3-10: TABEL RUTE ──────────────────────── */
+const ROUTE_CRITERIA = [
+  { key: "distance", label: "Terpendek" },
+  { key: "time", label: "Tercepat" },
+  { key: "energy", label: "Hemat Energi" },
+  { key: "cost", label: "Termurah" },
 ];
+const ROUTE_BAR_COLORS = ["bg-emerald-300", "bg-amber-300", "bg-sky-300", "bg-violet-300"];
 
-const ROUTE_ACTIVE_CLASSES = ["route-active-1", "route-active-2", "route-active-3"];
-const ROUTE_BASE_CLASSES = [
-  ...ROUTE_ACTIVE_CLASSES,
-  "border-emerald-300", "bg-emerald-50/35",
-  "border-transparent", "hover:bg-zinc-50",
-];
+let activeRouteIndex = null;
 
-function selectRoute(index) {
-  document.querySelectorAll(".route-btn").forEach((button, i) => {
-    button.classList.remove(...ROUTE_BASE_CLASSES);
+function currentRoutes() {
+  return loadedResult && Array.isArray(loadedResult.routes) ? loadedResult.routes : [];
+}
 
-    const group = document.getElementById(`bar-group-${i}`);
-    if (i === index) {
-      button.classList.add(`route-active-${i + 1}`);
-      group?.classList.remove("opacity-40");
-    } else {
-      button.classList.add("border-transparent", "hover:bg-zinc-50");
-      group?.classList.add("opacity-40");
-    }
+function routeMatchesMap() {
+  if (!loadedResult || !isPlainObject(loadedResult.map)) return false;
+
+  return loadedResult.map.width === map.width &&
+    loadedResult.map.height === map.height &&
+    baseName(loadedResult.map.file) === baseName(map.source);
+}
+
+function bestRouteCriteria(route, routes) {
+  return ROUTE_CRITERIA.filter((criterion) => {
+    const values = routes
+      .map((item) => item.total && item.total[criterion.key])
+      .filter((value) => isNumberValue(value));
+    if (values.length === 0) return false;
+
+    const min = Math.min(...values);
+    return route.total && Math.abs(route.total[criterion.key] - min) < 1e-9;
+  });
+}
+
+function routeMetric(label, value) {
+  return `<span class="route-metric"><em>${label}</em><b>${value}</b></span>`;
+}
+
+function renderRouteTable() {
+  const list = document.getElementById("routeList");
+  const badge = document.getElementById("routeCountBadge");
+  const topBadge = document.getElementById("routeCountBadgeTop");
+  if (!list) return;
+
+  const routes = currentRoutes();
+  let countText = "Belum ada rute";
+  if (loadedResult) {
+    if (loadedResult.status === "no_route") countText = "Tanpa rute";
+    else if (loadedResult.status === "truncated") countText = `${routes.length} Rute · terpotong`;
+    else countText = `${routes.length} Rute Optimal`;
+  }
+  if (badge) badge.textContent = countText;
+  if (topBadge) topBadge.textContent = countText;
+
+  if (!loadedResult) {
+    activeRouteIndex = null;
+    list.innerHTML = `<p class="route-empty">
+      Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
+    </p>`;
+    return;
+  }
+
+  if (routes.length === 0) {
+    activeRouteIndex = null;
+    list.innerHTML = `<p class="route-empty">
+      Tidak ada jalur untuk titik ini${loadedResult.status === "no_route" ? "" : " pada hasil yang dimuat"}.
+    </p>`;
+    return;
+  }
+
+  if (activeRouteIndex !== null && !routes.some((route) => route.index === activeRouteIndex)) {
+    activeRouteIndex = null;
+  }
+
+  const notes = [];
+  if (!routeMatchesMap()) {
+    notes.push("Peta di JSON berbeda dengan peta yang tampil; jalur tidak digambar.");
+  }
+  if (loadedResult.status === "truncated") {
+    notes.push("Hasil terpotong batas label; rute mungkin belum lengkap.");
+  }
+
+  const rows = routes.map((route) => {
+    const tags = bestRouteCriteria(route, routes)
+      .map((criterion) => `<span class="route-tag" data-criterion="${criterion.key}">${criterion.label}</span>`)
+      .join("");
+
+    return `<button type="button" class="route-row" data-route-index="${route.index}" aria-pressed="false">
+      <span class="route-row-head">
+        <span class="route-num">Rute ${route.index}</span>
+        <span class="route-tags">${tags}</span>
+        <span class="route-steps">${formatNumber(route.steps)} lkh</span>
+      </span>
+      <span class="route-nick">${escapeHtml(route.nickname)}</span>
+      <span class="route-metrics">
+        ${routeMetric("Jarak", formatNumber(route.total.distance))}
+        ${routeMetric("Waktu", `${formatNumber(route.total.time)} mnt`)}
+        ${routeMetric("Energi", formatNumber(route.total.energy))}
+        ${routeMetric("Biaya", `Rp ${formatNumber(route.total.cost)}`)}
+      </span>
+    </button>`;
+  }).join("");
+
+  const noteHtml = notes
+    .map((note) => `<p class="route-note">${escapeHtml(note)}</p>`)
+    .join("");
+
+  list.innerHTML = noteHtml + rows;
+  list.querySelectorAll(".route-row").forEach((row) => {
+    row.addEventListener("click", () => selectRoute(Number(row.dataset.routeIndex)));
   });
 
+  updateRouteSelection();
+}
+
+function renderTradeoff() {
+  const bars = document.getElementById("tradeoffBars");
+  if (!bars) return;
+
+  const routes = currentRoutes();
+  if (routes.length === 0) {
+    bars.innerHTML = `<p class="route-empty">Belum ada rute.</p>`;
+    updateRouteSelection();
+    return;
+  }
+
+  const maxTime = Math.max(1, ...routes.map((route) => route.total.time));
+  const maxCost = Math.max(1, ...routes.map((route) => route.total.cost));
+
+  bars.innerHTML = routes.map((route, i) => {
+    const timePct = Math.max(2, Math.round((route.total.time / maxTime) * 100));
+    const costPct = Math.max(2, Math.round((route.total.cost / maxCost) * 100));
+    const color = ROUTE_BAR_COLORS[i % ROUTE_BAR_COLORS.length];
+
+    return `<div class="tradeoff-row space-y-1 transition-opacity" data-route-index="${route.index}">
+      <div class="flex justify-between text-[11px]">
+        <span class="font-medium text-zinc-800">Rute ${route.index}</span>
+        <span class="text-zinc-500 tabular-nums">${formatNumber(route.total.time)} mnt / Rp ${formatNumber(route.total.cost)}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full ${color} rounded-full" style="width:${timePct}%"></div></div>
+        <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width:${costPct}%"></div></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  updateRouteSelection();
+}
+
+function updateRouteSelection() {
+  document.querySelectorAll(".route-row").forEach((row) => {
+    const active = activeRouteIndex !== null &&
+      Number(row.dataset.routeIndex) === activeRouteIndex;
+    row.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  document.querySelectorAll(".tradeoff-row").forEach((row) => {
+    const active = activeRouteIndex !== null &&
+      Number(row.dataset.routeIndex) === activeRouteIndex;
+    row.classList.toggle("opacity-40", activeRouteIndex !== null && !active);
+  });
+
+  const route = currentRoutes().find((item) => item.index === activeRouteIndex);
   const label = document.getElementById("chart-active-label");
   if (label) {
-    label.textContent = ROUTE_META[index].label;
-    label.className = ROUTE_META[index].badge;
+    label.textContent = route ? `Rute ${route.index} · ${route.nickname}` : "—";
+    label.title = route ? route.nickname : "";
   }
 }
 
-function bindRouteDummy() {
-  document.querySelectorAll(".route-btn").forEach((button) => {
-    button.addEventListener("click", () => selectRoute(Number(button.dataset.route)));
-  });
+function selectRoute(index) {
+  activeRouteIndex = index;
+  updateRouteSelection();
+  scheduleRender();
+}
 
-  selectRoute(0);
+function bindRouteTable() {
+  renderRouteTable();
+  renderTradeoff();
 }
 
 /* ─────────────────── F3-08: MUAT HASIL JSON ─────────────────── */
@@ -2168,12 +2423,16 @@ function resultSummary(data, file) {
 
 function renderResultError(file, message) {
   loadedResult = null;
+  activeRouteIndex = null;
   setResultBadge("error", "Gagal dibaca");
   const meta = document.getElementById("resultMeta");
   if (meta) {
     meta.innerHTML = `<strong>${escapeHtml(file.name)}</strong> · file tidak dapat dibaca.`;
   }
   setResultWarnings([message], []);
+  renderRouteTable();
+  renderTradeoff();
+  scheduleRender();
 }
 
 function renderResult(data, file, errors, warnings) {
@@ -2213,6 +2472,22 @@ function loadResultFile(file) {
     const validation = validateResult(data);
     const warnings = [...validation.warnings, ...compareResultWithMap(data)];
     renderResult(data, file, validation.errors, warnings);
+
+    if (validation.errors.length === 0 && routeMatchesMap()) {
+      if (isCoordinate(data.start)) {
+        startPoint = { row: data.start.row, col: data.start.col };
+      }
+      if (isCoordinate(data.goal)) {
+        goalPoint = { row: data.goal.row, col: data.goal.col };
+      }
+      renderEndpointState();
+      refreshEndpointHint();
+    }
+
+    activeRouteIndex = null;
+    renderRouteTable();
+    renderTradeoff();
+    scheduleRender();
 
     if (validation.errors.length === 0) {
       document.dispatchEvent(new CustomEvent("pareto:result-loaded", {
@@ -2319,7 +2594,7 @@ async function init() {
   bindThemeToggle();
   bindMapControls();
   bindEndpointPicker();
-  bindRouteDummy();
+  bindRouteTable();
   bindResultLoader();
 
   resize();
@@ -2329,22 +2604,7 @@ async function init() {
   fitView();
   render();
 
-  try {
-    const res = await fetch("maps/map_01.txt");
-    if (res.ok) {
-      const text = await res.text();
-      const raw = text.trim().split(/\r?\n/);
-      // File peta diawali header opsional "<lebar> <tinggi>".
-      const hasHeader = raw.length > 0 && /^\d+\s+\d+$/.test(raw[0].trim());
-      const lines = hasHeader ? raw.slice(1) : raw;
-      if (lines.length === N && lines[0].length === N) {
-        map.source = "maps/map_01.txt (terverifikasi)";
-        buildMapInfo();
-      }
-    }
-  } catch (_) {
-    // Mode offline / file:// tetap menggunakan sel identik dari seed
-  }
+  await autoLoadMap();
 
   if (document.fonts) document.fonts.ready.then(() => scheduleRender());
 }

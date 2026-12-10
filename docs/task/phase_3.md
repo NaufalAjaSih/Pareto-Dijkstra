@@ -275,7 +275,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-07 | Validasi JSON hasil: periksa dengan alat validator, uji kasus tanpa rute dan awal sama tujuan | 🟢 | Daftar hasil uji | F3-03 | 2 |  | ☐ |
 | F3-08 | Web: muat `result.json`, validasi bentuk, peringatan peta tidak cocok | 🟡 | Pemuatan hasil | F3-01 | 4 | Lead | ☑ |
 | F3-09 | Web: Set Start dan Set Goal, kotak perintah dengan tombol Salin | 🟡 | Pemilihan titik | F3-08 | 4 | Lead | ☑ |
-| F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☐ |
+| F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☑ |
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☐ |
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☐ |
 | F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
@@ -350,7 +350,7 @@ _(Sudah selesai: `examples/result_tiny.json` berisi 3 rute `tiny_10x10` persis s
 **Tujuan:** web membaca `result.json`.\
 **Isi:** tombol pilih file, `FileReader`, `JSON.parse` dengan penanganan error, pemeriksaan isian wajib, dan peringatan bila `map.width` atau `map.height` berbeda dengan peta yang sedang tampil.
 
-_(Sudah selesai: kartu **Hasil Pencarian** ditempatkan di panel **Lapisan Peta** (bukan panel Rute), sehingga panel Rute berisi murni daftar rute; tombol Muat `result.json`; validasi menyeluruh untuk `version`, `status`, `map`, `start`, `goal`, `stats`, `routes[]`, `singles[]`, dan `paretoOnlyCount`; peringatan bila ukuran/nama peta berbeda dengan peta yang tampil; badge status `idle/ok/warn/error`; pesan JSON rusak ditangkap `JSON.parse`. Diuji di browser dengan `examples/result_tiny.json`, `examples/result_noroute.json`, file peta 100×100 yang cocok, JSON rusak, dan JSON tanpa `stats`.)_
+_(Sudah selesai: kartu **Hasil Pencarian** ditempatkan di panel **Lapisan Peta** (bukan panel Rute), sehingga panel Rute berisi murni daftar rute; tombol Muat `result.json`; validasi menyeluruh untuk `version`, `status`, `map`, `start`, `goal`, `stats`, `routes[]`, `singles[]`, dan `paretoOnlyCount`; peringatan bila ukuran/nama peta berbeda dengan peta yang tampil; badge status `idle/ok/warn/error`; pesan JSON rusak ditangkap `JSON.parse`. Diuji di browser dengan `examples/result_tiny.json`, `examples/result_noroute.json`, file peta 100×100 yang cocok, JSON rusak, dan JSON tanpa `stats`. Peta demo kini dimuat otomatis dari `maps/map_01.txt` saat halaman dibuka, dengan grid generator seed yang sama sebagai cadangan bila `fetch` gagal.)_
 
 ### F3-09. Web: pilih awal dan tujuan (Lead) 🟡
 
@@ -363,6 +363,8 @@ _(Sudah selesai: kartu **Titik Awal & Tujuan** di panel **Lapisan Peta**, sehing
 
 **Tujuan:** menampilkan rute dan jalurnya.\
 **Isi:** tabel dari `routes`, klik baris menyorot jalur kuning, penanda rute terbaik per kriteria.
+
+_(Sudah selesai: daftar rute dummy diganti tabel dari `routes`; tiap baris memuat nomor, julukan, langkah, jarak, waktu, energi, dan biaya; tanda **Terpendek/Tercepat/Hemat Energi/Termurah** dihitung dari total tiap kriteria; klik baris mengaktifkan sorotan **kuning** pada kotak jalur di peta (isi sel + garis tengah), dan klik baris lain memindahkannya. Bila hasil yang dimuat cocok dengan peta, titik awal/tujuan ikut diisi dari JSON. Grafik trade-off juga memakai data rute nyata. Diuji dengan `result_tiny.json` (3 baris, peta 10×10 berbeda sehingga jalur tidak digambar) dan hasil buatan 100×100 (3 rute; piksel jalur terambil `#f59e0b`). `no_route` menampilkan “Tidak ada jalur untuk titik ini.” tanpa error console.)_
 
 ### F3-11. Web: panel perbandingan dan statistik (Lead) 🟡
 

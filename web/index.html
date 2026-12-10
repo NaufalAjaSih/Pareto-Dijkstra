@@ -108,7 +108,7 @@
           Pareto Dijkstra
         </h1>
         <div class="flex items-center gap-2">
-          <span class="text-xs font-medium text-zinc-500">3 Rute Optimal</span>
+          <span id="routeCountBadgeTop" class="text-xs font-medium text-zinc-500">Belum ada rute</span>
           <button id="routeCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel rute" title="Tutup panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 6 6 6-6 6"/>
@@ -124,85 +124,27 @@
     <div class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none">
       <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400">
         <span>Opsi Rute</span>
-        <span>Waktu · Biaya</span>
+        <span id="routeCountBadge">Belum ada rute</span>
       </div>
 
-      <button type="button" data-route="0" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-emerald-300 bg-emerald-50/35">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-semibold text-zinc-900">Rute 1</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">Tercepat</span>
-          </div>
-          <span class="text-xs font-semibold tabular-nums text-zinc-800">12 mnt · Rp 18rb</span>
-        </div>
-        <p class="text-xs text-zinc-500 mt-1">A → B → D → F</p>
-      </button>
-
-      <button type="button" data-route="1" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-transparent hover:bg-zinc-50">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-semibold text-zinc-900">Rute 2</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800">Seimbang</span>
-          </div>
-          <span class="text-xs font-medium text-zinc-700 tabular-nums">16 mnt · Rp 11rb</span>
-        </div>
-        <p class="text-xs text-zinc-500 mt-1">A → C → D → F</p>
-      </button>
-
-      <button type="button" data-route="2" class="route-btn w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer border-transparent hover:bg-zinc-50">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-semibold text-zinc-900">Rute 3</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-800">Termurah</span>
-          </div>
-          <span class="text-xs font-medium text-zinc-700 tabular-nums">24 mnt · Rp 6rb</span>
-        </div>
-        <p class="text-xs text-zinc-500 mt-1">A → C → E → F</p>
-      </button>
+      <div id="routeList" class="routeList">
+        <p class="route-empty">
+          Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
+        </p>
+      </div>
     </div>
 
     <div class="card-tradeoff w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 space-y-3 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto">
       <div>
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-zinc-900">Perbandingan Trade-off</span>
-          <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">
-            Rute 1 · Tercepat
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-zinc-900 whitespace-nowrap">Perbandingan Trade-off</span>
+          <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 max-w-[52%] truncate">
+            —
           </span>
         </div>
 
-        <div class="space-y-2.5 pt-2">
-          <div id="bar-group-0" class="space-y-1 transition-opacity">
-            <div class="flex justify-between text-[11px]">
-              <span class="font-medium text-zinc-800">Rute 1</span>
-              <span class="text-zinc-500 tabular-nums">12 mnt / Rp 18rb</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-300 rounded-full" style="width: 50%"></div></div>
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 100%"></div></div>
-            </div>
-          </div>
-
-          <div id="bar-group-1" class="space-y-1 opacity-40 transition-opacity">
-            <div class="flex justify-between text-[11px]">
-              <span class="font-medium text-zinc-800">Rute 2</span>
-              <span class="text-zinc-500 tabular-nums">16 mnt / Rp 11rb</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-amber-300 rounded-full" style="width: 67%"></div></div>
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 61%"></div></div>
-            </div>
-          </div>
-
-          <div id="bar-group-2" class="space-y-1 opacity-40 transition-opacity">
-            <div class="flex justify-between text-[11px]">
-              <span class="font-medium text-zinc-800">Rute 3</span>
-              <span class="text-zinc-500 tabular-nums">24 mnt / Rp 6rb</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-sky-300 rounded-full" style="width: 100%"></div></div>
-              <div class="h-2 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-zinc-300 rounded-full" style="width: 33%"></div></div>
-            </div>
-          </div>
+        <div id="tradeoffBars" class="space-y-2.5 pt-2">
+          <p class="route-empty">Belum ada rute.</p>
         </div>
       </div>
 
@@ -294,7 +236,7 @@
     <div class="card-info w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
       <div class="flex items-center justify-between text-xs">
         <span class="font-semibold text-zinc-900">Informasi Grid</span>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">10×10 Sel</span>
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800">100×100 Sel</span>
       </div>
       <div class="text-[11px] text-zinc-500 leading-relaxed">
         Setiap sel merepresentasikan <strong class="text-zinc-700 font-medium">10 meter</strong>. Area kota berukuran <strong class="text-zinc-700 font-medium">1.000 m × 1.000 m</strong> dengan optimasi multi-objektif.
