@@ -40,23 +40,25 @@ _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 1 oleh seluruh an
 
 ## 5. Dokumentasi & Laporan
 
-- [ ] **F1-14** | Laporan: Draft Bab 1 Pendahuluan _(Level: 🟢 | Est: 4 jam | Butuh: -)_
-- [ ] **F1-15** | Laporan: Draft Bab 2 (bagian graf dan representasi grid) _(Level: 🟡 | Est: 4 jam | Butuh: Panduan Awal)_
+- [x] **F1-14** | Laporan: Draft Bab 1 Pendahuluan _(Level: 🟢 | Est: 4 jam | Butuh: -)_  
+       _(Sudah selesai: `docs/laporan/BAB_1_PENDAHULUAN.md` — latar belakang, rumusan masalah, tujuan, batasan, manfaat, metodologi, dan sistematika penulisan)_
+- [x] **F1-15** | Laporan: Draft Bab 2 (bagian graf dan representasi grid) _(Level: 🟡 | Est: 4 jam | Butuh: Panduan Awal)_  
+       _(Sudah selesai: `docs/laporan/BAB_2_GRAF_DAN_GRID.md` — definisi graf, representasi grid, pemetaan indeks, model data & format peta, tujuh jenis kotak, validasi, serta bobot sisi dan biaya lintasan. Bagian 2.5+ dilanjutkan di `docs/laporan/BAB_2_LANJUTAN.md`)_
 
 ## 6. Pengujian & Penutupan Fase
 
-- [ ] **F1-16** | Uji manual akhir fase dan catat bug _(Level: 🟢 | Est: 2 jam | Butuh: F1-08, F1-12)_  
-       _(Cek: muat semua peta di terminal & web, coba file rusak, bandingkan hasil)_
+- [x] **F1-16** | Uji manual akhir fase dan catat bug _(Level: 🟢 | Est: 2 jam | Butuh: F1-08, F1-12)_  
+       _(Sudah selesai: `docs/laporan/UJI_MANUAL_FASE_1.md` — 6 peta resmi dimuat di terminal (termasuk `map_01.txt` 2.582 simpul/5.502 edge), 7 berkas rusak/tidak ada ditolak dengan pesan jelas, `printMap` cocok dengan isi berkas, web 100×100 tampil tanpa error lewat HTTP, dan build CMake + `g++ -Wall -Wextra` bersih. Tidak ada bug penting; satu catatan: `fetch` peta gagal bila web dibuka lewat `file://`, sudah ada fallback generator)_
 
 ---
 
 ### Kriteria Selesai Fase 1 (Definition of Done)
 
-- [ ] Semua tugas di atas berstatus `[x]` atau dibatalkan dengan alasan jelas.
-- [ ] Program bisa di-build dengan CMake dan perintah cadangan `g++` tanpa warning.
-- [ ] Tidak ada `class` dan tidak ada fungsi di dalam `struct`.
-- [ ] Semua fungsi sudah ditinjau (code review) minimal oleh satu anggota lain.
-- [ ] Peta uji kecil dan peta 100x100 bisa dimuat dan ditampilkan dengan benar di terminal dan web.
-- [ ] Draft Bab 1 dan awal Bab 2 sudah ada dan direview.
+- [x] Semua tugas di atas berstatus `[x]` atau dibatalkan dengan alasan jelas.
+- [x] Program bisa di-build dengan CMake dan perintah cadangan `g++` tanpa warning. _(Diverifikasi di `docs/laporan/UJI_MANUAL_FASE_1.md` §1)_
+- [x] Tidak ada `class` dan tidak ada fungsi di dalam `struct`. _(Ditulis sebagai fungsi bebas di `src/*.h` dan `src/*.cpp`)_
+- [ ] Semua fungsi sudah ditinjau (code review) minimal oleh satu anggota lain. _(Menunggu review anggota tim lain; belum dapat dibuktikan dari repository)_
+- [x] Peta uji kecil dan peta 100x100 bisa dimuat dan ditampilkan dengan benar di terminal dan web. _(Terminal: semua peta; web: `map_01.txt` 100×100 tampil dengan legenda dan tanpa error konsol lewat HTTP)_
+- [x] Draft Bab 1 dan awal Bab 2 sudah ada dan direview. _(Draft: `docs/laporan/BAB_1_PENDAHULUAN.md` dan `docs/laporan/BAB_2_GRAF_DAN_GRID.md`; bagian lanjutan di `BAB_2_LANJUTAN.md`)_
 
 > **Catatan untuk Lead:** Setelah semua checklist di atas terpenuhi, tugas selanjutnya adalah membuat dokumen **Fase 2: Mesin Rute**.

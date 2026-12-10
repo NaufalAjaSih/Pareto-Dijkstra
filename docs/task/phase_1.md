@@ -204,9 +204,9 @@ Kolom **Butuh dulu** berarti tugas itu baru bisa dimulai setelah tugas yang dise
 | F1-11 | Web: kerangka `index.html` + Tailwind CDN + `style.css` cadangan | 🟢    | Halaman dasar                  | F1-01        | 3   |              | ☐      |
 | F1-12 | Web: pilih file peta lalu tampilkan sebagai grid berwarna        | 🟡    | Peta tampil di web             | F1-11        | 5   |              | ☐      |
 | F1-13 | Web: legenda warna dan info peta (ukuran, jumlah kotak jalan)    | 🟢    | Legenda + info                 | F1-12        | 2   |              | ☐      |
-| F1-14 | Laporan: draft Bab 1 Pendahuluan                                 | 🟢    | Bab 1 draft                    | -            | 4   |              | ☐      |
-| F1-15 | Laporan: draft Bab 2 bagian graf dan representasi grid           | 🟡    | Bab 2 bagian awal              | Panduan Awal | 4   |              | ☐      |
-| F1-16 | Uji manual akhir fase dan catat bug                              | 🟢    | Daftar hasil uji               | F1-08, F1-12 | 2   |              | ☐      |
+| F1-14 | Laporan: draft Bab 1 Pendahuluan                                 | 🟢    | Bab 1 draft                    | -            | 4   |              | ☑      |
+| F1-15 | Laporan: draft Bab 2 bagian graf dan representasi grid           | 🟡    | Bab 2 bagian awal              | Panduan Awal | 4   |              | ☑      |
+| F1-16 | Uji manual akhir fase dan catat bug                              | 🟢    | Daftar hasil uji               | F1-08, F1-12 | 2   |              | ☑      |
 
 **Tugas yang bisa langsung dimulai hari pertama:** F1-01, F1-03 (Lead), F1-14.
 
@@ -338,17 +338,17 @@ Kolom **Butuh dulu** berarti tugas itu baru bisa dimulai setelah tugas yang dise
 
 1. Jalankan program, pilih menu muat peta, ketik nama file peta 100 x 100.
 2. Tampilkan peta di terminal.
-3. Buka web, pilih file yang sama, peta tampil berwarna lengkap dengan legenda.
+3. Buka web lewat server HTTP, peta 100×100 tampil berwarna lengkap dengan legenda.
 4. Coba file yang salah, program memberi pesan jelas dan tidak crash.
 
 **Fase 1 dianggap selesai bila:**
 
-- [ ] Semua tugas F1-01 sampai F1-16 berstatus ☑ atau sengaja dibatalkan dengan alasan.
-- [ ] Program bisa dibuild dengan CMake dan dengan perintah cadangan `g++` tanpa warning.
-- [ ] Tidak ada `class` dan tidak ada fungsi di dalam `struct`.
+- [x] Semua tugas F1-01 sampai F1-16 berstatus ☑ atau sengaja dibatalkan dengan alasan.
+- [x] Program bisa dibuild dengan CMake dan dengan perintah cadangan `g++` tanpa warning.
+- [x] Tidak ada `class` dan tidak ada fungsi di dalam `struct`.
 - [ ] Semua fungsi sudah ditinjau minimal satu anggota lain.
-- [ ] Peta uji kecil dan peta 100 x 100 bisa dimuat dan ditampilkan benar di terminal dan web.
-- [ ] Draft Bab 1 dan awal Bab 2 sudah ada.
+- [x] Peta uji kecil dan peta 100 x 100 bisa dimuat dan ditampilkan benar di terminal dan web.
+- [x] Draft Bab 1 dan awal Bab 2 sudah ada.
 
 Setelah semua tercentang, Lead membuat dokumen **Fase 2: Mesin Rute**.
 

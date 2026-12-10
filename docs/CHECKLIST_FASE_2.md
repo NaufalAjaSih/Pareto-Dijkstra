@@ -55,10 +55,12 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 
 ## 7. Dokumentasi & Laporan
 
-- [ ] **F2-16** | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra _(Level: 🟡 | Est: 6 jam | Butuh: -)_
+- [x] **F2-16** | Laporan Bab 3: pseudocode dan flowchart Pareto Dijkstra _(Level: 🟡 | Est: 6 jam | Butuh: -)_  
+       _(Sudah selesai: `docs/laporan/BAB_3.md` — arsitektur modul, struktur data (Graph/Edge/Label/pool/priority queue), pseudocode `PARETO-DIJKSTRA` dan `COBA-SISIPKAN`, dua flowchart Mermaid (prosedur utama & penyisipan label), rekonstruksi rute, pengurutan/julukan, kasus tepi, pemetaan pseudocode ke C++, dan contoh hasil `tiny_10x10.txt`)_
 - [ ] **F2-17** | Ilustrasi penelusuran label langkah demi langkah di peta kecil _(Level: 🟢 | Est: 4 jam | Butuh: -)_  
        _(Target: minimal 5 gambar urut yang bisa dijelaskan tanpa teks panjang)_
-- [ ] **F2-18** | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas _(Level: 🟡 | Est: 5 jam | Butuh: Panduan Awal)_
+- [x] **F2-18** | Laporan Bab 2 lanjutan: Dijkstra, dominasi, Pareto, antrean prioritas _(Level: 🟡 | Est: 5 jam | Butuh: Panduan Awal)_  
+       _(Sudah selesai: `docs/laporan/BAB_2_LANJUTAN.md` — masalah lintasan terpendek, Dijkstra (gagasan, pseudocode, kompleksitas), antrean prioritas & kunci `array<double,4>`, definisi dominasi kuat/lemah, Pareto frontier, toleransi `EPSILON`, perbandingan Dijkstra vs Pareto Dijkstra, serta batas memori `MAX_LABELS`)_
 
 ## 8. Pengujian & Penutupan Fase
 
@@ -75,6 +77,6 @@ Status terakhir diperbarui: **10 Desember 2026** — build bersih (tanpa warning
 - [x] Tidak ada warning, tidak ada `class`, dan tidak ada fungsi di dalam `struct`.
 - [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya.
 - [ ] Pencarian di peta 100×100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan).
-- [ ] Draft Bab 2 dan Bab 3 sudah ada.
+- [x] Draft Bab 2 dan Bab 3 sudah ada.
 
 > **Catatan untuk Lead:** setelah semua checklist di atas terpenuhi, lanjutkan ke **Fase 3: Hasil dan Tampilan** (ekspor JSON, sorot rute di web, perbandingan di web).

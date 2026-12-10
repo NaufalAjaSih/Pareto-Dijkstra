@@ -14,7 +14,7 @@ Fase 1 membangun **fondasi dan peta** untuk proyek pencarian rute multi-objektif
 - **Model data** dan **representasi graf grid** yang menjadi dasar Fase 2 (mesin rute).
 - **Peta demo 100×100** dengan koridor jalan yang dirancang untuk memunculkan *trade-off* antar kriteria.
 - **Aplikasi web** visualisasi peta interaktif (warna, lapisan, legenda, detail sel).
-- **7 rangkaian test otomatis** yang semuanya lolos.
+- **7 rangkaian test otomatis Fase 1** yang semuanya lolos (total **20 test** bersama Fase 2).
 
 Inti konsep: setiap kotak peta adalah **simpul graf**, kotak bertetangga (4 arah) dihubungkan **sisi**, dan setiap sisi memiliki **vektor biaya 4 dimensi** (jarak, waktu, energi, biaya). Inilah yang nanti dioptimasi secara Pareto di Fase 2.
 
@@ -37,9 +37,9 @@ Inti konsep: setiap kotak peta adalah **simpul graf**, kotak bertetangga (4 arah
 | F1-11 | Kerangka web + CSS cadangan | ✅ |
 | F1-12 | Web: tampilkan grid berwarna | ✅ (lihat catatan §12) |
 | F1-13 | Web: legenda + info peta | ✅ |
-| F1-14 | Laporan Bab 1 | ⏳ (dokumen ini bahannya) |
-| F1-15 | Laporan Bab 2 (graf & grid) | ⏳ (dokumen ini bahannya) |
-| F1-16 | Uji manual akhir fase | ⏳ |
+| F1-14 | Laporan Bab 1 | ✅ `docs/laporan/BAB_1_PENDAHULUAN.md` |
+| F1-15 | Laporan Bab 2 (graf & grid) | ✅ `docs/laporan/BAB_2_GRAF_DAN_GRID.md` (+ lanjutan) |
+| F1-16 | Uji manual akhir fase | ✅ `docs/laporan/UJI_MANUAL_FASE_1.md` |
 
 ---
 
@@ -59,8 +59,8 @@ pareto-dijkstra-ta/
 │   ├── graph.h / graph.cpp      ← F1-04, F1-05
 │   ├── generator.h / generator.cpp ← F1-06 (loadMap), F1-07 (printMap)
 │   ├── main.cpp                 ← F1-08 (menu)
-│   └── pareto.h / pareto.cpp    ← Fase 2 (masih TODO)
-├── tests/                       ← 7 test otomatis + run_all.sh
+│   └── pareto.h / pareto.cpp    ← Fase 2 (sudah diimplementasikan)
+├── tests/                       ← 7 test Fase 1 + 13 test Fase 2 (total 20)
 ├── tools/
 │   ├── view_map.py              ← pratinjau peta berwarna di terminal
 │   └── export_map.js            ← regenerasi map_01.txt dari generator web
@@ -156,7 +156,7 @@ Lintasan \(A\) **mendominasi** \(B\) jika:
 \[
 A \preceq B \iff \forall k \in \{1..4\}: A_k \le B_k \;\wedge\; \exists k: A_k < B_k
 \]
-Himpunan lintasan yang tidak didominasi = **Pareto frontier**. (Algoritmanya sendiri dikerjakan di Fase 2, `src/pareto.cpp` masih TODO.)
+Himpunan lintasan yang tidak didominasi = **Pareto frontier**. (Algoritmanya sendiri dikerjakan di Fase 2 dan sudah diimplementasikan di `src/pareto.cpp`.)
 
 ---
 
@@ -318,7 +318,7 @@ ctest --test-dir build --output-on-failure
 | `test_f1_09` | F1-09 | 3 peta uji (lurus, dua jenis, terputus) |
 | `test_f1_10` | F1-10 | Peta 100×100: ukuran, karakter valid, mayoritas rintangan |
 
-Hasil terakhir: **7/7 test lolos**. Build memakai `-Wall -Wextra` tanpa warning, default **Debug** agar `assert` aktif.
+Hasil terakhir: **7/7 test Fase 1 lolos** (total **20/20** bersama Fase 2). Build memakai `-Wall -Wextra` tanpa warning, default **Debug** agar `assert` aktif.
 
 ---
 
@@ -388,8 +388,8 @@ Catatan akurat untuk laporan:
 ## 15. Batasan & Yang Belum Dikerjakan
 
 - **Fase 2 (Pareto-Dijkstra)** belum: `src/pareto.h`/`pareto.cpp` masih `TODO` (dominasi Pareto, algoritma, integrasi rute).
-- **F1-14 / F1-15**: laporan (dokumen ini bahannya).
-- **F1-16**: uji manual akhir + catat temuan.
+- **F1-14 / F1-15**: laporan — ✅ `BAB_1_PENDAHULUAN.md`, `BAB_2_GRAF_DAN_GRID.md`, `BAB_2_LANJUTAN.md`.
+- **F1-16**: uji manual akhir — ✅ `UJI_MANUAL_FASE_1.md`.
 - Web belum punya *file picker* manual (lihat §12).
 - Belum ada test otomatis untuk web (JS).
 - Titik awal/tujuan belum dipilih lewat program (direncanakan Fase 3 sesuai spec).
