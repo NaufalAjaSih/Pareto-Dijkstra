@@ -81,6 +81,10 @@ int main(int argc, char** argv) {
         "output --test memuat [FAIL]");
   check(output.find("Ringkasan:") != std::string::npos,
         "output --test tidak memuat ringkasan");
+  check(output.find("F4-07") != std::string::npos,
+        "output --test tidak memuat F4-07 brute force");
+  check(output.find("[SKIP]") == std::string::npos,
+        "--test masih memuat [SKIP] setelah F4-07 diintegrasikan");
   check((exitCode == 0) || (output.find("[FAIL]") != std::string::npos),
         "--test keluar non-nol tanpa menandai [FAIL]");
 

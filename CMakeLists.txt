@@ -26,6 +26,7 @@ set(SOURCES
     src/json_export.cpp
     src/compare.cpp
     src/cli.cpp
+    src/bruteforce.cpp
     src/selftest.cpp
     src/benchmark.cpp
 )
@@ -213,6 +214,15 @@ add_test(NAME test_f4_11
                  $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-07: brute force DFS dibandingkan Pareto Dijkstra di peta kecil.
+add_executable(test_f4_07 tests/test_f4_07.cpp src/bruteforce.cpp
+               src/pareto.cpp src/dijkstra.cpp src/cost.cpp src/graph.cpp
+               src/generator.cpp src/compare.cpp)
+target_include_directories(test_f4_07 PRIVATE src)
+add_test(NAME test_f4_07
+         COMMAND test_f4_07
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F4-01: argumen CLI dengan format r,c dan validasi koordinat 0..99.
 add_executable(test_f4_01 tests/test_f4_01.cpp src/cli.cpp)
 target_include_directories(test_f4_01 PRIVATE src)
@@ -265,6 +275,7 @@ add_custom_target(check
             test_f3_14
             test_f3_15
             test_f4_11
+            test_f4_07
             test_f4_01
             test_f4_02
             test_f4_13

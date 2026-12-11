@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "bruteforce.h"
 #include "compare.h"
 #include "cost.h"
 #include "dijkstra.h"
@@ -166,6 +167,135 @@ void testDijkstraComparison(Tally& tally) {
          "F4-10 rute Dijkstra terwakili di himpunan Pareto");
 }
 
+// ---------- F4-07: brute force DFS ----------
+bool sameCost(const CostVector& a, const CostVector& b) {
+  for (int i = 0; i < NUM_CRITERIA; ++i) {
+    const double av = getValue(a, i);
+    const double bv = getValue(b, i);
+    if (av > bv + EPSILON || bv > av + EPSILON) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool sameRouteSet(const std::vector<RouteResult>& a,
+                  const std::vector<RouteResult>& b) {
+  if (a.size() != b.size()) {
+    return false;
+  }
+  std::vector<char> used(b.size(), 0);
+  for (const RouteResult& ra : a) {
+    bool found = false;
+    for (std::size_t i = 0; i < b.size(); ++i) {
+      if (!used[i] && sameCost(ra.totalCost, b[i].totalCost)) {
+        used[i] = 1;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void testBruteForce(Tally& tally) {
+  bool ok = true;
+
+  // Peta f4_01 (8x8) disisipkan agar --test tidak bergantung pada file.
+  // Hasil Pareto yang diharapkan: 3 rute.
+  const GridMap map = makeMap(8, {"########", "#AAAA###", "#K##A###",
+                                 "#K##A###", "#K##KKS#", "#SSSSSS",
+                                 "######S#", "########"});
+  Graph graph;
+  buildGraph(map, graph);
+  const int startId = cellToId(map, 1, 1);
+  const int goalId = cellToId(map, 6, 6);
+
+  SearchStats stats;
+  const std::vector<RouteResult> pareto =
+      paretoDijkstra(graph, startId, goalId, stats);
+  const BruteForceResult brute =
+      bruteForcePareto(graph, startId, goalId, 200000);
+
+  ok = !brute.truncated && pareto.size() == 3 && brute.routes.size() == 3 &&
+       sameRouteSet(pareto, brute.routes);
+
+  // Dua jalur biaya identik harus dihitung satu rute.
+  {
+    const GridMap duplicate = makeMap(3, {"...", ".#.", "..."});
+    Graph duplicateGraph;
+    buildGraph(duplicate, duplicateGraph);
+    const int dupStart = cellToId(duplicate, 0, 0);
+    const int dupGoal = cellToId(duplicate, 2, 2);
+
+    SearchStats dupStats;
+    const std::vector<RouteResult> dupPareto =
+        paretoDijkstra(duplicateGraph, dupStart, dupGoal, dupStats);
+    const BruteForceResult dupBrute =
+        bruteForcePareto(duplicateGraph, dupStart, dupGoal, 200000);
+
+    ok = ok && dupPareto.size() == 1 && dupBrute.routes.size() == 1 &&
+         sameRouteSet(dupPareto, dupBrute.routes);
+  }
+
+  // Awal sama dengan tujuan: satu rute nol.
+  {
+    const GridMap same = makeMap(3, {"...", "...", "..."});
+    Graph sameGraph;
+    buildGraph(same, sameGraph);
+    const int sameId = cellToId(same, 1, 1);
+
+    SearchStats sameStats;
+    const std::vector<RouteResult> samePareto =
+        paretoDijkstra(sameGraph, sameId, sameId, sameStats);
+    const BruteForceResult bruteSame =
+        bruteForcePareto(sameGraph, sameId, sameId, 200000);
+
+    ok = ok && samePareto.size() == 1 && bruteSame.routes.size() == 1 &&
+         samePareto.front().path.size() == 1 &&
+         bruteSame.routes.front().path.size() == 1 &&
+         isZeroCost(samePareto.front().totalCost) &&
+         isZeroCost(bruteSame.routes.front().totalCost);
+  }
+
+  // Tidak ada jalur.
+  {
+    const GridMap none = makeMap(5, {"..#..", "..#..", "..#.."});
+    Graph noneGraph;
+    buildGraph(none, noneGraph);
+    const int noneStart = cellToId(none, 0, 0);
+    const int noneGoal = cellToId(none, 0, 4);
+
+    SearchStats noneStats;
+    const std::vector<RouteResult> nonePareto =
+        paretoDijkstra(noneGraph, noneStart, noneGoal, noneStats);
+    const BruteForceResult bruteNone =
+        bruteForcePareto(noneGraph, noneStart, noneGoal, 200000);
+
+    ok = ok && nonePareto.empty() && bruteNone.routes.empty() &&
+         !bruteNone.truncated;
+  }
+
+  // Batas jalur: peta 3x3 terbuka punya banyak jalur, jadi maxPaths=1
+  // pasti terpakai dan harus menandai hasil terpotong.
+  {
+    const GridMap limitMap = makeMap(3, {"...", "...", "..."});
+    Graph limitGraph;
+    buildGraph(limitMap, limitGraph);
+    const int limitStart = cellToId(limitMap, 0, 0);
+    const int limitGoal = cellToId(limitMap, 2, 2);
+
+    const BruteForceResult limited =
+        bruteForcePareto(limitGraph, limitStart, limitGoal, 1);
+    ok = ok && limited.truncated && !limited.routes.empty();
+  }
+
+  record(tally, ok, "F4-07 brute force cocok dengan Pareto + kasus tepi");
+}
+
 }  // namespace
 
 // ---------- F4-13 ----------
@@ -176,10 +306,7 @@ int runSelfTests() {
   testDominance(tally);
   testEdgeCases(tally);
   testDijkstraComparison(tally);
-
-  // F4-07 belum diimplementasikan; jangan dianggap gagal.
-  std::cout << "[SKIP] F4-07 brute force (belum diimplementasikan)\n";
-  ++tally.skip;
+  testBruteForce(tally);
 
   std::cout << "\nRingkasan: " << tally.pass << " PASS, " << tally.fail
             << " FAIL, " << tally.skip << " SKIP\n";
