@@ -396,12 +396,13 @@ body.dark::before{
 .drawerPanel .card-comparison{
   flex: 0 0 auto;
   display:flex; flex-direction:column;
+  gap:4px;
   overflow:hidden;
 }
 
 .drawerPanel .tradeoff-scroll{
   flex: 0 0 auto;
-  max-height: 155px;
+  max-height: 120px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -546,9 +547,12 @@ body.dark .route-tag[data-criterion="cost"]{ color:#c4b5fd }
 
 /* Tombol lihat/sembunyikan daftar rute */
 .routes-toggle{
-  flex:none;
-  height:28px;
+  width:100%;
+  height:30px;
   padding:0 10px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   border:1px solid var(--side-line);
   border-radius:8px;
   background:var(--side-soft);

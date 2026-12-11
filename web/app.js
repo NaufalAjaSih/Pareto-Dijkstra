@@ -2078,19 +2078,21 @@ function bestTagsForRoute(route, singles) {
 }
 
 function renderRoutesToggle() {
-  const card = document.getElementById("routesCard");
+  const section = document.getElementById("routesSection");
+  const footer = document.getElementById("routesFooter");
   const button = document.getElementById("btnShowAllRoutes");
-  if (!card || !button) return;
+  if (!section || !footer || !button) return;
 
   const hasRoutes = Boolean(loadedResult) &&
     Array.isArray(loadedResult.routes) &&
     loadedResult.routes.length > 0;
 
-  card.hidden = !hasRoutes || !showAllRoutes;
+  section.hidden = !hasRoutes || !showAllRoutes;
+  footer.hidden = !hasRoutes;
   button.hidden = !hasRoutes;
   button.textContent = showAllRoutes ? "Sembunyikan rute" : "Lihat semua rute";
   button.setAttribute("aria-expanded", String(showAllRoutes));
-  button.setAttribute("aria-controls", "routesCard");
+  button.setAttribute("aria-controls", "routesSection");
 }
 
 function routeMetric(label, value) {
@@ -2100,7 +2102,6 @@ function routeMetric(label, value) {
 function renderRouteTable() {
   const list = document.getElementById("routeList");
   const badge = document.getElementById("routeCountBadge");
-  const topBadge = document.getElementById("routeCountBadgeTop");
   if (!list) {
     renderRoutesToggle();
     return;
@@ -2115,16 +2116,9 @@ function renderRouteTable() {
   if (loadedResult) {
     if (loadedResult.status === "no_route") countText = "Tanpa rute";
     else if (loadedResult.status === "truncated") countText = `${routes.length} Rute · terpotong`;
-    else countText = `${routes.length} Rute Optimal`;
+    else countText = `${routes.length} Rute`;
   }
   if (badge) badge.textContent = countText;
-
-  if (topBadge) {
-    if (!loadedResult) topBadge.textContent = "Belum ada rute";
-    else if (loadedResult.status === "no_route") topBadge.textContent = "Tanpa rute";
-    else if (showAllRoutes) topBadge.textContent = `${routes.length} Rute`;
-    else topBadge.textContent = `${singles.length} Pembanding`;
-  }
 
   if (!loadedResult) {
     activeRouteIndex = null;
@@ -2378,7 +2372,7 @@ function bindRoutesToggle() {
       if (!drawer) return;
 
       if (expanding) {
-        const card = document.getElementById("routesCard");
+        const card = document.getElementById("routesSection");
         if (!card) return;
         const top = card.getBoundingClientRect().top - drawer.getBoundingClientRect().top + drawer.scrollTop;
         drawer.scrollTo({ top: Math.max(0, top - 8) });

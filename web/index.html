@@ -14,7 +14,7 @@
     --font-sans: "Outfit", sans-serif;
   }
 </style>
-<link rel="stylesheet" href="map.css?v=20261212-1">
+<link rel="stylesheet" href="map.css?v=20261212-5">
 </head>
 <body class="font-sans">
 
@@ -108,7 +108,6 @@
           Pareto Dijkstra
         </h1>
         <div class="flex items-center gap-2">
-          <span id="routeCountBadgeTop" class="text-xs font-medium text-zinc-500">Belum ada rute</span>
           <button id="routeCollapse" class="sideIconBtn" type="button" aria-label="Tutup panel rute" title="Tutup panel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 6 6 6-6 6"/>
@@ -124,8 +123,11 @@
     <!-- F3-11 + trade-off: perbandingan Dijkstra, trade-off & statistik dalam satu kartu -->
     <div id="comparisonCard" class="card-comparison w-full bg-white rounded-xl p-3 border border-zinc-200/70 flex flex-col">
       <div class="flex items-center justify-between gap-2 flex-none">
-        <span class="text-xs font-semibold text-zinc-900">Perbandingan Dijkstra, Trade-off &amp; Statistik</span>
-        <span id="comparisonBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500">
+        <div class="min-w-0">
+          <span class="block text-xs font-semibold text-zinc-900">Perbandingan Rute</span>
+          <span class="block text-[10px] text-zinc-400">Dijkstra · trade-off · statistik</span>
+        </div>
+        <span id="comparisonBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 whitespace-nowrap">
           —
         </span>
       </div>
@@ -138,7 +140,7 @@
 
       <p id="overallNote" class="flex-none text-[11px] leading-relaxed text-zinc-500" hidden></p>
 
-      <div class="tradeoff-scroll flex-none max-h-[155px] overflow-y-auto overscroll-contain space-y-2 pt-1">
+      <div class="tradeoff-scroll flex-none max-h-[120px] overflow-y-auto overscroll-contain space-y-2 pt-1">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-semibold text-zinc-900">Trade-off</span>
           <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 max-w-[52%] truncate">
@@ -156,24 +158,20 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 flex-none">
-        <span class="text-[11px] text-zinc-500">Rute Pareto</span>
+      <div id="routesSection" class="flex-none" hidden>
+        <div class="flex items-center justify-between gap-2 border-t border-zinc-100 pt-2">
+          <span class="text-[11px] font-semibold text-zinc-900">Daftar Rute</span>
+          <span id="routeCountBadge" class="text-[11px] font-medium text-zinc-500">Belum ada rute</span>
+        </div>
+        <div id="routeList" class="routeList routeListScroll mt-1">
+          <p class="route-empty">Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.</p>
+        </div>
+      </div>
+
+      <div id="routesFooter" class="flex-none border-t border-zinc-100 pt-2" hidden>
         <button id="btnShowAllRoutes" type="button" class="routes-toggle" hidden>
           Lihat semua rute
         </button>
-      </div>
-    </div>
-
-    <div id="routesCard" class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none hidden">
-      <div class="px-2 py-1 flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-400">
-        <span>Daftar Rute</span>
-        <span id="routeCountBadge">Belum ada rute</span>
-      </div>
-
-      <div id="routeList" class="routeList routeListScroll">
-        <p class="route-empty">
-          Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
-        </p>
       </div>
     </div>
 
@@ -327,6 +325,6 @@
   </aside>
 </main>
 
-<script src="app.js?v=20261212-4"></script>
+<script src="app.js?v=20261212-5"></script>
 </body>
 </html>
