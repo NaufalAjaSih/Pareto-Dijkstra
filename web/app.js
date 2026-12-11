@@ -1809,6 +1809,7 @@ function setMapLoadHint(message, kind = "ok") {
 function clearResultState() {
   loadedResult = null;
   activeRouteIndex = null;
+  showAllRoutes = false;
   startPoint = null;
   goalPoint = null;
   setResultBadge("idle", "Belum dimuat");
@@ -2045,6 +2046,19 @@ function currentRoutes() {
   return loadedResult && Array.isArray(loadedResult.routes) ? loadedResult.routes : [];
 }
 
+function ensureActiveRoute() {
+  const routes = currentRoutes();
+  if (routes.length === 0) {
+    activeRouteIndex = null;
+    return;
+  }
+
+  const selected = routes.find((route) => Number(route.index) === Number(activeRouteIndex));
+  if (!selected) {
+    activeRouteIndex = Number(routes[0].index);
+  }
+}
+
 function routeMatchesMap() {
   if (!loadedResult || !isPlainObject(loadedResult.map)) return false;
 
@@ -2078,21 +2092,19 @@ function bestTagsForRoute(route, singles) {
 }
 
 function renderRoutesToggle() {
-  const section = document.getElementById("routesSection");
   const footer = document.getElementById("routesFooter");
   const button = document.getElementById("btnShowAllRoutes");
-  if (!section || !footer || !button) return;
+  if (!footer || !button) return;
 
   const hasRoutes = Boolean(loadedResult) &&
     Array.isArray(loadedResult.routes) &&
     loadedResult.routes.length > 0;
 
-  section.hidden = !hasRoutes || !showAllRoutes;
   footer.hidden = !hasRoutes;
   button.hidden = !hasRoutes;
-  button.textContent = showAllRoutes ? "Sembunyikan rute" : "Lihat semua rute";
+  button.textContent = showAllRoutes ? "Tampilkan rute terpilih" : "Lihat semua rute";
   button.setAttribute("aria-expanded", String(showAllRoutes));
-  button.setAttribute("aria-controls", "routesSection");
+  button.setAttribute("aria-controls", "routeList");
 }
 
 function routeMetric(label, value) {
@@ -2102,6 +2114,7 @@ function routeMetric(label, value) {
 function renderRouteTable() {
   const list = document.getElementById("routeList");
   const badge = document.getElementById("routeCountBadge");
+  const title = document.getElementById("routesCardTitle");
   if (!list) {
     renderRoutesToggle();
     return;
@@ -2111,14 +2124,30 @@ function renderRouteTable() {
   const singles = loadedResult && Array.isArray(loadedResult.singles)
     ? loadedResult.singles
     : [];
+  const hasRoutes = Boolean(loadedResult) && routes.length > 0;
+
+  ensureActiveRoute();
+  const visibleRoutes = showAllRoutes
+    ? routes
+    : routes.filter((route) => Number(route.index) === Number(activeRouteIndex));
 
   let countText = "Belum ada rute";
   if (loadedResult) {
     if (loadedResult.status === "no_route") countText = "Tanpa rute";
-    else if (loadedResult.status === "truncated") countText = `${routes.length} Rute · terpotong`;
-    else countText = `${routes.length} Rute`;
+    else if (loadedResult.status === "truncated") {
+      countText = showAllRoutes
+        ? `${routes.length} Rute · terpotong`
+        : `1 dari ${routes.length} · terpotong`;
+    } else {
+      countText = showAllRoutes ? `${routes.length} Rute` : `1 dari ${routes.length}`;
+    }
   }
   if (badge) badge.textContent = countText;
+  if (title) {
+    title.textContent = hasRoutes
+      ? showAllRoutes ? "Semua Rute" : "Rute Terpilih"
+      : "Daftar Rute";
+  }
 
   if (!loadedResult) {
     activeRouteIndex = null;
@@ -2138,10 +2167,6 @@ function renderRouteTable() {
     return;
   }
 
-  if (activeRouteIndex !== null && !routes.some((route) => route.index === activeRouteIndex)) {
-    activeRouteIndex = null;
-  }
-
   const notes = [];
   if (!routeMatchesMap()) {
     notes.push("Peta di JSON berbeda dengan peta yang tampil; jalur tidak digambar.");
@@ -2154,7 +2179,7 @@ function renderRouteTable() {
     isPlainObject(single) && isIntegerValue(single.matchesRoute)
   );
 
-  const rows = routes.map((route) => {
+  const rows = visibleRoutes.map((route) => {
     const tagCriteria = hasSingleMatches
       ? bestTagsForRoute(route, singles)
       : bestRouteCriteria(route, routes);
@@ -2360,26 +2385,12 @@ function bindRoutesToggle() {
   if (!button) return;
 
   button.addEventListener("click", () => {
-    const expanding = !showAllRoutes;
-    showAllRoutes = expanding;
+    showAllRoutes = !showAllRoutes;
     renderRouteTable();
     renderTradeoff();
     renderComparison();
     scheduleRender();
-
-    requestAnimationFrame(() => {
-      const drawer = document.getElementById("routeSidebar");
-      if (!drawer) return;
-
-      if (expanding) {
-        const card = document.getElementById("routesSection");
-        if (!card) return;
-        const top = card.getBoundingClientRect().top - drawer.getBoundingClientRect().top + drawer.scrollTop;
-        drawer.scrollTo({ top: Math.max(0, top - 8) });
-      } else {
-        drawer.scrollTo({ top: 0 });
-      }
-    });
+    document.getElementById("routeSidebar")?.scrollTo({ top: 0 });
   });
 }
 
@@ -2738,6 +2749,7 @@ function resultSummary(data, file) {
 function resetResultView(file, headline, errors, warnings, badgeText = "Tidak valid") {
   loadedResult = null;
   activeRouteIndex = null;
+  showAllRoutes = false;
   setResultBadge("error", badgeText);
   const meta = document.getElementById("resultMeta");
   if (meta) {
@@ -2804,6 +2816,7 @@ function renderApiResult(data) {
   if (validation.errors.length > 0) return;
 
   activeRouteIndex = null;
+  showAllRoutes = false;
   renderRouteTable();
   renderTradeoff();
   renderComparison();
@@ -2904,6 +2917,7 @@ function loadResultFile(file) {
     }
 
     activeRouteIndex = null;
+    showAllRoutes = false;
     renderRouteTable();
     renderTradeoff();
     renderComparison();

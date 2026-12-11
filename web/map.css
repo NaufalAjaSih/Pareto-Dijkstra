@@ -394,17 +394,18 @@ body.dark::before{
 }
 
 .drawerPanel .card-comparison{
-  flex: 0 0 auto;
+  flex: 1; min-height: 0;
   display:flex; flex-direction:column;
   gap:4px;
-  overflow:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
 }
+.drawerPanel .card-comparison::-webkit-scrollbar{ width:4px }
+.drawerPanel .card-comparison::-webkit-scrollbar-thumb{ background:#d4d4d8; border-radius:999px }
+body.dark .drawerPanel .card-comparison::-webkit-scrollbar-thumb{ background:#3f3f46 }
 
 .drawerPanel .tradeoff-scroll{
   flex: 0 0 auto;
-  max-height: 120px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .drawerPanel .card-tradeoff{
