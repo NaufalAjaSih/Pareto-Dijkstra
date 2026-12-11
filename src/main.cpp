@@ -80,8 +80,9 @@ static int runCliMode(int argc, char* argv[]) {
 
   if (!parseArgs(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile)) {
     std::cerr << "Pemakaian: " << argv[0]
-              << " --map <file> --start <baris> <kolom> --goal <baris> <kolom>"
-                 " --out <file>\n";
+          << " --map <file> --start <baris,kolom> --goal <baris,kolom>"
+             " --out <file>\n"
+          << "        (--start/--goal juga bisa dua argumen terpisah: baris kolom)\n";
     return 1;
   }
 

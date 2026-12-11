@@ -211,6 +211,14 @@ add_test(NAME test_f4_11
                  $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-01: argumen CLI dengan format r,c dan validasi koordinat 0..99.
+add_executable(test_f4_01 tests/test_f4_01.cpp src/cli.cpp)
+target_include_directories(test_f4_01 PRIVATE src)
+add_dependencies(test_f4_01 pareto-dijkstra)
+add_test(NAME test_f4_01
+         COMMAND test_f4_01 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
@@ -223,5 +231,6 @@ add_custom_target(check
             test_f3_14
             test_f3_15
             test_f4_11
+            test_f4_01
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

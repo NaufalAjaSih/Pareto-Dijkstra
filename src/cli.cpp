@@ -30,6 +30,60 @@ static bool parseIntStrict(const char* text, int& value) {
   return true;
 }
 
+// Mengubah teks "baris,kolom" menjadi dua koordinat. Mengembalikan false
+// bila format salah (koma hilang, bagian kosong, atau koma berlebih).
+bool parsePoint(const char* text, int& row, int& col) {
+  if (!text) {
+    return false;
+  }
+  const std::string value(text);
+  const std::size_t comma = value.find(',');
+  if (comma == std::string::npos) {
+    return false;
+  }
+  const std::string rowText = value.substr(0, comma);
+  const std::string colText = value.substr(comma + 1);
+  if (rowText.empty() || colText.empty() ||
+      colText.find(',') != std::string::npos) {
+    return false;
+  }
+  return parseIntStrict(rowText.c_str(), row) &&
+         parseIntStrict(colText.c_str(), col);
+}
+
+// Membaca titik untuk --start/--goal. Diterima bentuk "r,c" (satu argumen)
+// atau "r" "c" (dua argumen). `index` menunjuk pada flag; setelah balik,
+// menunjuk pada argumen terakhir yang sudah dikonsumsi.
+bool readPointArg(int argc, char* argv[], int& index, int& row, int& col) {
+  if (index + 1 >= argc) {
+    std::cerr << "Argumen titik tidak lengkap; gunakan baris,kolom atau dua "
+                 "bilangan bulat.\n";
+    return false;
+  }
+
+  const char* first = argv[index + 1];
+  const std::string text(first ? first : "");
+  if (text.find(',') != std::string::npos) {
+    if (!parsePoint(first, row, col)) {
+      std::cerr << "Koordinat titik harus berbentuk baris,kolom (misalnya "
+                  "4,1).\n";
+      return false;
+    }
+    index += 1;
+    return true;
+  }
+
+  if (index + 2 >= argc ||
+      !parseIntStrict(argv[index + 1], row) ||
+      !parseIntStrict(argv[index + 2], col)) {
+    std::cerr << "Argumen titik harus berbentuk baris,kolom atau dua bilangan "
+                "bulat.\n";
+    return false;
+  }
+  index += 2;
+  return true;
+}
+
 bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
                int& sCol, int& gRow, int& gCol, std::string& outFile) {
   if (argc <= 1 || !argv) {
@@ -66,22 +120,22 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
       tmpOut = argv[++i];
       hasOut = true;
     } else if (flag == "--start") {
-      if (hasStart || i + 2 >= argc ||
-          !parseIntStrict(argv[i + 1], tmpSRow) ||
-          !parseIntStrict(argv[i + 2], tmpSCol)) {
-        std::cerr << "Argumen --start harus diikuti dua bilangan bulat.\n";
+      if (hasStart) {
+        std::cerr << "Argumen --start duplikat.\n";
         return false;
       }
-      i += 2;
+      if (!readPointArg(argc, argv, i, tmpSRow, tmpSCol)) {
+        return false;
+      }
       hasStart = true;
     } else if (flag == "--goal") {
-      if (hasGoal || i + 2 >= argc ||
-          !parseIntStrict(argv[i + 1], tmpGRow) ||
-          !parseIntStrict(argv[i + 2], tmpGCol)) {
-        std::cerr << "Argumen --goal harus diikuti dua bilangan bulat.\n";
+      if (hasGoal) {
+        std::cerr << "Argumen --goal duplikat.\n";
         return false;
       }
-      i += 2;
+      if (!readPointArg(argc, argv, i, tmpGRow, tmpGCol)) {
+        return false;
+      }
       hasGoal = true;
     } else {
       std::cerr << "Argumen tidak dikenal: " << flag << "\n";
@@ -91,6 +145,12 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
 
   if (!hasMap || !hasStart || !hasGoal || !hasOut) {
     std::cerr << "Argumen kurang. Wajib sertakan --map, --start, --goal, dan --out.\n";
+    return false;
+  }
+
+  if (tmpSRow < 0 || tmpSRow > 99 || tmpSCol < 0 || tmpSCol > 99 ||
+      tmpGRow < 0 || tmpGRow > 99 || tmpGCol < 0 || tmpGCol > 99) {
+    std::cerr << "Koordinat titik harus berada pada rentang 0..99.\n";
     return false;
   }
 
