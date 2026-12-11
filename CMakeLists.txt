@@ -219,6 +219,13 @@ add_test(NAME test_f4_01
          COMMAND test_f4_01 $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-02: keluaran JSON ke stdout yang bersih lewat --json.
+add_executable(test_f4_02 tests/test_f4_02.cpp)
+add_dependencies(test_f4_02 pareto-dijkstra)
+add_test(NAME test_f4_02
+         COMMAND test_f4_02 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
@@ -232,5 +239,6 @@ add_custom_target(check
             test_f3_15
             test_f4_11
             test_f4_01
+            test_f4_02
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

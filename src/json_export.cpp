@@ -173,11 +173,11 @@ static void writeSinglesJson(std::ostringstream& oss,
   oss << "\n  ],\n";
 }
 
-bool writeResultJson(const std::string& filename, const GridMap& map,
-                     const std::string& mapFile, int startId, int goalId,
-                     const std::vector<RouteResult>& routes,
-                     const std::vector<RouteResult>& singles,
-                     const SearchStats& stats) {
+std::string buildResultJson(const GridMap& map, const std::string& mapFile,
+                           int startId, int goalId,
+                           const std::vector<RouteResult>& routes,
+                           const std::vector<RouteResult>& singles,
+                           const SearchStats& stats) {
   int startRow = -1;
   int startCol = -1;
   int goalRow = -1;
@@ -228,12 +228,25 @@ bool writeResultJson(const std::string& filename, const GridMap& map,
 
   oss << "  \"paretoOnlyCount\": " << paretoOnlyCount << "\n";
   oss << "}\n";
+  return oss.str();
+}
 
+bool writeJsonString(const std::string& filename, const std::string& json) {
   std::ofstream out(filename);
   if (!out.is_open()) {
     return false;
   }
-  out << oss.str();
+  out << json;
   out.flush();
   return static_cast<bool>(out);
+}
+
+bool writeResultJson(const std::string& filename, const GridMap& map,
+                     const std::string& mapFile, int startId, int goalId,
+                     const std::vector<RouteResult>& routes,
+                     const std::vector<RouteResult>& singles,
+                     const SearchStats& stats) {
+  return writeJsonString(filename, buildResultJson(map, mapFile, startId,
+                                                   goalId, routes, singles,
+                                                   stats));
 }

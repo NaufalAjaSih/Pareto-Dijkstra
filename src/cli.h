@@ -11,3 +11,10 @@
 // tidak dikenal, atau bukan bilangan bulat yang valid.
 bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
                int& sCol, int& gRow, int& gCol, std::string& outFile);
+
+// ---------- F4-02 ----------
+// Versi dengan opsi --json. --out tidak wajib bila --json dipakai; JSON
+// dicetak ke stdout. Koordinat tetap wajib 0..99 dan mendukung r,c.
+bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
+               int& sCol, int& gRow, int& gCol, std::string& outFile,
+               bool& json);

@@ -26,3 +26,14 @@ bool writeResultJson(const std::string& filename, const GridMap& map,
                      const std::vector<RouteResult>& routes,
                      const std::vector<RouteResult>& singles,
                      const SearchStats& stats);
+
+// ---------- F4-02 ----------
+// Bangun teks JSON hasil pencarian; isinya sama dengan result.json.
+std::string buildResultJson(const GridMap& map, const std::string& mapFile,
+                           int startId, int goalId,
+                           const std::vector<RouteResult>& routes,
+                           const std::vector<RouteResult>& singles,
+                           const SearchStats& stats);
+
+// Tulis teks JSON ke file. Mengembalikan false bila file gagal dibuka/ditulis.
+bool writeJsonString(const std::string& filename, const std::string& json);

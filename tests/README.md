@@ -1,8 +1,8 @@
-# Test Fase 1, Fase 2, dan Fase 3
+# Test Fase 1, Fase 2, Fase 3, dan Fase 4
 
-Semua test otomatis untuk Fase 1, Fase 2, dan Fase 3 dikumpulkan di folder ini
-dan dijalankan lewat **CTest**. Setiap file `test_fX_XX.cpp` memetakan ke satu
-kartu tugas.
+Semua test otomatis untuk Fase 1, Fase 2, Fase 3, dan Fase 4 dikumpulkan di
+folder ini dan dijalankan lewat **CTest**. Setiap file `test_fX_XX.cpp` memetakan
+ke satu kartu tugas.
 
 ## Cara menjalankan semua test sekaligus
 
@@ -54,6 +54,9 @@ cmake --build build --target check
 | `test_f3_07` | F3-07 | Validasi JSON: 3 rute, tanpa rute, awal = tujuan, tanpa koma berlebih |
 | `test_f3_14` | F3-14 | Peta kedua: 3 rute, rute 2 "Seimbang", `paretoOnlyCount` 1 |
 | `test_f3_15` | F3-15 | End-to-end CLI: tiny 3 rute, `no_route`, peta 100×100 tanpa crash |
+| `test_f4_01` | F4-01 | `parseArgs` format `r,c`/dua argumen, validasi 0..99, eksekusi CLI (comma, bentuk lama, input salah) |
+| `test_f4_02` | F4-02 | `--json`: stdout murni JSON, `--out` identik, ringkasan di stderr, `no_route`, input salah |
+| `test_f4_11` | F4-11 | Delapan peta Fase 4: ukuran, jalur, JSON, `paretoOnlyCount`, potongan benchmark dari map_01 |
 
 ## Catatan F1-08
 

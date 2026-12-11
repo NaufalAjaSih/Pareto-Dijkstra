@@ -73,16 +73,19 @@ static bool validateEndpoints(const GridMap& map, int startRow, int startCol,
 static int runCliMode(int argc, char* argv[]) {
   std::string mapFile;
   std::string outFile;
+  bool json = false;
   int sRow = -1;
   int sCol = -1;
   int gRow = -1;
   int gCol = -1;
 
-  if (!parseArgs(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile)) {
+  if (!parseArgs(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile,
+                 json)) {
     std::cerr << "Pemakaian: " << argv[0]
           << " --map <file> --start <baris,kolom> --goal <baris,kolom>"
-             " --out <file>\n"
-          << "        (--start/--goal juga bisa dua argumen terpisah: baris kolom)\n";
+             " [--out <file>] [--json]\n"
+          << "        (--start/--goal juga bisa dua argumen terpisah: baris kolom)\n"
+          << "        Tanpa --out, gunakan --json agar JSON keluar ke stdout.\n";
     return 1;
   }
 
@@ -115,18 +118,29 @@ static int runCliMode(int argc, char* argv[]) {
     }
   }
 
-  if (!writeResultJson(outFile, map, mapFile, startId, goalId, routes, singles,
-                       stats)) {
+  const std::string jsonText =
+      buildResultJson(map, mapFile, startId, goalId, routes, singles, stats);
+  if (!outFile.empty() && !writeJsonString(outFile, jsonText)) {
     std::cerr << "Gagal menulis file hasil: " << outFile << "\n";
     return 1;
   }
 
   const int paretoOnly = countParetoOnlyRoutes(routes, singles);
-  std::cout << "Peta " << mapFile << " (" << map.width << "x" << map.height
-            << "), (" << sRow << "," << sCol << ") -> (" << gRow << ","
-            << gCol << "): " << routes.size() << " rute, hanya Pareto: "
-            << paretoOnly << ", " << stats.labelsCreated << " label, "
-            << stats.timeMs << " ms -> " << outFile << "\n";
+  const std::string destination = outFile.empty() ? "stdout" : outFile;
+  if (json) {
+    std::cout << jsonText;
+    std::cerr << "Peta " << mapFile << " (" << map.width << "x" << map.height
+              << "), (" << sRow << "," << sCol << ") -> (" << gRow << ","
+              << gCol << "): " << routes.size() << " rute, hanya Pareto: "
+              << paretoOnly << ", " << stats.labelsCreated << " label, "
+              << stats.timeMs << " ms -> " << destination << "\n";
+  } else {
+    std::cout << "Peta " << mapFile << " (" << map.width << "x" << map.height
+              << "), (" << sRow << "," << sCol << ") -> (" << gRow << ","
+              << gCol << "): " << routes.size() << " rute, hanya Pareto: "
+              << paretoOnly << ", " << stats.labelsCreated << " label, "
+              << stats.timeMs << " ms -> " << outFile << "\n";
+  }
   return 0;
 }
 

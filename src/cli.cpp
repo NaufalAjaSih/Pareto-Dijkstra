@@ -84,8 +84,11 @@ bool readPointArg(int argc, char* argv[], int& index, int& row, int& col) {
   return true;
 }
 
-bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
-               int& sCol, int& gRow, int& gCol, std::string& outFile) {
+namespace {
+
+bool parseArgsImpl(int argc, char* argv[], std::string& mapFile, int& sRow,
+                   int& sCol, int& gRow, int& gCol, std::string& outFile,
+                   bool& json, bool allowJson) {
   if (argc <= 1 || !argv) {
     return false;
   }
@@ -94,6 +97,7 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
   bool hasStart = false;
   bool hasGoal = false;
   bool hasOut = false;
+  bool hasJson = false;
 
   std::string tmpMap;
   std::string tmpOut;
@@ -101,6 +105,7 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
   int tmpSCol = 0;
   int tmpGRow = 0;
   int tmpGCol = 0;
+  json = false;
 
   for (int i = 1; i < argc; ++i) {
     const std::string flag = argv[i] ? argv[i] : "";
@@ -119,6 +124,12 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
       }
       tmpOut = argv[++i];
       hasOut = true;
+    } else if (flag == "--json") {
+      if (!allowJson || hasJson) {
+        std::cerr << "Argumen --json tidak valid atau duplikat.\n";
+        return false;
+      }
+      hasJson = true;
     } else if (flag == "--start") {
       if (hasStart) {
         std::cerr << "Argumen --start duplikat.\n";
@@ -143,9 +154,20 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
     }
   }
 
-  if (!hasMap || !hasStart || !hasGoal || !hasOut) {
-    std::cerr << "Argumen kurang. Wajib sertakan --map, --start, --goal, dan --out.\n";
+  if (!hasMap || !hasStart || !hasGoal) {
+    std::cerr << "Argumen kurang. Wajib sertakan --map, --start, dan --goal.\n";
     return false;
+  }
+  if (!hasOut) {
+    if (allowJson && hasJson) {
+      // JSON akan dicetak ke stdout, tanpa file.
+    } else if (allowJson) {
+      std::cerr << "Argumen kurang. Wajib sertakan --out atau --json.\n";
+      return false;
+    } else {
+      std::cerr << "Argumen kurang. Wajib sertakan --map, --start, --goal, dan --out.\n";
+      return false;
+    }
   }
 
   if (tmpSRow < 0 || tmpSRow > 99 || tmpSCol < 0 || tmpSCol > 99 ||
@@ -159,6 +181,26 @@ bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
   sCol = tmpSCol;
   gRow = tmpGRow;
   gCol = tmpGCol;
-  outFile = tmpOut;
+  outFile = hasOut ? tmpOut : std::string();
+  json = hasJson;
   return true;
+}
+
+}  // namespace
+
+// Versi F3-05: --out wajib dan --json tidak dikenali.
+bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
+               int& sCol, int& gRow, int& gCol, std::string& outFile) {
+  bool json = false;
+  return parseArgsImpl(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile,
+                       json, false);
+}
+
+// ---------- F4-02 ----------
+// Versi dengan --json: --out tidak wajib, JSON dicetak ke stdout.
+bool parseArgs(int argc, char* argv[], std::string& mapFile, int& sRow,
+               int& sCol, int& gRow, int& gCol, std::string& outFile,
+               bool& json) {
+  return parseArgsImpl(argc, argv, mapFile, sRow, sCol, gRow, gCol, outFile,
+                       json, true);
 }
