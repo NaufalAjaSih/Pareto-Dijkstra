@@ -72,3 +72,8 @@ test ini langsung memverifikasi perilaku menu.
 `100 100`, lalu grid 100x100. `loadMap`, `tools/view_map.py`, dan verifikasi
 web (`web/app.js`) sudah mendukung header ini. `test_f1_10` memuat file
 tersebut secara langsung dan memeriksa ukuran serta komposisi selnya.
+
+## Catatan F4-05
+
+Hitung otomatis di web belum punya test CTest; verifikasi manual dengan browser
+dan server lokal ada di `docs/laporan/UJI_F4_05.md`.

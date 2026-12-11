@@ -318,6 +318,10 @@ let endpointMode = null;
 let startPoint = null;
 let goalPoint = null;
 
+/* F4-05: token permintaan hitung otomatis, agar hasil lama tidak
+   menimpa hasil baru bila pengguna mengganti titik dengan cepat. */
+let calculationRequestId = 0;
+
 let W = 0;
 let H = 0;
 let S = 0;
@@ -1444,6 +1448,7 @@ function bindMapControls() {
       renderEndpointState();
       refreshEndpointHint();
       scheduleRender();
+      if (startPoint && goalPoint) calculateEndpoints();
       return;
     }
 
@@ -1545,7 +1550,7 @@ function refreshEndpointHint() {
   } else if (endpointMode === "goal") {
     hint.textContent = "Klik kotak di peta untuk titik tujuan.";
   } else if (startPoint && goalPoint) {
-    hint.textContent = "Kedua titik siap. Salin perintah ke terminal.";
+    hint.textContent = "Kedua titik siap. Hasil otomatis dihitung di server.";
   } else if (startPoint) {
     hint.textContent = "Set Goal, lalu klik kotak tujuan di peta.";
   } else if (goalPoint) {
@@ -2686,6 +2691,85 @@ function renderResult(data, file, errors, warnings) {
 
   setResultBadge(badgeKind, badgeText);
   setResultWarnings([], allWarnings);
+}
+
+/* ───────────────── F4-05: HITUNG OTOMATIS DI SERVER ───────────────── */
+function renderApiResult(data) {
+  const file = { name: "api/calculate" };
+  const validation = validateResult(data);
+  const warnings = [...validation.warnings, ...compareResultWithMap(data)];
+
+  renderResult(data, file, validation.errors, warnings);
+  if (validation.errors.length > 0) return;
+
+  activeRouteIndex = null;
+  renderRouteTable();
+  renderTradeoff();
+  renderComparison();
+  scheduleRender();
+
+  document.dispatchEvent(new CustomEvent("pareto:result-loaded", {
+    detail: { data, file },
+  }));
+}
+
+function renderApiError(message, headline = "Gagal menghitung") {
+  resetResultView({ name: "api/calculate" }, headline, [message], [], headline);
+}
+
+async function calculateEndpoints() {
+  if (!startPoint || !goalPoint) return;
+
+  const mapName = baseName(map.source) || "map_01.txt";
+  const query = new URLSearchParams({
+    map: `maps/${mapName}`,
+    start: `${startPoint.row},${startPoint.col}`,
+    goal: `${goalPoint.row},${goalPoint.col}`,
+  });
+  const requestId = ++calculationRequestId;
+
+  setResultBadge("warn", "Menghitung…");
+  const meta = document.getElementById("resultMeta");
+  if (meta) {
+    meta.innerHTML =
+      "<strong>api/calculate</strong> · Menghitung rute Pareto di server C++…";
+  }
+
+  try {
+    const response = await fetch(`/api/calculate?${query.toString()}`, {
+      cache: "no-store",
+    });
+
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch (_) {
+      payload = null;
+    }
+
+    if (requestId !== calculationRequestId) return;
+
+    if (!response.ok) {
+      const message = payload && payload.error
+        ? payload.error
+        : `Server menolak permintaan (HTTP ${response.status}).`;
+      renderApiError(message);
+      return;
+    }
+
+    if (!payload || typeof payload !== "object" || payload.status === "error") {
+      renderApiError("Respons server bukan hasil pencarian yang valid.");
+      return;
+    }
+
+    renderApiResult(payload);
+  } catch (error) {
+    if (requestId !== calculationRequestId) return;
+    const message = window.location.protocol === "file:"
+      ? "Mode file:// tidak dapat memanggil server. Jalankan `python3 tools/serve_web.py`, lalu buka http://localhost:8000."
+      : `Tidak dapat terhubung ke server. Pastikan tools/serve_web.py berjalan. (${error.message})`;
+    renderApiError(message);
+  }
 }
 
 function loadResultFile(file) {
