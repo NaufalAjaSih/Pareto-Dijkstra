@@ -28,6 +28,24 @@ static std::string readAll(const std::string& path) {
   return oss.str();
 }
 
+// Membuat peta 100x100 dengan koridor L dari (3,4) ke (90,95) untuk menguji
+// contoh pada kartu F4-01 di ujung batas koordinat 0..99.
+static bool writeWideMap(const std::string& path) {
+  std::vector<std::string> rows(100, std::string(100, '#'));
+  for (int col = 4; col <= 95; ++col) rows[3][col] = '.';
+  for (int row = 3; row <= 90; ++row) rows[row][95] = '.';
+
+  std::ofstream out(path);
+  if (!out.is_open()) {
+    return false;
+  }
+  out << "100 100\n";
+  for (const std::string& row : rows) {
+    out << row << "\n";
+  }
+  return static_cast<bool>(out);
+}
+
 static bool runParseArgs(std::vector<std::string> args, std::string& mapFile,
                          int& sRow, int& sCol, int& gRow, int& gCol,
                          std::string& outFile) {
@@ -165,6 +183,23 @@ int main(int argc, char** argv) {
                       output) == 0);
     assert(fileExists(oldOut));
     std::remove(oldOut.c_str());
+
+    // Contoh kartu F4-01: (3,4) -> (90,95) di peta 100x100.
+    const std::string wideMap = "test_f4_01_wide_100x100.txt";
+    const std::string wideOut = "test_f4_01_wide.json";
+    std::remove(wideMap.c_str());
+    std::remove(wideOut.c_str());
+    assert(writeWideMap(wideMap));
+    assert(runCommand("\"" + exe +
+                          "\" --map " + wideMap + " --start 3,4 --goal "
+                          "90,95 --out " +
+                          wideOut,
+                      output) == 0);
+    assert(fileExists(wideOut));
+    const std::string wideJson = readAll(wideOut);
+    assert(wideJson.find("\"status\": \"ok\"") != std::string::npos);
+    std::remove(wideMap.c_str());
+    std::remove(wideOut.c_str());
 
     // Koordinat 100 ditolak, kode 1, dan tidak ada file.
     const std::string badOut = "test_f4_01_should_not_exist.json";
