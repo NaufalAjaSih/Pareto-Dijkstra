@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 4 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **11 Desember 2026** — **8 selesai, 3 sebagian, 7 belum** dari 18 tugas. CTest saat ini **32/32 lulus**.
+Status terakhir diperbarui: **11 Desember 2026** — **11 selesai, 3 sebagian, 4 belum** dari 18 tugas. Dua tes baru (F4-12/F4-13) lulus manual; total target CTest menjadi 34.
 
 Keterangan status:
 
@@ -49,8 +49,8 @@ Keterangan status:
        _(Selesai: 5 peta kecil 6×6–8×8 (rintangan, tol, sempit, buntu, banyak koridor), 1 peta `no_route`, serta `f4_bench_20x20` dan `f4_bench_50x50` dari `map_01`; semuanya diverifikasi `tools/verify_f4_11.sh` + `test_f4_11`. Commit `172fe76`.)_
 - [x] **F4-12** | Benchmark runner dan CSV
        _(Selesai: `src/benchmark.cpp` + `--bench [file.csv]`; 3 skenario (20x20, 50x50, 100x100), tiap skenario 5 kali, waktu `std::chrono` dirata-rata, mencatat label dan rute Pareto. Menghasilkan `benchmark.csv` (7 kolom wajib + `waktu_dijkstra_ms`). Diuji `tests/test_f4_12.cpp`.)_
-- [ ] **F4-15** | Tabel dan grafik benchmark  
-       _(Belum ada; menunggu `benchmark.csv` dari F4-12.)_
+- [x] **F4-15** | Tabel dan grafik benchmark
+       _(Selesai: `docs/laporan/BENCHMARK_F4.md` berisi tabel dan analisis dari `benchmark.csv`, serta `docs/images/benchmark_waktu.svg` dan `docs/images/benchmark_label.svg` (skala log).)_
 
 ## 5. Laporan dan Demo
 
@@ -72,7 +72,7 @@ Keterangan status:
 - [ ] Pareto Dijkstra sama dengan brute force di minimal 5 peta kecil. _(F4-07 belum.)_
 - [~] Rute terbaik tiap kriteria dari Dijkstra biasa terwakili di himpunan Pareto. _(Sudah tampil di JSON/web/menu, tetapi belum ada tes F4-10 khusus.)_
 - [~] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(Baru 1 pasangan + alias map di `verify_f4_03.py`.)_
-- [ ] `benchmark.csv`, tabel, dan grafik tersedia. _(F4-12/F4-15 belum.)_
+- [x] `benchmark.csv`, tabel, dan grafik tersedia. _(F4-12/F4-15.)_
 - [ ] Bab Pengujian di laporan terisi. _(F4-16 belum.)_
 - [ ] Slide pengujian selesai di PPT. _(F4-17 belum.)_
 - [ ] Gladi bersih demo berhasil dua kali berturut-turut. _(F4-18 belum.)_
@@ -83,17 +83,14 @@ Keterangan status:
 
 | Status | Tugas |
 | :--- | :--- |
-| Selesai (8) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-08, F4-11 |
+| Selesai (11) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-08, F4-11, F4-12, F4-13, F4-15 |
 | Sebagian (3) | F4-09, F4-10, F4-14 |
-| Belum (7) | F4-07, F4-12, F4-13, F4-15, F4-16, F4-17, F4-18 |
+| Belum (4) | F4-07, F4-16, F4-17, F4-18 |
 
 Urutan yang disarankan:
 
-1. **F4-07** brute force DFS — pembuktian utama, memakai peta F4-11.
-2. **F4-09/F4-10** lengkapi tes kasus tepi dan tabel pembanding Dijkstra.
-3. **F4-13** `--test` — membungkus F4-08/F4-09/F4-10 menjadi satu perintah PASS/FAIL.
-4. **F4-14** perluas perbandingan server vs CLI ke 5 pasangan.
-5. **F4-12** benchmark runner + CSV, lalu **F4-15** tabel/grafik.
-6. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
+1. **F4-07** brute force DFS — lalu sambungkan ke `--test` agar baris SKIP menjadi PASS.
+2. **F4-09/F4-10/F4-14** lengkapi tes kasus tepi, tabel pembanding Dijkstra, dan 5 pasangan server vs CLI.
+3. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
 
-> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-07, F4-13, F4-12/F4-15, dan F4-16/F4-17 selesai.
+> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-07, F4-09/F4-10/F4-14, dan F4-16/F4-17/F4-18 selesai.
