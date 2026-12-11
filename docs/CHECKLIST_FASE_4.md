@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 4 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **11 Desember 2026** — **12 selesai, 3 sebagian, 3 belum** dari 18 tugas. F4-07 dan F4-13 sekarang lengkap; CTest Debug **35/35 lulus**, dan test F4-07/F4-12/F4-13 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
+Status terakhir diperbarui: **11 Desember 2026** — **13 selesai, 2 sebagian, 3 belum** dari 18 tugas. F4-07, F4-09, dan F4-13 sekarang lengkap; CTest Debug **36/36 lulus**, dan test F4-07/F4-09/F4-12/F4-13 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
 
 Keterangan status:
 
@@ -31,15 +31,15 @@ Keterangan status:
 ## 3. Pengujian dan Pembanding
 
 - [x] **F4-07** | Brute force DFS untuk peta kecil
-       _(Selesai: `src/bruteforce.cpp`/`.h` — DFS jalur sederhana, akumulator biaya, dedup biaya identik, filter dominasi, dan batas `maxPaths`. Diuji `tests/test_f4_07.cpp` pada 5 peta F4-11 (3/2/2/1/9 rute) plus `f4_06` tanpa jalur, dua jalur biaya identik, awal=tujuan, dan batas jalur. Sudah terintegrasi di `--test`; output 8 PASS, 0 FAIL, 0 SKIP.)_
+       _(Selesai: `src/bruteforce.cpp`/`.h` — DFS jalur sederhana, akumulator biaya, dedup biaya identik, filter dominasi, dan batas `maxPaths`. Diuji `tests/test_f4_07.cpp` pada 5 peta F4-11 (3/2/2/1/9 rute) plus `f4_06` tanpa jalur, dua jalur biaya identik, awal=tujuan, dan batas jalur. Sudah terintegrasi di `--test`; output 9 PASS, 0 FAIL, 0 SKIP.)_
 - [x] **F4-08** | Tes fungsi dominasi  
        _(Tercakup di `tests/test_f2_04.cpp`: 16 assertion/6 kelompok kasus — A mendominasi B, B mendominasi A, trade-off, nilai sama, beda satu kriteria, batas `EPSILON`. **Catatan:** tidak ada file `test_f4_08.cpp` terpisah; bila dosen meminta kartu F4-08 secara eksplisit, tinggal dijadikan file tes baru atau diberi nama ulang.)_
-- [~] **F4-09** | Tes kasus tepi  
-       _(Sebagian sudah ada: awal=tujuan dan titik rintangan/luar peta di `test_f2_15`; `no_route` di `test_f2_15`/`verify_f3_07`; dua rute bernilai identik di `test_f2_11`. **Belum:** file `test_f4_09` khusus dan skenario “tujuan terkurung rintangan” yang eksplisit.)_
+- [x] **F4-09** | Tes kasus tepi
+       _(Selesai: `tests/test_f4_09.cpp` memakai cek eksplisit (valid di Release) untuk awal=tujuan (termasuk peta 1×1), tujuan/awal terkurung rintangan, titik di rintangan/luar peta, dua area terpisah, dua jalur biaya identik, dan CLI `no_route` JSON. Ditambah kasus “tujuan terkurung rintangan” di `--test`; sekarang 9 PASS, 0 FAIL, 0 SKIP. CTest Debug 36/36.)_
 - [~] **F4-10** | Pembanding Dijkstra biasa per kriteria  
        _(Data `singles` + `matchesRoute` sudah ada di JSON; panel web “Perbandingan Dijkstra & Statistik” dan `paretoOnlyCount` sudah menampilkan status cocok/tidak; menu 4 mencetak Dijkstra per kriteria. **Belum:** fungsi/tabel CLI khusus “kriteria · terbaik Dijkstra · terbaik Pareto · status” sebagai satu keluaran.)_
 - [x] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)
-       _(Selesai: `src/selftest.cpp` menjalankan F4-08, F4-09, F4-10, dan F4-07 brute force; mencetak PASS/FAIL per cek dan ringkasan; exit non-nol bila ada FAIL. Output akhir: 8 PASS, 0 FAIL, 0 SKIP. `tests/test_f4_13.cpp` memakai cek eksplisit (valid di Release) dan menguji jalur FAIL dengan executable palsu.)_
+       _(Selesai: `src/selftest.cpp` menjalankan F4-08, F4-09, F4-10, dan F4-07 brute force; mencetak PASS/FAIL per cek dan ringkasan; exit non-nol bila ada FAIL. Output akhir: 9 PASS, 0 FAIL, 0 SKIP. `tests/test_f4_13.cpp` memakai cek eksplisit (valid di Release) dan menguji jalur FAIL dengan executable palsu.)_
 - [~] **F4-14** | Tes hasil server sama dengan CLI  
        _(`tools/verify_f4_03.py` sudah membandingkan API vs CLI untuk satu pasangan (`tiny` 3 rute) dan alias map. **Belum:** minimal 5 pasangan titik berbeda seperti kartu tugas.)_
 
@@ -68,7 +68,7 @@ Keterangan status:
 - [x] CLI menerima start, goal, peta lewat argumen dan bisa mencetak JSON. _(F4-01, F4-02.)_
 - [x] Server berjalan dengan satu perintah dan web menghitung otomatis. _(F4-03, F4-05; `python3 tools/serve_web.py` lalu klik Set Start/Goal.)_
 - [x] Input salah tidak membuat server atau web rusak. _(F4-03/F4-04: error JSON; F4-06: pesan di web.)_
-- [~] Tes dominasi dan kasus tepi PASS. _(Dominasi tercakup `test_f2_04`; kasus tepi sebagian di `test_f2_15`/`test_f2_11`; belum ada F4-09 khusus.)_
+- [x] Tes dominasi dan kasus tepi PASS. _(Dominasi `test_f2_04`; kasus tepi `test_f4_09` — awal=tujuan, tujuan/awal terkurung rintangan, di rintangan/luar peta, biaya identik, dua area terpisah, CLI no_route — plus `test_f2_15`.)_
 - [x] Pareto Dijkstra sama dengan brute force di minimal 5 peta kecil. _(F4-07: `test_f4_07` memakai f4_01..f4_05 = 3/2/2/1/9 rute; f4_06 tanpa jalur; plus kasus biaya identik, awal=tujuan, dan batas jalur.)_
 - [~] Rute terbaik tiap kriteria dari Dijkstra biasa terwakili di himpunan Pareto. _(Sudah tampil di JSON/web/menu, tetapi belum ada tes F4-10 khusus.)_
 - [~] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(Baru 1 pasangan + alias map di `verify_f4_03.py`.)_
@@ -83,13 +83,13 @@ Keterangan status:
 
 | Status | Tugas |
 | :--- | :--- |
-| Selesai (12) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-11, F4-12, F4-13, F4-15 |
-| Sebagian (3) | F4-09, F4-10, F4-14 |
+| Selesai (13) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-09, F4-11, F4-12, F4-13, F4-15 |
+| Sebagian (2) | F4-10, F4-14 |
 | Belum (3) | F4-16, F4-17, F4-18 |
 
 Urutan yang disarankan:
 
-1. **F4-09/F4-10/F4-14** lengkapi tes kasus tepi, tabel pembanding Dijkstra, dan 5 pasangan server vs CLI.
+1. **F4-10/F4-14** lengkapi tabel pembanding Dijkstra dan 5 pasangan server vs CLI.
 2. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
 
-> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-09/F4-10/F4-14, dan F4-16/F4-17/F4-18 selesai.
+> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-10/F4-14, dan F4-16/F4-17/F4-18 selesai.

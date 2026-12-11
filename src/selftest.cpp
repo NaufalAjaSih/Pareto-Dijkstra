@@ -112,6 +112,22 @@ void testEdgeCases(Tally& tally) {
     record(tally, routes.empty(), "F4-09 tidak ada jalur");
   }
 
+  // Tujuan terisolasi oleh rintangan di semua empat arah.
+  {
+    const GridMap map = makeMap(
+        7, {"#######", "#.....#", "#.###.#", "#.#.#.#", "#.###.#",
+            "#.....#", "#######"});
+    Graph graph;
+    buildGraph(map, graph);
+    const int startId = cellToId(map, 1, 1);
+    const int goalId = cellToId(map, 3, 3);
+    SearchStats stats;
+    const std::vector<RouteResult> routes =
+        paretoDijkstra(graph, startId, goalId, stats);
+    record(tally, routes.empty() && !stats.truncated,
+           "F4-09 tujuan terkurung rintangan");
+  }
+
   // Dua jalur dengan biaya sama persis harus menyisakan satu rute Pareto.
   {
     const GridMap map = makeMap(3, {"...", ".#.", "..."});

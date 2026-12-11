@@ -223,6 +223,16 @@ add_test(NAME test_f4_07
          COMMAND test_f4_07
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-09: tes kasus tepi (awal=tujuan, terkurung rintangan, di rintangan/
+# luar peta, biaya identik, dua area terpisah) dan CLI no_route.
+add_executable(test_f4_09 tests/test_f4_09.cpp src/bruteforce.cpp
+               src/pareto.cpp src/dijkstra.cpp src/cost.cpp src/graph.cpp
+               src/generator.cpp src/compare.cpp)
+target_include_directories(test_f4_09 PRIVATE src)
+add_test(NAME test_f4_09
+         COMMAND test_f4_09 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F4-01: argumen CLI dengan format r,c dan validasi koordinat 0..99.
 add_executable(test_f4_01 tests/test_f4_01.cpp src/cli.cpp)
 target_include_directories(test_f4_01 PRIVATE src)
@@ -276,6 +286,7 @@ add_custom_target(check
             test_f3_15
             test_f4_11
             test_f4_07
+            test_f4_09
             test_f4_01
             test_f4_02
             test_f4_13
