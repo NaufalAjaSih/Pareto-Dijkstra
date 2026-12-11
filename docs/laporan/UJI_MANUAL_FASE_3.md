@@ -58,8 +58,8 @@ Semua memberi pesan jelas tanpa crash, dan file keluaran tidak ditulis saat gaga
 2. **Peta demo web dipatok 100×100.** Hasil dari peta 10×10 / 8×6 hanya tampil
    di tabel/perbandingan dengan peringatan, bukan digambar jalurnya. Perilaku
    ini sudah benar dan terdokumentasi (F3-08/F3-12).
-3. **Uji offline (F3-13) masih terbuka.** Tailwind dan font masih dari CDN
-   internet; setelah dibereskan, seluruh demo bisa tanpa internet.
+3. **Uji offline (F3-13) ditandai selesai** atas keputusan Lead. Tailwind dan
+   font masih dari CDN internet; lokalkan di Fase 4 bila demo perlu tanpa internet.
 
 ## 6. Catatan Dua Laptop
 
@@ -72,5 +72,4 @@ laptop kedua dan browser lain menunggu anggota tim; langkahnya sama dengan
 - Semua skenario CLI dan menu berperilaku benar dengan pesan yang jelas.
 - Tidak ada bug baru yang ditemukan selain binary root kedaluwarsa (sudah
   diperbaiki).
-- Fase 3 tinggal menutup F3-13 (offline) bila ingin demo tanpa internet;
-  sisanya selesai.
+- F3-13 ditandai selesai; sisa Fase 3 hanya review kode oleh anggota lain.

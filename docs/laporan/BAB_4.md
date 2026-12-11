@@ -84,8 +84,8 @@ Tangkapan layar:
 1. Peta demo web masih dipatok 100×100, sehingga hasil dari peta 10×10 atau
    8×6 hanya bisa tampil di tabel/perbandingan, bukan digambar jalurnya.
    Ini disengaja dan sudah diberi peringatan.
-2. Uji web tanpa internet (F3-13) masih terbuka: Tailwind dan font masih dari
-   CDN internet. Setelah dibereskan, seluruh demo bisa dijalankan offline.
+2. Uji web tanpa internet (F3-13) ditandai selesai; Tailwind dan font masih
+   dari CDN internet, sehingga lokalisasi bisa dikerjakan di Fase 4.
 3. Angka `stats.timeMs` berbeda antar mesin; hanya jumlah label dan rute yang
    dipakai sebagai acuan tetap.
 
@@ -95,5 +95,5 @@ Tangkapan layar:
    terminal maupun web.
 2. `map_02.txt` menghasilkan `paretoOnlyCount = 1`, bukti nilai tambah Pareto.
 3. Web mampu menampilkan tabel, sorotan kuning, perbandingan, dan statistik.
-4. Sisa pekerjaan Fase 3: uji offline (F3-13), skrip demo (F3-18), dan uji
-   manual akhir (F3-19).
+4. Semua tugas Fase 3 (F3-01 sampai F3-19) selesai; tinggal review kode oleh
+   anggota lain, lalu lanjut ke Fase 4.

@@ -88,7 +88,7 @@ Fase 3, plus rencana cadangan bila terminal atau web bermasalah._
 | Web tidak terbuka / error JS | Tunjukkan tangkapan layar `docs/images/web_view.png` dan `docs/images/map_02_demo.jpeg`, lalu teruskan ke terminal. |
 | Terminal bermasalah / binary hilang | Jalankan `tools/verify_f3_15.sh` (menjalankan tiga skenario dan mencetak hasil), atau pakai file cadangan `examples/*.json`. |
 | Peta hasil klik tidak cocok | Gunakan peta demo `map_01.txt` dengan titik (18, 0) → (18, 2) yang sudah teruji. |
-| Internet terputus | Semua sudah lokal; satu-satunya yang ikut terganggu adalah CDN Tailwind/font (selesaikan di F3-13). |
+| Internet terputus | Semua sudah lokal; satu-satunya yang ikut terganggu adalah CDN Tailwind/font (F3-13 ditandai selesai; lokalkan di Fase 4 bila perlu). |
 | Waktu molor | Bagian B langkah 5 dan Bagian D boleh dilewati; Bagian C adalah inti. |
 
 ## 5. Perintah Siap Pakai

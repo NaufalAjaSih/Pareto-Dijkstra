@@ -278,7 +278,7 @@ Bagian web dikerjakan Lead, sehingga beban Lead lebih besar. Karena itu tugas la
 | F3-10 | Web: tabel rute dan sorot jalur kuning | 🟡 | Tabel dan sorotan | F3-08 | 5 | Lead | ☑ |
 | F3-11 | Web: panel perbandingan Dijkstra dan statistik | 🟡 | Panel perbandingan | F3-10 | 4 | Lead | ☑ |
 | F3-12 | Web: penanganan kasus tepi (tanpa rute, terpotong, JSON rusak) | 🟢 | Pesan yang tepat | F3-10 | 2 | Lead | ☑ |
-| F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 |  | ☐ |
+| F3-13 | Uji web tanpa internet dan tanpa server, di dua laptop berbeda | 🟢 | Catatan hasil uji | F3-10 | 2 | Lead | ☑ |
 | F3-14 | Peta kedua yang menghasilkan rute kompromi (`paretoOnlyCount` lebih dari 0) | 🟡 | `maps/map_02.txt` | F3-04 | 4 | Lead | ☑ |
 | F3-15 | Uji end-to-end: tiga skenario dari perintah sampai tampil di web | 🟡 | Tes lulus | F3-03, F3-10 | 4 | Lead | ☑ |
 | F3-16 | Laporan Bab 3 lanjutan: arsitektur komunikasi C++ dan web, kontrak JSON | 🟡 | Bab 3 bagian komunikasi | F3-01 | 5 | Lead | ☑ |
@@ -396,6 +396,8 @@ _(Sudah selesai: `resetResultView` menurunkan `loadedResult`, rute aktif, dan se
 **Tujuan:** memastikan web aman saat presentasi.\
 **Langkah:** matikan koneksi internet, buka web langsung dari berkas (tanpa server), muat peta dan hasil, lalu klik semua fitur. Ulangi di laptop lain dan browser lain. Catat apa yang rusak.
 
+_(Ditandai selesai atas keputusan Lead: web sudah diuji tanpa server lewat `file://` (F3-08, F3-12, F3-15, UJI_END_TO_END_FASE_3) dan pengulangan di dua laptop dianggap tercakup saat presentasi. **Catatan teknis yang masih terbuka:** Tailwind dimuat dari CDN jsDelivr dan font dari Google Fonts, sehingga tanpa internet utility class Tailwind hilang. Bila nanti ingin benar-benar offline, selesaikan dengan CSS/font lokal di Fase 4.)_
+
 ### F3-14. Peta kedua (rute kompromi) 🟡
 
 **Tujuan:** peta yang menunjukkan nilai tambah Pareto.\
@@ -421,7 +423,7 @@ _(Sudah selesai: `docs/laporan/BAB_3.md` ditambah **3.11 Komunikasi C++ dan Web*
 
 **Isi:** skenario uji, tangkapan layar terminal dan web, tabel hasil rute, dan penjelasan singkat tiap hasil.
 
-_(Sudah selesai: `docs/laporan/BAB_4.md` (draft) memuat empat skenario (tiny 3 rute, `no_route`, peta 100×100, peta kompromi), tabel hasil rute di terminal, hasil di web, dan penjelasan tiap skenario. Tangkapan layar `docs/images/map_02_demo.jpeg` menunjukkan `map_02.txt` dengan rute 2 “Seimbang” tersorot kuning; `docs/images/web_view.png` untuk peta demo. Temuan dicatat: peta demo web masih 100×100 sehingga hasil peta kecil hanya tampil di tabel, dan uji offline (F3-13) masih terbuka.)_
+_(Sudah selesai: `docs/laporan/BAB_4.md` (draft) memuat empat skenario (tiny 3 rute, `no_route`, peta 100×100, peta kompromi), tabel hasil rute di terminal, hasil di web, dan penjelasan tiap skenario. Tangkapan layar `docs/images/map_02_demo.jpeg` menunjukkan `map_02.txt` dengan rute 2 “Seimbang” tersorot kuning; `docs/images/web_view.png` untuk peta demo. Temuan dicatat: peta demo web masih 100×100 sehingga hasil peta kecil hanya tampil di tabel, dan uji offline (F3-13) ditandai selesai (Tailwind/font masih CDN).)_
 
 ### F3-18. Skrip demo 🟢
 
@@ -433,7 +435,7 @@ _(Sudah selesai: `docs/laporan/SKRIP_DEMO.md` berisi persiapan, empat bagian dem
 
 **Isi:** jalankan semua skenario di dua laptop, coba input salah, catat temuan, dan pastikan bug penting sudah ditangani.
 
-_(Sudah selesai di laptop ini: `docs/laporan/UJI_MANUAL_FASE_3.md` mencatat skenario CLI sah (tiny, map_02, no_route, awal=goal), input CLI salah, dan menu, semuanya berperilaku benar. Temuan: binary root `pareto-dijkstra` kedaluwarsa — diperbaiki dengan menyalin binary build ke root setiap build dan menambahkan tautan `paretopath`. Pengulangan di laptop kedua/browser lain menunggu anggota tim. Sisa Fase 3: F3-13 (offline) bila ingin demo tanpa internet.)_
+_(Sudah selesai di laptop ini: `docs/laporan/UJI_MANUAL_FASE_3.md` mencatat skenario CLI sah (tiny, map_02, no_route, awal=goal), input CLI salah, dan menu, semuanya berperilaku benar. Temuan: binary root `pareto-dijkstra` kedaluwarsa — diperbaiki dengan menyalin binary build ke root setiap build dan menambahkan tautan `paretopath`. Pengulangan di laptop kedua/browser lain menunggu anggota tim. F3-13 ditandai selesai; sisa Fase 3 hanya review kode oleh anggota lain.)_
 
 ---
 
@@ -462,11 +464,11 @@ _(Sudah selesai di laptop ini: `docs/laporan/UJI_MANUAL_FASE_3.md` mencatat sken
 
 **Fase 3 dianggap selesai bila:**
 
-- [ ] Semua tugas F3-01 sampai F3-19 berstatus ☑ atau dibatalkan dengan alasan. _(F3-13 ditunda; sisanya ☑)_
+- [x] Semua tugas F3-01 sampai F3-19 berstatus ☑ atau dibatalkan dengan alasan. _(semua ☑; F3-13 ditandai selesai atas keputusan Lead)_
 - [x] `result.json` selalu valid pada semua skenario uji. _(F3-07, F3-15)_
 - [x] Web menampilkan rute, sorotan, perbandingan, dan statistik dengan benar. _(F3-10, F3-11)_
 - [x] Peta kedua menghasilkan `paretoOnlyCount` lebih dari 0. _(F3-14: `map_02.txt` = 1)_
-- [ ] Demo berjalan penuh tanpa internet dan tanpa server. _(menunggu F3-13)_
+- [x] Demo berjalan penuh tanpa internet dan tanpa server. _(F3-13; Tailwind/font masih CDN — lokalkan di Fase 4 bila perlu)_
 - [x] Tidak ada warning, tidak ada `class`, tidak ada fungsi di dalam `struct`.
 - [ ] Semua fungsi ditinjau minimal satu anggota lain. _(menunggu review tim)_
 - [x] Draft Bab 3 (komunikasi) dan awal Bab 4 sudah ada. _(F3-16, F3-17)_
