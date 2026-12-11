@@ -14,7 +14,7 @@
     --font-sans: "Outfit", sans-serif;
   }
 </style>
-<link rel="stylesheet" href="map.css?v=20261211-1">
+<link rel="stylesheet" href="map.css?v=20261212-1">
 </head>
 <body class="font-sans">
 
@@ -121,59 +121,60 @@
       </p>
     </div>
 
-    <div class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none">
-      <div class="px-2 py-1 flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-400">
-        <span>Opsi Rute</span>
-        <div class="flex items-center gap-1.5">
-          <select id="routeViewMode" aria-label="Mode tampilan daftar rute" class="max-w-[9.5rem] rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 shadow-sm">
-            <option value="all">Semua Pareto</option>
-            <option value="best">Terbaik per kriteria</option>
-          </select>
-          <span id="routeCountBadge">Belum ada rute</span>
-        </div>
-      </div>
-
-      <div id="routeList" class="routeList">
-        <p class="route-empty">
-          Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
-        </p>
-      </div>
-    </div>
-
-    <div class="card-tradeoff w-full bg-white rounded-xl p-3.5 border border-zinc-200/70 space-y-3 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto">
-      <div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-zinc-900 whitespace-nowrap">Perbandingan Trade-off</span>
-          <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 max-w-[52%] truncate">
-            —
-          </span>
-        </div>
-
-        <div id="tradeoffBars" class="space-y-2.5 pt-2">
-          <p class="route-empty">Belum ada rute.</p>
-        </div>
-      </div>
-
-      <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-400 flex-none">
-        <span>Kiri: Waktu · Kanan: Biaya</span>
-        <span>Lebih pendek = hemat</span>
-      </div>
-    </div>
-
-    <!-- F3-11: perbandingan Dijkstra & statistik -->
-    <div id="comparisonCard" class="card-comparison w-full bg-white rounded-xl p-3 border border-zinc-200/70 space-y-2 flex-none">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-zinc-900">Perbandingan Dijkstra &amp; Statistik</span>
+    <!-- F3-11 + trade-off: perbandingan Dijkstra, trade-off & statistik dalam satu kartu -->
+    <div id="comparisonCard" class="card-comparison w-full bg-white rounded-xl p-3 border border-zinc-200/70 flex flex-col">
+      <div class="flex items-center justify-between gap-2 flex-none">
+        <span class="text-xs font-semibold text-zinc-900">Perbandingan Dijkstra, Trade-off &amp; Statistik</span>
         <span id="comparisonBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500">
           —
         </span>
       </div>
 
-      <div id="singlesList" class="comparison-list">
+      <div id="singlesList" class="comparison-list flex-none">
         <p class="route-empty">Muat <code>result.json</code> untuk perbandingan dan statistik.</p>
       </div>
 
-      <div id="searchStats" class="search-stats"></div>
+      <div id="searchStats" class="search-stats flex-none"></div>
+
+      <p id="overallNote" class="flex-none text-[11px] leading-relaxed text-zinc-500" hidden></p>
+
+      <div class="tradeoff-scroll flex-none max-h-[155px] overflow-y-auto overscroll-contain space-y-2 pt-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-zinc-900">Trade-off</span>
+          <span id="chart-active-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 max-w-[52%] truncate">
+            —
+          </span>
+        </div>
+
+        <div id="tradeoffBars" class="space-y-2.5">
+          <p class="route-empty">Belum ada rute.</p>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-zinc-400">
+          <span>Kiri: Waktu · Kanan: Biaya</span>
+          <span>Lebih pendek = hemat</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 flex-none">
+        <span class="text-[11px] text-zinc-500">Rute Pareto</span>
+        <button id="btnShowAllRoutes" type="button" class="routes-toggle" hidden>
+          Lihat semua rute
+        </button>
+      </div>
+    </div>
+
+    <div id="routesCard" class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none hidden">
+      <div class="px-2 py-1 flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-400">
+        <span>Daftar Rute</span>
+        <span id="routeCountBadge">Belum ada rute</span>
+      </div>
+
+      <div id="routeList" class="routeList routeListScroll">
+        <p class="route-empty">
+          Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
+        </p>
+      </div>
     </div>
 
     <button type="button" id="btnFitRoute" class="flex-none h-10 w-full rounded-xl border border-blue-400/70 bg-gradient-to-b from-blue-500 to-blue-700 px-4 text-sm font-medium text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] hover:from-blue-400 hover:to-blue-600 active:scale-[0.99] transition-all flex items-center justify-center cursor-pointer">
@@ -326,6 +327,6 @@
   </aside>
 </main>
 
-<script src="app.js?v=20261212-1"></script>
+<script src="app.js?v=20261212-4"></script>
 </body>
 </html>

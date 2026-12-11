@@ -92,6 +92,7 @@ body.dark {
 }
 
 *, ::before, ::after{ box-sizing:border-box }
+[hidden]{ display:none !important }
 html,body{ height:100%; margin:0; padding:0 }
 
 /* ── Smooth token transitions on theme change ─────────────────── */
@@ -392,6 +393,19 @@ body.dark::before{
   display:flex; flex-direction:column; gap:4px;
 }
 
+.drawerPanel .card-comparison{
+  flex: 0 0 auto;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+.drawerPanel .tradeoff-scroll{
+  flex: 0 0 auto;
+  max-height: 155px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .drawerPanel .card-tradeoff{
   flex:1; min-height:0;
   background:var(--side-card);
@@ -433,6 +447,15 @@ body.dark::before{
 
 /* F3-10: tabel rute hasil result.json */
 .routeList{ display:flex; flex-direction:column; gap:4px }
+.routeListScroll{
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.routeListScroll::-webkit-scrollbar{ width:4px }
+.routeListScroll::-webkit-scrollbar-thumb{ background:#d4d4d8; border-radius:999px }
+body.dark .routeListScroll::-webkit-scrollbar-thumb{ background:#3f3f46 }
 .route-empty{
   padding:10px; font-size:11px; line-height:1.5;
   color:var(--side-muted);
@@ -519,6 +542,28 @@ body.dark .route-tag[data-criterion="cost"]{ color:#c4b5fd }
   line-height:1.35; color:var(--side-body);
   font-variant-numeric:tabular-nums;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* Tombol lihat/sembunyikan daftar rute */
+.routes-toggle{
+  flex:none;
+  height:28px;
+  padding:0 10px;
+  border:1px solid var(--side-line);
+  border-radius:8px;
+  background:var(--side-soft);
+  color:var(--side-fg);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s, border-color .15s;
+}
+.routes-toggle:hover{ background:var(--side-hover) }
+.routes-toggle:focus-visible{ outline:2px solid rgba(16,185,129,.35); outline-offset:1px }
+.routes-toggle[aria-expanded="true"]{
+  background:var(--side-emerald-soft);
+  border-color:var(--side-emerald-line);
 }
 
 /* F3-11: perbandingan Dijkstra & statistik */

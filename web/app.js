@@ -2039,37 +2039,10 @@ const ROUTE_CRITERIA = [
 const ROUTE_BAR_COLORS = ["bg-emerald-300", "bg-amber-300", "bg-sky-300", "bg-violet-300"];
 
 let activeRouteIndex = null;
+let showAllRoutes = false;
 
 function currentRoutes() {
   return loadedResult && Array.isArray(loadedResult.routes) ? loadedResult.routes : [];
-}
-
-function routeViewMode() {
-  const select = document.getElementById("routeViewMode");
-  return select && select.value === "best" ? "best" : "all";
-}
-
-function bestRouteIndexes() {
-  if (!loadedResult || !Array.isArray(loadedResult.singles)) return new Set();
-
-  const indexes = new Set();
-  for (const single of loadedResult.singles) {
-    if (!isPlainObject(single)) continue;
-    if (isIntegerValue(single.matchesRoute)) {
-      indexes.add(Number(single.matchesRoute));
-    }
-  }
-  return indexes;
-}
-
-function displayedRoutes() {
-  const routes = currentRoutes();
-  if (routeViewMode() !== "best") return routes;
-
-  const bestIndexes = bestRouteIndexes();
-  if (bestIndexes.size === 0) return routes;
-
-  return routes.filter((route) => bestIndexes.has(Number(route.index)));
 }
 
 function routeMatchesMap() {
@@ -2104,6 +2077,22 @@ function bestTagsForRoute(route, singles) {
   });
 }
 
+function renderRoutesToggle() {
+  const card = document.getElementById("routesCard");
+  const button = document.getElementById("btnShowAllRoutes");
+  if (!card || !button) return;
+
+  const hasRoutes = Boolean(loadedResult) &&
+    Array.isArray(loadedResult.routes) &&
+    loadedResult.routes.length > 0;
+
+  card.hidden = !hasRoutes || !showAllRoutes;
+  button.hidden = !hasRoutes;
+  button.textContent = showAllRoutes ? "Sembunyikan rute" : "Lihat semua rute";
+  button.setAttribute("aria-expanded", String(showAllRoutes));
+  button.setAttribute("aria-controls", "routesCard");
+}
+
 function routeMetric(label, value) {
   return `<span class="route-metric"><em>${label}</em><b>${value}</b></span>`;
 }
@@ -2112,32 +2101,37 @@ function renderRouteTable() {
   const list = document.getElementById("routeList");
   const badge = document.getElementById("routeCountBadge");
   const topBadge = document.getElementById("routeCountBadgeTop");
-  if (!list) return;
+  if (!list) {
+    renderRoutesToggle();
+    return;
+  }
 
-  const allRoutes = currentRoutes();
-  const mode = routeViewMode();
-  const routes = displayedRoutes();
+  const routes = currentRoutes();
+  const singles = loadedResult && Array.isArray(loadedResult.singles)
+    ? loadedResult.singles
+    : [];
+
   let countText = "Belum ada rute";
   if (loadedResult) {
     if (loadedResult.status === "no_route") countText = "Tanpa rute";
-    else if (loadedResult.status === "truncated") {
-      countText = routes.length === allRoutes.length
-        ? `${routes.length} Rute · terpotong`
-        : `${routes.length} dari ${allRoutes.length} Rute · terpotong`;
-    } else if (mode === "best" && routes.length !== allRoutes.length) {
-      countText = `${routes.length} dari ${allRoutes.length} Rute Optimal`;
-    } else {
-      countText = `${routes.length} Rute Optimal`;
-    }
+    else if (loadedResult.status === "truncated") countText = `${routes.length} Rute · terpotong`;
+    else countText = `${routes.length} Rute Optimal`;
   }
   if (badge) badge.textContent = countText;
-  if (topBadge) topBadge.textContent = countText;
+
+  if (topBadge) {
+    if (!loadedResult) topBadge.textContent = "Belum ada rute";
+    else if (loadedResult.status === "no_route") topBadge.textContent = "Tanpa rute";
+    else if (showAllRoutes) topBadge.textContent = `${routes.length} Rute`;
+    else topBadge.textContent = `${singles.length} Pembanding`;
+  }
 
   if (!loadedResult) {
     activeRouteIndex = null;
     list.innerHTML = `<p class="route-empty">
       Muat <code>result.json</code> di panel Lapisan untuk menampilkan rute.
     </p>`;
+    renderRoutesToggle();
     return;
   }
 
@@ -2146,6 +2140,7 @@ function renderRouteTable() {
     list.innerHTML = `<p class="route-empty">
       Tidak ada jalur untuk titik ini${loadedResult.status === "no_route" ? "" : " pada hasil yang dimuat"}.
     </p>`;
+    renderRoutesToggle();
     return;
   }
 
@@ -2161,27 +2156,14 @@ function renderRouteTable() {
     notes.push("Hasil terpotong batas label; rute mungkin belum lengkap.");
   }
 
-  const singles = loadedResult && Array.isArray(loadedResult.singles)
-    ? loadedResult.singles
-    : [];
   const hasSingleMatches = singles.some((single) =>
     isPlainObject(single) && isIntegerValue(single.matchesRoute)
   );
 
-  if (mode === "best" && allRoutes.length > 0) {
-    if (routes.length === 0) {
-      notes.push("Tidak ada rute yang terpilih sebagai terbaik per kriteria.");
-    } else if (routes.length < allRoutes.length) {
-      notes.push(`Menampilkan ${routes.length} dari ${allRoutes.length} rute Pareto: satu rute terbaik per kriteria (jarak, waktu, energi, biaya). Tidak ada rute yang terbaik di semua kriteria sekaligus; “overall” butuh definisi bobot prioritas.`);
-    } else {
-      notes.push("Semua rute Pareto adalah salah satu yang terbaik per kriteria. Tidak ada rute yang terbaik di semua kriteria sekaligus; “overall” butuh definisi bobot prioritas.");
-    }
-  }
-
   const rows = routes.map((route) => {
     const tagCriteria = hasSingleMatches
       ? bestTagsForRoute(route, singles)
-      : bestRouteCriteria(route, allRoutes);
+      : bestRouteCriteria(route, routes);
     const tags = tagCriteria
       .map((criterion) => `<span class="route-tag" data-criterion="${criterion.key}">${criterion.label}</span>`)
       .join("");
@@ -2212,13 +2194,14 @@ function renderRouteTable() {
   });
 
   updateRouteSelection();
+  renderRoutesToggle();
 }
 
 function renderTradeoff() {
   const bars = document.getElementById("tradeoffBars");
   if (!bars) return;
 
-  const routes = displayedRoutes();
+  const routes = currentRoutes();
   if (routes.length === 0) {
     bars.innerHTML = `<p class="route-empty">Belum ada rute.</p>`;
     updateRouteSelection();
@@ -2261,7 +2244,7 @@ function updateRouteSelection() {
     row.classList.toggle("opacity-40", activeRouteIndex !== null && !active);
   });
 
-  const route = displayedRoutes().find((item) => item.index === activeRouteIndex);
+  const route = currentRoutes().find((item) => item.index === activeRouteIndex);
   const label = document.getElementById("chart-active-label");
   if (label) {
     label.textContent = route ? `Rute ${route.index} · ${route.nickname}` : "—";
@@ -2282,14 +2265,28 @@ function singleTotalText(total) {
     `${formatNumber(total.energy)} Wh · Rp ${formatNumber(total.cost)}`;
 }
 
+function routeBestInAllCriteria(route, routes) {
+  return ROUTE_CRITERIA.every((criterion) => {
+    const values = routes
+      .map((item) => item.total && item.total[criterion.key])
+      .filter((value) => isNumberValue(value));
+    if (values.length === 0) return false;
+
+    const min = Math.min(...values);
+    return route.total && Math.abs(route.total[criterion.key] - min) < 1e-9;
+  });
+}
+
 function renderComparison() {
   const list = document.getElementById("singlesList");
   const stats = document.getElementById("searchStats");
   const badge = document.getElementById("comparisonBadge");
+  const overallNote = document.getElementById("overallNote");
   if (!list || !stats) return;
 
   if (!loadedResult) {
     if (badge) badge.textContent = "—";
+    if (overallNote) overallNote.hidden = true;
     list.innerHTML = `<p class="route-empty">Muat <code>result.json</code> untuk perbandingan dan statistik.</p>`;
     stats.innerHTML = "";
     return;
@@ -2302,6 +2299,19 @@ function renderComparison() {
 
   if (badge) {
     badge.textContent = singles.length > 0 ? `${singles.length} Pembanding` : "—";
+  }
+
+  const routes = currentRoutes();
+  const bestOverall = routes.find((route) => routeBestInAllCriteria(route, routes));
+  if (overallNote) {
+    if (loadedResult.status === "no_route") {
+      overallNote.hidden = true;
+    } else {
+      overallNote.hidden = false;
+      overallNote.textContent = bestOverall
+        ? `Rute ${bestOverall.index} terbaik di semua kriteria.`
+        : "Tidak ada rute yang terbaik di semua kriteria sekaligus; “overall” butuh definisi bobot prioritas.";
+    }
   }
 
   if (singles.length === 0) {
@@ -2351,16 +2361,31 @@ function bindRouteTable() {
   renderComparison();
 }
 
-function bindRouteViewMode() {
-  const select = document.getElementById("routeViewMode");
-  if (!select) return;
+function bindRoutesToggle() {
+  const button = document.getElementById("btnShowAllRoutes");
+  if (!button) return;
 
-  select.addEventListener("change", () => {
-    activeRouteIndex = null;
+  button.addEventListener("click", () => {
+    const expanding = !showAllRoutes;
+    showAllRoutes = expanding;
     renderRouteTable();
     renderTradeoff();
     renderComparison();
     scheduleRender();
+
+    requestAnimationFrame(() => {
+      const drawer = document.getElementById("routeSidebar");
+      if (!drawer) return;
+
+      if (expanding) {
+        const card = document.getElementById("routesCard");
+        if (!card) return;
+        const top = card.getBoundingClientRect().top - drawer.getBoundingClientRect().top + drawer.scrollTop;
+        drawer.scrollTo({ top: Math.max(0, top - 8) });
+      } else {
+        drawer.scrollTo({ top: 0 });
+      }
+    });
   });
 }
 
@@ -2999,7 +3024,7 @@ async function init() {
   bindMapControls();
   bindEndpointPicker();
   bindRouteTable();
-  bindRouteViewMode();
+  bindRoutesToggle();
   bindResultLoader();
   bindMapLoader();
 
