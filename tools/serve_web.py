@@ -24,10 +24,16 @@ Pemakaian:
 
 Default memakai localhost dan port 8000. Gunakan --port 0 untuk meminta OS
 memberikan port bebas (nomor port dicetak ke stderr).
+
+Binary C++ dipilih otomatis dari root atau build/ (termasuk pareto-dijkstra.exe
+dan build/Release atau build/Debug pada build Visual Studio). Di Windows,
+perintah yang lebih lazim adalah `python` atau `py -3`, bukan `python3`, bila
+`python3` tidak ada di PATH.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from functools import partial
@@ -70,7 +76,26 @@ def resolve_binary(explicit):
     if explicit:
         candidates.append(Path(explicit).expanduser())
     else:
-        candidates.extend([DEFAULT_BINARY, BUILD_BINARY])
+        if os.name == "nt":
+            # Windows/Visual Studio: utamakan .exe di Release/Debug dulu.
+            candidates.extend([
+                ROOT / "pareto-dijkstra.exe",
+                ROOT / "build" / "Release" / "pareto-dijkstra.exe",
+                ROOT / "build" / "Debug" / "pareto-dijkstra.exe",
+                ROOT / "build" / "pareto-dijkstra.exe",
+                DEFAULT_BINARY,
+                BUILD_BINARY,
+            ])
+        else:
+            # Linux/macOS: root atau build/pareto-dijkstra.
+            candidates.extend([
+                DEFAULT_BINARY,
+                BUILD_BINARY,
+                ROOT / "pareto-dijkstra.exe",
+                ROOT / "build" / "pareto-dijkstra.exe",
+                ROOT / "build" / "Release" / "pareto-dijkstra.exe",
+                ROOT / "build" / "Debug" / "pareto-dijkstra.exe",
+            ])
 
     for candidate in candidates:
         if candidate.is_file():
@@ -287,7 +312,7 @@ def main(argv=None):
     parser.add_argument(
         "--binary",
         default=None,
-        help="Path binary C++; default ./pareto-dijkstra atau build/pareto-dijkstra.",
+        help="Path binary C++; default otomatis root/build/.exe/Release/Debug.",
     )
     parser.add_argument(
         "--timeout",
