@@ -1,0 +1,21 @@
+20 20
+K##S#####A###S#####.
+KKKKKKKKKAKKKKKKKKKK
+K#####S##A######S##K
+K#####S##A######S##K
+K#####S##ASSSSSSSSSK
+K#####S##A######S##K
+K#####S##A######S##K
+K#####S##A######S##K
+KSSSSSSSSA######S##K
+K#####S##A######S##K
+K#####S##A######S##K
+AAAAAAAAAAAAAAAAAAAA
+.#S######A####S####.
+.#S######A####S####.
+.#S######ASSSSSSSSS.
+.SSSSSSSSA####S####.
+.#S######A####S####.
+.#S######A####S####.
+.#S######ASSSSSSSSS.
+.#S######A####S####.

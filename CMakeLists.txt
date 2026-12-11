@@ -202,6 +202,15 @@ add_test(NAME test_f3_15
          COMMAND ${CMAKE_SOURCE_DIR}/tools/verify_f3_15.sh
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-11: peta uji Fase 4 valid, punya jalur (atau sengaja tidak), dan
+# benchmark 20x20/50x50 merupakan potongan map_01 yang benar.
+add_custom_target(test_f4_11 DEPENDS pareto-dijkstra)
+add_test(NAME test_f4_11
+         COMMAND ${CMAKE_SOURCE_DIR}/tools/verify_f4_11.sh
+                 ${CMAKE_BINARY_DIR}/f4_11
+                 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
@@ -213,5 +222,6 @@ add_custom_target(check
             test_f3_07
             test_f3_14
             test_f3_15
+            test_f4_11
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

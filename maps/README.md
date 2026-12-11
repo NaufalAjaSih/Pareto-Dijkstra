@@ -117,6 +117,47 @@ Dijkstra biasa memilih rute 1 untuk jarak, waktu, dan energi, lalu rute 3 untuk 
 
 ---
 
+## Peta uji Fase 4 (F4-11)
+
+Delapan peta baru untuk pengujian dan benchmark. Peta kecil 6×6–8×8 dipakai untuk brute force, kasus tepi, dan pembandingan Dijkstra; peta 20×20 dan 50×50 dipakai untuk benchmark skala. Koordinat selalu **baris, kolom** dan mulai dari 0. Semua peta punya border `#`, dan titik start/goal berada di sel jalan.
+
+| File | Ukuran | Start → Goal | Karakter | Rute Pareto | Hanya Pareto | Label |
+| :--- | :---: | :--- | :--- | ---: | ---: | ---: |
+| `f4_01_rintangan_8x8.txt` | 8×8 | (1,1) → (6,6) | Banyak rintangan; dua koridor berliku + jalur campur | 3 | 1 | 33 |
+| `f4_02_tol_8x8.txt` | 8×8 | (1,1) → (6,6) | Banyak tol; L tol vs L murah | 2 | 0 | 21 |
+| `f4_03_sempit_7x7.txt` | 7×7 | (1,1) → (5,5) | Jalan sempit 1 sel; serpenting vs lurus | 2 | 0 | 17 |
+| `f4_04_buntu_8x6.txt` | 8×6 | (1,1) → (5,4) | Buntu; jalan utama + cul-de-sac | 1 | 0 | 11 |
+| `f4_05_koridor_8x8.txt` | 8×8 | (1,1) → (6,6) | Tiga koridor; banyak rute Pareto | 9 | 7 | 68 |
+| `f4_06_no_jalur_8x8.txt` | 8×8 | (1,1) → (6,6) | Sengaja terpisah rintangan (`no_route`) | 0 | 0 | 12 |
+| `f4_bench_20x20.txt` | 20×20 | (1,1) → (18,18) | Benchmark; potongan `map_01` (42,0% jalan) | 8 | 5 | 369 |
+| `f4_bench_50x50.txt` | 50×50 | (1,1) → (48,48) | Benchmark; potongan `map_01` (31,9% jalan) | 64 | 62 | 14.358 |
+
+Jumlah rute dan label stabil untuk peta ini; waktu bisa berbeda antar mesin. `f4_06` sengaja tidak punya jalur: start dan goal berada di dua komponen yang dipisahkan rintangan, sehingga hasil yang benar adalah `status: no_route`, `routes` dan `singles` kosong.
+
+### Asal peta benchmark
+
+Keduanya adalah potongan persis dari `maps/map_01.txt` (bukan peta buatan), sehingga komposisi jalan dan rintangan tetap seperti peta demo:
+
+- `f4_bench_20x20.txt`: baris 17–36 dan kolom 41–60 dari `map_01.txt` (offset 0-based `(17,41)`), 168 sel jalan (42,0%).
+- `f4_bench_50x50.txt`: baris 6–55 dan kolom 37–86 dari `map_01.txt` (offset `(6,37)`), 798 sel jalan (31,9%).
+
+### Pemeriksaan
+
+Script berikut menjalankan CLI untuk kedelapan peta, memvalidasi JSON, memeriksa kesatuan jalur (start → goal, tanpa lompatan), `steps`, `distance`, `paretoOnlyCount`, serta memastikan peta benchmark benar-benar potongan `map_01`:
+
+```bash
+tools/verify_f4_11.sh
+# atau, jika binary tidak di ./build/pareto-dijkstra:
+BIN=./build/pareto-dijkstra tools/verify_f4_11.sh .cache/f4_11
+```
+
+Hasil yang diharapkan: `SELESAI: 8 peta F4-11 valid dan siap dipakai untuk tes.`
+Di CTest, skrip ini terdaftar sebagai `test_f4_11` (setelah build, `ctest` menampilkan 29/29 lulus).
+
+Peta ini dipakai oleh tugas Fase 4 berikutnya: `f4_01`–`f4_05` untuk brute force dan pembanding Dijkstra (F4-07/F4-10), `f4_04` dan `f4_06` untuk kasus tepi (F4-09), dan dua peta benchmark untuk F4-12.
+
+---
+
 ## Cara Menampilkan dan Menggunakan
 
 ### 1. Menampilkan di Terminal

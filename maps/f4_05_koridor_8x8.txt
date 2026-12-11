@@ -1,0 +1,9 @@
+8 8
+########
+#ATTTTT#
+#AK###T#
+#ASSSKT#
+#A###KT#
+#A###ST#
+#AAAAAA#
+########
