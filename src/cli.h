@@ -2,6 +2,16 @@
 
 #include <string>
 
+// Mengubah teks "baris,kolom" menjadi dua koordinat. Diterima bentuk "r,c"
+// dengan dua integer valid. Diterapkan di cli.cpp dan dipakai bersama oleh
+// mode normal dan mode --compare.
+bool parsePoint(const char* text, int& row, int& col);
+
+// Membaca titik untuk --start/--goal. Diterima bentuk "r,c" (satu argumen)
+// atau "r" "c" (dua argumen). `index` menunjuk pada flag; setelah balik,
+// menunjuk pada argumen terakhir yang sudah dikonsumsi.
+bool readPointArg(int argc, char* argv[], int& index, int& row, int& col);
+
 // ---------- F3-05 ----------
 // Membaca argumen mode perintah:
 //   --map <file> --start <baris> <kolom> --goal <baris> <kolom> --out <file>

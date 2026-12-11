@@ -233,6 +233,14 @@ add_test(NAME test_f4_09
          COMMAND test_f4_09 $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-10: tabel pembanding Dijkstra vs Pareto per kriteria.
+add_executable(test_f4_10 tests/test_f4_10.cpp src/compare.cpp
+               src/pareto.cpp src/dijkstra.cpp src/cost.cpp src/graph.cpp)
+target_include_directories(test_f4_10 PRIVATE src)
+add_test(NAME test_f4_10
+         COMMAND test_f4_10 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F4-01: argumen CLI dengan format r,c dan validasi koordinat 0..99.
 add_executable(test_f4_01 tests/test_f4_01.cpp src/cli.cpp)
 target_include_directories(test_f4_01 PRIVATE src)
@@ -287,6 +295,7 @@ add_custom_target(check
             test_f4_11
             test_f4_07
             test_f4_09
+            test_f4_10
             test_f4_01
             test_f4_02
             test_f4_13

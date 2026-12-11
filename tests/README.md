@@ -59,6 +59,7 @@ cmake --build build --target check
 | `test_f4_03` | F4-03 | Server lokal: beranda/statik, `/api/calculate` sama dengan CLI, alias map, `no_route`, input salah, traversal, duplikat, metode/route salah |
 | `test_f4_07` | F4-07 | Brute force DFS vs Pareto di 5 peta F4-11 (3/2/2/1/9 rute), `f4_06` tanpa jalur, biaya identik, awal=tujuan, dan batas jalur |
 | `test_f4_09` | F4-09 | Kasus tepi: awal=tujuan, tujuan/awal terkurung rintangan, di rintangan/luar peta, biaya identik, dua area terpisah, dan CLI `no_route` |
+| `test_f4_10` | F4-10 | Tabel Dijkstra vs Pareto: status cocok/tidak cocok, nilai kriteria, peta mixed (Jarak tidak cocok meski nilai sama), semua single Pareto, no_route, dan mode CLI `--compare` |
 | `test_f4_12` | F4-12 | `--bench` dan CSV: header, 3 skenario, 8 kolom, nilai valid, nama CSV unik per proses |
 | `test_f4_13` | F4-13 | `--test` PASS/FAIL, argumen tambahan, jalur FAIL dengan executable palsu, bebas `SKIP` |
 | `test_f4_11` | F4-11 | Delapan peta Fase 4: ukuran, jalur, JSON, `paretoOnlyCount`, potongan benchmark dari map_01 |
@@ -84,7 +85,7 @@ dan server lokal ada di `docs/laporan/UJI_F4_05.md`.
 
 ## Catatan build test
 
-Test F4-07/F4-09/F4-12/F4-13 memakai cek eksplisit, bukan `assert`, sehingga tetap
+Test F4-07/F4-09/F4-10/F4-12/F4-13 memakai cek eksplisit, bukan `assert`, sehingga tetap
 bermakna saat dibuild Release (`NDEBUG`). Beberapa test lama masih memakai
 `assert`; di Release, cek berbasis assert bisa mati sehingga test bisa lulus
 palsu, gagal, atau crash. Untuk validasi full suite, pakai build Debug:

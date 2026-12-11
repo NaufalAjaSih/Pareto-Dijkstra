@@ -5,6 +5,7 @@
 
 #include "cli.h"
 #include "benchmark.h"
+#include "compare.h"
 #include "dijkstra.h"
 #include "display.h"
 #include "generator.h"
@@ -87,7 +88,9 @@ static int runCliMode(int argc, char* argv[]) {
           << " --map <file> --start <baris,kolom> --goal <baris,kolom>"
              " [--out <file>] [--json]\n"
           << "        (--start/--goal juga bisa dua argumen terpisah: baris kolom)\n"
-          << "        Tanpa --out, gunakan --json agar JSON keluar ke stdout.\n";
+          << "        Tanpa --out, gunakan --json agar JSON keluar ke stdout.\n"
+          << "        --compare: tampilkan tabel Dijkstra vs Pareto "
+             "(--compare --map <file> --start <r,c> --goal <r,c>)\n";
     return 1;
   }
 
@@ -146,6 +149,88 @@ static int runCliMode(int argc, char* argv[]) {
   return 0;
 }
 
+// ---------- F4-10 ----------
+// Mode satu-perintah untuk tabel pembanding Dijkstra vs Pareto.
+// Pemakaian:
+//   pareto-dijkstra --compare --map <file> --start <r,c> --goal <r,c>
+static int runComparisonMode(int argc, char* argv[]) {
+  std::string mapFile;
+  int sRow = -1;
+  int sCol = -1;
+  int gRow = -1;
+  int gCol = -1;
+  bool hasMap = false;
+  bool hasStart = false;
+  bool hasGoal = false;
+
+  for (int i = 1; i < argc; ++i) {
+    const std::string flag = argv[i] ? argv[i] : "";
+    if (flag == "--compare") {
+      continue;  // flag mode, bukan argumen peta
+    } else if (flag == "--map") {
+      if (hasMap || i + 1 >= argc || !argv[i + 1] || argv[i + 1][0] == '\0') {
+        std::cerr << "Argumen --map tidak valid atau duplikat.\n";
+        return 1;
+      }
+      mapFile = argv[++i];
+      hasMap = true;
+    } else if (flag == "--start") {
+      if (hasStart || !readPointArg(argc, argv, i, sRow, sCol)) {
+        return 1;
+      }
+      hasStart = true;
+    } else if (flag == "--goal") {
+      if (hasGoal || !readPointArg(argc, argv, i, gRow, gCol)) {
+        return 1;
+      }
+      hasGoal = true;
+    } else {
+      std::cerr << "Argumen tidak dikenal untuk --compare: " << flag << "\n";
+      return 1;
+    }
+  }
+
+  if (!hasMap || !hasStart || !hasGoal) {
+    std::cerr << "Pemakaian --compare: " << argv[0]
+              << " --compare --map <file> --start <r,c> --goal <r,c>\n";
+    return 1;
+  }
+  if (sRow < 0 || sRow > 99 || sCol < 0 || sCol > 99 ||
+      gRow < 0 || gRow > 99 || gCol < 0 || gCol > 99) {
+    std::cerr << "Koordinat titik harus berada pada rentang 0..99.\n";
+    return 1;
+  }
+
+  GridMap map;
+  if (!loadMap(mapFile, map)) {
+    std::cerr << "Gagal memuat peta: " << mapFile << "\n";
+    return 1;
+  }
+  if (!validateEndpoints(map, sRow, sCol, gRow, gCol, std::cerr)) {
+    return 1;
+  }
+
+  Graph graph;
+  buildGraph(map, graph);
+  const int startId = cellToId(map, sRow, sCol);
+  const int goalId = cellToId(map, gRow, gCol);
+
+  SearchStats stats;
+  const std::vector<RouteResult> routes =
+      paretoDijkstra(graph, startId, goalId, stats);
+
+  std::vector<RouteResult> singles;
+  if (!routes.empty()) {
+    singles.reserve(NUM_CRITERIA);
+    for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
+      singles.push_back(dijkstraSingle(graph, startId, goalId, criterion));
+    }
+  }
+
+  printComparisonTable(buildComparisonRows(routes, singles), std::cout);
+  return 0;
+}
+
 int main(int argc, char* argv[]) {
   // ---------- F4-13 ----------
   // Mode self-test: satu perintah menjalankan pemeriksaan internal.
@@ -166,6 +251,19 @@ int main(int argc, char* argv[]) {
     }
     const std::string outputFile = (argc == 3) ? argv[2] : "benchmark.csv";
     return runBenchmark(outputFile) ? 0 : 1;
+  }
+
+  // ---------- F4-10 ----------
+  // Mode tabel pembanding Dijkstra vs Pareto.
+  bool compareMode = false;
+  for (int i = 1; i < argc; ++i) {
+    if (argv[i] && std::string(argv[i]) == "--compare") {
+      compareMode = true;
+      break;
+    }
+  }
+  if (compareMode) {
+    return runComparisonMode(argc, argv);
   }
 
   if (argc > 1) {
@@ -285,25 +383,15 @@ int main(int argc, char* argv[]) {
                      "MAX_LABELS.\n";
       }
 
-      // Pembanding: Dijkstra biasa untuk tiap kriteria.
-      static const char* CRITERIA_NAMES[NUM_CRITERIA] = {"Jarak", "Waktu",
-                                                         "Energi", "Biaya"};
-      std::cout << "\n=== Perbandingan Dijkstra Biasa ===\n";
-      for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
-        const RouteResult single =
-            dijkstraSingle(graph, startId, goalId, criterion);
-        std::cout << "  " << std::left << std::setw(7)
-                  << CRITERIA_NAMES[criterion] << std::right << " : ";
-        if (single.path.empty()) {
-          std::cout << "tidak ada rute\n";
-          continue;
+      // Pembanding: Dijkstra biasa untuk tiap kriteria, cetak tabel.
+      std::vector<RouteResult> singles;
+      if (!routes.empty()) {
+        singles.reserve(NUM_CRITERIA);
+        for (int criterion = 0; criterion < NUM_CRITERIA; ++criterion) {
+          singles.push_back(dijkstraSingle(graph, startId, goalId, criterion));
         }
-        std::cout << (single.path.size() - 1) << " langkah, "
-                  << single.totalCost.distance << " km, "
-                  << single.totalCost.time << " mnt, "
-                  << single.totalCost.energy << " Wh, Rp"
-                  << single.totalCost.cost << "\n";
       }
+      printComparisonTable(buildComparisonRows(routes, singles), std::cout);
       break;
     }
     case 5: {

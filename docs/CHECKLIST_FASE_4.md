@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 4 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **11 Desember 2026** — **13 selesai, 2 sebagian, 3 belum** dari 18 tugas. F4-07, F4-09, dan F4-13 sekarang lengkap; CTest Debug **36/36 lulus**, dan test F4-07/F4-09/F4-12/F4-13 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
+Status terakhir diperbarui: **12 Desember 2026** — **14 selesai, 1 sebagian, 3 belum** dari 18 tugas. F4-07, F4-09, F4-10, dan F4-13 sekarang lengkap; CTest Debug **37/37 lulus**, dan test F4-07/F4-09/F4-10/F4-12/F4-13 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
 
 Keterangan status:
 
@@ -35,9 +35,9 @@ Keterangan status:
 - [x] **F4-08** | Tes fungsi dominasi  
        _(Tercakup di `tests/test_f2_04.cpp`: 16 assertion/6 kelompok kasus — A mendominasi B, B mendominasi A, trade-off, nilai sama, beda satu kriteria, batas `EPSILON`. **Catatan:** tidak ada file `test_f4_08.cpp` terpisah; bila dosen meminta kartu F4-08 secara eksplisit, tinggal dijadikan file tes baru atau diberi nama ulang.)_
 - [x] **F4-09** | Tes kasus tepi
-       _(Selesai: `tests/test_f4_09.cpp` memakai cek eksplisit (valid di Release) untuk awal=tujuan (termasuk peta 1×1), tujuan/awal terkurung rintangan, titik di rintangan/luar peta, dua area terpisah, dua jalur biaya identik, dan CLI `no_route` JSON. Ditambah kasus “tujuan terkurung rintangan” di `--test`; sekarang 9 PASS, 0 FAIL, 0 SKIP. CTest Debug 36/36.)_
-- [~] **F4-10** | Pembanding Dijkstra biasa per kriteria  
-       _(Data `singles` + `matchesRoute` sudah ada di JSON; panel web “Perbandingan Dijkstra & Statistik” dan `paretoOnlyCount` sudah menampilkan status cocok/tidak; menu 4 mencetak Dijkstra per kriteria. **Belum:** fungsi/tabel CLI khusus “kriteria · terbaik Dijkstra · terbaik Pareto · status” sebagai satu keluaran.)_
+       _(Selesai: `tests/test_f4_09.cpp` memakai cek eksplisit (valid di Release) untuk awal=tujuan (termasuk peta 1×1), tujuan/awal terkurung rintangan, titik di rintangan/luar peta, dua area terpisah, dua jalur biaya identik, dan CLI `no_route` JSON. Ditambah kasus “tujuan terkurung rintangan” di `--test`; sekarang 9 PASS, 0 FAIL, 0 SKIP. CTest Debug 37/37.)_
+- [x] **F4-10** | Pembanding Dijkstra biasa per kriteria
+       _(Selesai: `buildComparisonRows`/`printComparisonTable` di `src/compare.cpp`/`.h` mencetak tabel kriteria · nilai terbaik Dijkstra · nilai terbaik Pareto · status cocok/tidak cocok. Menu 4 dan mode `--compare` memakainya. Diuji `tests/test_f4_10.cpp` pada peta mixed dengan rute Dijkstra jarak yang tidak ada di Pareto (status "tidak cocok" meski nilai kriteria sama), peta semua single Pareto (semua "cocok"), dan no_route; plus CLI `--compare`. CTest Debug 37/37.)_
 - [x] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)
        _(Selesai: `src/selftest.cpp` menjalankan F4-08, F4-09, F4-10, dan F4-07 brute force; mencetak PASS/FAIL per cek dan ringkasan; exit non-nol bila ada FAIL. Output akhir: 9 PASS, 0 FAIL, 0 SKIP. `tests/test_f4_13.cpp` memakai cek eksplisit (valid di Release) dan menguji jalur FAIL dengan executable palsu.)_
 - [~] **F4-14** | Tes hasil server sama dengan CLI  
@@ -70,7 +70,7 @@ Keterangan status:
 - [x] Input salah tidak membuat server atau web rusak. _(F4-03/F4-04: error JSON; F4-06: pesan di web.)_
 - [x] Tes dominasi dan kasus tepi PASS. _(Dominasi `test_f2_04`; kasus tepi `test_f4_09` — awal=tujuan, tujuan/awal terkurung rintangan, di rintangan/luar peta, biaya identik, dua area terpisah, CLI no_route — plus `test_f2_15`.)_
 - [x] Pareto Dijkstra sama dengan brute force di minimal 5 peta kecil. _(F4-07: `test_f4_07` memakai f4_01..f4_05 = 3/2/2/1/9 rute; f4_06 tanpa jalur; plus kasus biaya identik, awal=tujuan, dan batas jalur.)_
-- [~] Rute terbaik tiap kriteria dari Dijkstra biasa terwakili di himpunan Pareto. _(Sudah tampil di JSON/web/menu, tetapi belum ada tes F4-10 khusus.)_
+- [x] Rute terbaik tiap kriteria dari Dijkstra biasa dipakai dalam tabel pembanding Pareto. _(F4-10: `buildComparisonRows`/`printComparisonTable` dan mode `--compare`/menu 4; `test_f4_10` memakai peta mixed dengan Jarak Dijkstra tidak ada di Pareto meski nilai kriteria sama, peta semua single Pareto, dan no_route. CTest Debug 37/37.)_
 - [~] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(Baru 1 pasangan + alias map di `verify_f4_03.py`.)_
 - [x] `benchmark.csv`, tabel, dan grafik tersedia. _(F4-12/F4-15.)_
 - [ ] Bab Pengujian di laporan terisi. _(F4-16 belum.)_
@@ -83,13 +83,13 @@ Keterangan status:
 
 | Status | Tugas |
 | :--- | :--- |
-| Selesai (13) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-09, F4-11, F4-12, F4-13, F4-15 |
-| Sebagian (2) | F4-10, F4-14 |
+| Selesai (14) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-09, F4-10, F4-11, F4-12, F4-13, F4-15 |
+| Sebagian (1) | F4-14 |
 | Belum (3) | F4-16, F4-17, F4-18 |
 
 Urutan yang disarankan:
 
-1. **F4-10/F4-14** lengkapi tabel pembanding Dijkstra dan 5 pasangan server vs CLI.
+1. **F4-14** perluas perbandingan server vs CLI ke 5 pasangan titik.
 2. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
 
-> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-10/F4-14, dan F4-16/F4-17/F4-18 selesai.
+> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-14, dan F4-16/F4-17/F4-18 selesai.
