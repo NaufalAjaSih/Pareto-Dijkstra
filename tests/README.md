@@ -62,6 +62,7 @@ cmake --build build --target check
 | `test_f4_10` | F4-10 | Tabel Dijkstra vs Pareto: status cocok/tidak cocok, nilai kriteria, peta mixed (Jarak tidak cocok meski nilai sama), semua single Pareto, no_route, dan mode CLI `--compare` |
 | `test_f4_12` | F4-12 | `--bench` dan CSV: header, 3 skenario, 8 kolom, nilai valid, nama CSV unik per proses |
 | `test_f4_13` | F4-13 | `--test` PASS/FAIL, argumen tambahan, jalur FAIL dengan executable palsu, bebas `SKIP` |
+| `test_f4_14` | F4-14 | Bandingkan JSON API server vs CLI untuk 5 pasangan (3 rute, awal=tujuan, map_02, 9 rute, no_route); semua field kecuali `stats.timeMs` |
 | `test_f4_11` | F4-11 | Delapan peta Fase 4: ukuran, jalur, JSON, `paretoOnlyCount`, potongan benchmark dari map_01 |
 
 ## Catatan F1-08

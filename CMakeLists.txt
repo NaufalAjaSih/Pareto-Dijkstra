@@ -262,6 +262,12 @@ add_test(NAME test_f4_03
                  $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-14: bandingkan JSON API server dan CLI untuk 5 pasangan titik.
+add_test(NAME test_f4_14
+         COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/verify_f4_14.py
+                 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # F4-13: mode --test dengan PASS/FAIL dan exit code yang benar.
 # Executable palsu dipakai untuk menguji jalur FAIL, bukan hanya kasus lulus.
 add_executable(test_f4_13_fake tests/test_f4_13_fake.cpp)
@@ -300,5 +306,6 @@ add_custom_target(check
             test_f4_02
             test_f4_13
             test_f4_12
+            test_f4_14
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)

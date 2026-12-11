@@ -2,7 +2,7 @@
 
 _Dokumen ini digunakan untuk melacak progres penyelesaian Fase 4 oleh seluruh anggota tim._
 
-Status terakhir diperbarui: **12 Desember 2026** — **14 selesai, 1 sebagian, 3 belum** dari 18 tugas. F4-07, F4-09, F4-10, dan F4-13 sekarang lengkap; CTest Debug **37/37 lulus**, dan test F4-07/F4-09/F4-10/F4-12/F4-13 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
+Status terakhir diperbarui: **12 Desember 2026** — **15 selesai, 0 sebagian, 3 belum** dari 18 tugas. F4-07, F4-09, F4-10, F4-13, dan F4-14 sekarang lengkap; CTest Debug **38/38 lulus**, dan test F4-07/F4-09/F4-10/F4-12/F4-13/F4-14 juga lulus di Release. Beberapa test lama masih bergantung `assert`, lihat catatan di `tests/README.md`.
 
 Keterangan status:
 
@@ -40,8 +40,8 @@ Keterangan status:
        _(Selesai: `buildComparisonRows`/`printComparisonTable` di `src/compare.cpp`/`.h` mencetak tabel kriteria · nilai terbaik Dijkstra · nilai terbaik Pareto · status cocok/tidak cocok. Menu 4 dan mode `--compare` memakainya. Diuji `tests/test_f4_10.cpp` pada peta mixed dengan rute Dijkstra jarak yang tidak ada di Pareto (status "tidak cocok" meski nilai kriteria sama), peta semua single Pareto (semua "cocok"), dan no_route; plus CLI `--compare`. CTest Debug 37/37.)_
 - [x] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)
        _(Selesai: `src/selftest.cpp` menjalankan F4-08, F4-09, F4-10, dan F4-07 brute force; mencetak PASS/FAIL per cek dan ringkasan; exit non-nol bila ada FAIL. Output akhir: 9 PASS, 0 FAIL, 0 SKIP. `tests/test_f4_13.cpp` memakai cek eksplisit (valid di Release) dan menguji jalur FAIL dengan executable palsu.)_
-- [~] **F4-14** | Tes hasil server sama dengan CLI  
-       _(`tools/verify_f4_03.py` sudah membandingkan API vs CLI untuk satu pasangan (`tiny` 3 rute) dan alias map. **Belum:** minimal 5 pasangan titik berbeda seperti kartu tugas.)_
+- [x] **F4-14** | Tes hasil server sama dengan CLI
+       _(Selesai: `tools/verify_f4_14.py` menjalankan server port bebas dan membandingkan JSON API vs CLI untuk 5 pasangan: tiny 3 rute, tiny awal=tujuan, map_02 3 rute, f4_05 9 rute, dan uji_c no_route. Seluruh field dibandingkan kecuali `stats.timeMs` (volatile); bila ada beda, script menampilkan bidang pertama. Diuji `test_f4_14` di CTest; CTest Debug 38/38.)_
 
 ## 4. Peta dan Benchmark
 
@@ -71,7 +71,7 @@ Keterangan status:
 - [x] Tes dominasi dan kasus tepi PASS. _(Dominasi `test_f2_04`; kasus tepi `test_f4_09` — awal=tujuan, tujuan/awal terkurung rintangan, di rintangan/luar peta, biaya identik, dua area terpisah, CLI no_route — plus `test_f2_15`.)_
 - [x] Pareto Dijkstra sama dengan brute force di minimal 5 peta kecil. _(F4-07: `test_f4_07` memakai f4_01..f4_05 = 3/2/2/1/9 rute; f4_06 tanpa jalur; plus kasus biaya identik, awal=tujuan, dan batas jalur.)_
 - [x] Rute terbaik tiap kriteria dari Dijkstra biasa dipakai dalam tabel pembanding Pareto. _(F4-10: `buildComparisonRows`/`printComparisonTable` dan mode `--compare`/menu 4; `test_f4_10` memakai peta mixed dengan Jarak Dijkstra tidak ada di Pareto meski nilai kriteria sama, peta semua single Pareto, dan no_route. CTest Debug 37/37.)_
-- [~] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(Baru 1 pasangan + alias map di `verify_f4_03.py`.)_
+- [x] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(F4-14: `tools/verify_f4_14.py` membandingkan API vs CLI untuk tiny 3 rute, tiny awal=tujuan, map_02 3 rute, f4_05 9 rute, dan uji_c no_route; seluruh JSON dibandingkan kecuali `stats.timeMs`. `test_f4_14` lulus; CTest Debug 38/38.)_
 - [x] `benchmark.csv`, tabel, dan grafik tersedia. _(F4-12/F4-15.)_
 - [ ] Bab Pengujian di laporan terisi. _(F4-16 belum.)_
 - [ ] Slide pengujian selesai di PPT. _(F4-17 belum.)_
@@ -83,13 +83,13 @@ Keterangan status:
 
 | Status | Tugas |
 | :--- | :--- |
-| Selesai (14) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-09, F4-10, F4-11, F4-12, F4-13, F4-15 |
-| Sebagian (1) | F4-14 |
+| Selesai (15) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-07, F4-08, F4-09, F4-10, F4-11, F4-12, F4-13, F4-14, F4-15 |
+| Sebagian (0) | — |
 | Belum (3) | F4-16, F4-17, F4-18 |
 
 Urutan yang disarankan:
 
-1. **F4-14** perluas perbandingan server vs CLI ke 5 pasangan titik.
-2. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
+1. **F4-16** Bab Pengujian.
+2. **F4-17** slide dan **F4-18** gladi bersih end-to-end.
 
-> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-14, dan F4-16/F4-17/F4-18 selesai.
+> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-16/F4-17/F4-18 selesai.
