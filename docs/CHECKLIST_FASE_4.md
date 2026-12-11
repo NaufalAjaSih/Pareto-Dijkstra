@@ -38,8 +38,8 @@ Keterangan status:
        _(Sebagian sudah ada: awal=tujuan dan titik rintangan/luar peta di `test_f2_15`; `no_route` di `test_f2_15`/`verify_f3_07`; dua rute bernilai identik di `test_f2_11`. **Belum:** file `test_f4_09` khusus dan skenario “tujuan terkurung rintangan” yang eksplisit.)_
 - [~] **F4-10** | Pembanding Dijkstra biasa per kriteria  
        _(Data `singles` + `matchesRoute` sudah ada di JSON; panel web “Perbandingan Dijkstra & Statistik” dan `paretoOnlyCount` sudah menampilkan status cocok/tidak; menu 4 mencetak Dijkstra per kriteria. **Belum:** fungsi/tabel CLI khusus “kriteria · terbaik Dijkstra · terbaik Pareto · status” sebagai satu keluaran.)_
-- [ ] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)  
-       _(Belum ada. CTest sudah menjalankan 32 test, tetapi binary belum punya `--test` yang mencetak PASS/FAIL per tes dan kode keluar non-nol bila gagal.)_
+- [x] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)
+       _(Selesai: `src/selftest.cpp` menjalankan cek dominasi (F4-08), kasus tepi (F4-09), dan pembanding Dijkstra (F4-10); mencetak PASS/FAIL per cek dan ringkasan; exit code non-nol bila ada FAIL. Brute force F4-07 masih **SKIP** karena belum diimplementasikan. Diuji `tests/test_f4_13.cpp`.)_
 - [~] **F4-14** | Tes hasil server sama dengan CLI  
        _(`tools/verify_f4_03.py` sudah membandingkan API vs CLI untuk satu pasangan (`tiny` 3 rute) dan alias map. **Belum:** minimal 5 pasangan titik berbeda seperti kartu tugas.)_
 

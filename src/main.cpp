@@ -10,6 +10,7 @@
 #include "graph.h"
 #include "json_export.h"
 #include "pareto.h"
+#include "selftest.h"
 #include "types.h"
 
 // Menampilkan daftar menu di terminal.
@@ -145,6 +146,16 @@ static int runCliMode(int argc, char* argv[]) {
 }
 
 int main(int argc, char* argv[]) {
+  // ---------- F4-13 ----------
+  // Mode self-test: satu perintah menjalankan pemeriksaan internal.
+  if (argc >= 2 && std::string(argv[1]) == "--test") {
+    if (argc != 2) {
+      std::cerr << "Pemakaian: " << argv[0] << " --test\n";
+      return 1;
+    }
+    return runSelfTests();
+  }
+
   if (argc > 1) {
     return runCliMode(argc, argv);
   }

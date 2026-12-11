@@ -26,6 +26,7 @@ set(SOURCES
     src/json_export.cpp
     src/compare.cpp
     src/cli.cpp
+    src/selftest.cpp
 )
 
 # Main executable
@@ -232,6 +233,14 @@ add_test(NAME test_f4_03
                  $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-13: mode --test dengan PASS/FAIL dan exit code yang benar.
+add_executable(test_f4_13 tests/test_f4_13.cpp)
+target_include_directories(test_f4_13 PRIVATE src)
+add_dependencies(test_f4_13 pareto-dijkstra)
+add_test(NAME test_f4_13
+         COMMAND test_f4_13 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
@@ -246,5 +255,6 @@ add_custom_target(check
             test_f4_11
             test_f4_01
             test_f4_02
+            test_f4_13
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL)
