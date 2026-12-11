@@ -23,9 +23,13 @@
 #if PARETO_POSIX
 #define POPEN popen
 #define PCLOSE pclose
+#include <unistd.h>
+#define PARETO_GETPID getpid
 #else
 #define POPEN _popen
 #define PCLOSE _pclose
+#include <process.h>
+#define PARETO_GETPID _getpid
 #endif
 
 namespace {
@@ -87,7 +91,9 @@ int main(int argc, char** argv) {
   }
 
   const std::string exe = argv[1];
-  const std::string csvPath = "test_f4_12_bench.csv";
+  const std::string csvPath =
+      "test_f4_12_bench_" + std::to_string(static_cast<long long>(PARETO_GETPID())) +
+      ".csv";
   const int exitCode =
       runDiscard("\"" + exe + "\" --bench " + csvPath);
 
