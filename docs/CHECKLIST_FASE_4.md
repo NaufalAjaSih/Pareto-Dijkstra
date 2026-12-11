@@ -1,0 +1,99 @@
+# Checklist Fase 4: Pengujian, Benchmark, dan Hitung Otomatis di Web
+
+_Dokumen ini digunakan untuk melacak progres penyelesaian Fase 4 oleh seluruh anggota tim._
+
+Status terakhir diperbarui: **11 Desember 2026** — **8 selesai, 3 sebagian, 7 belum** dari 18 tugas. CTest saat ini **32/32 lulus**.
+
+Keterangan status:
+
+- `[x]` selesai dan ada bukti
+- `[~]` sebagian / sudah ada tetapi belum memenuhi seluruh kartu tugas
+- `[ ]` belum dikerjakan
+
+## 1. CLI dan JSON
+
+- [x] **F4-01** | Argumen start, goal, peta di CLI  
+       _(Selesai: `--start`/`--goal` menerima `r,c` atau dua argumen terpisah; koordinat wajib 0..99; salah input keluar kode 1 tanpa menulis file; bentuk lama tetap jalan. Diuji `tests/test_f4_01.cpp` + contoh 100×100 `(3,4)→(90,95)`. Commit `d5a0bc4`, test tambahan `716d051`.)_
+- [x] **F4-02** | Keluaran JSON ke stdout  
+       _(Selesai: `--json` mencetak JSON murni ke stdout, ringkasan/log ke stderr; `--out` opsional bila `--json` dipakai; bila keduanya, isi file dan stdout identik. Diuji `tests/test_f4_02.cpp`. Commit `b1a6bdb`.)_
+
+## 2. Server dan Web Otomatis
+
+- [x] **F4-03** | Server Python: sajikan web + endpoint hitung _(Lead)_  
+       _(Selesai: `tools/serve_web.py` memakai `http.server` standar, bind localhost, port 8000 atau 0; menyajikan `web/`; endpoint `GET /api/calculate?map=...&start=r,c&goal=r,c`; subprocess list argumen; timeout 10 dtk. Diuji `tools/verify_f4_03.py` + `test_f4_03`. Commit `e60ac49`.)_
+- [x] **F4-04** | Validasi input dan penanganan error server _(Lead)_  
+       _(Selesai menyatu di F4-03: koordinat 0..99, duplikat parameter ditolak, peta hanya dari allowlist, path traversal ditolak, error JSON dengan `code`/`error`, timeout 504. `test_f4_03` menguji input aneh/traversal/duplikat/metode salah. **Catatan:** jalur timeout 10 dtk belum dipaksa di test karena sulit dibuat tanpa binary palsu.)_
+- [x] **F4-05** | Hitung otomatis di web setelah klik start dan goal _(Lead)_  
+       _(Selesai: `web/app.js` — `calculateEndpoints()` memanggil `/api/calculate` saat dua titik terisi; hasil memakai `validateResult`, `renderResult`, tabel rute, trade-off, perbandingan, dan sorotan kuning; token `calculationRequestId` mencegah respons lama menimpa hasil baru. Uji browser `docs/laporan/UJI_F4_05.md`; commit `a5c0b20`.)_
+- [x] **F4-06** | Indikator loading dan pesan error di web _(Lead)_  
+       _(Selesai versi dasar: badge **Menghitung…** + meta saat menunggu; error server/jaringan menampilkan **Gagal menghitung** + peringatan; `no_route` menampilkan **Tanpa rute** dan “Tidak ada jalur untuk titik ini.” Diuji di browser (fetch gagal, `no_route`, lalu pulih). **Catatan:** UI masih dasar; spinner/panel error khusus bisa dipoles nanti.)_
+
+## 3. Pengujian dan Pembanding
+
+- [ ] **F4-07** | Brute force DFS untuk peta kecil  
+       _(Belum ada implementasi brute force. Ini pembanding utama untuk membuktikan Pareto Dijkstra benar; target 5 peta kecil dari F4-11.)_
+- [x] **F4-08** | Tes fungsi dominasi  
+       _(Tercakup di `tests/test_f2_04.cpp`: 16 assertion/6 kelompok kasus — A mendominasi B, B mendominasi A, trade-off, nilai sama, beda satu kriteria, batas `EPSILON`. **Catatan:** tidak ada file `test_f4_08.cpp` terpisah; bila dosen meminta kartu F4-08 secara eksplisit, tinggal dijadikan file tes baru atau diberi nama ulang.)_
+- [~] **F4-09** | Tes kasus tepi  
+       _(Sebagian sudah ada: awal=tujuan dan titik rintangan/luar peta di `test_f2_15`; `no_route` di `test_f2_15`/`verify_f3_07`; dua rute bernilai identik di `test_f2_11`. **Belum:** file `test_f4_09` khusus dan skenario “tujuan terkurung rintangan” yang eksplisit.)_
+- [~] **F4-10** | Pembanding Dijkstra biasa per kriteria  
+       _(Data `singles` + `matchesRoute` sudah ada di JSON; panel web “Perbandingan Dijkstra & Statistik” dan `paretoOnlyCount` sudah menampilkan status cocok/tidak; menu 4 mencetak Dijkstra per kriteria. **Belum:** fungsi/tabel CLI khusus “kriteria · terbaik Dijkstra · terbaik Pareto · status” sebagai satu keluaran.)_
+- [ ] **F4-13** | Mode `--test` (semua tes sekali jalan, PASS/FAIL)  
+       _(Belum ada. CTest sudah menjalankan 32 test, tetapi binary belum punya `--test` yang mencetak PASS/FAIL per tes dan kode keluar non-nol bila gagal.)_
+- [~] **F4-14** | Tes hasil server sama dengan CLI  
+       _(`tools/verify_f4_03.py` sudah membandingkan API vs CLI untuk satu pasangan (`tiny` 3 rute) dan alias map. **Belum:** minimal 5 pasangan titik berbeda seperti kartu tugas.)_
+
+## 4. Peta dan Benchmark
+
+- [x] **F4-11** | Peta kecil untuk pengujian + peta benchmark  
+       _(Selesai: 5 peta kecil 6×6–8×8 (rintangan, tol, sempit, buntu, banyak koridor), 1 peta `no_route`, serta `f4_bench_20x20` dan `f4_bench_50x50` dari `map_01`; semuanya diverifikasi `tools/verify_f4_11.sh` + `test_f4_11`. Commit `172fe76`.)_
+- [ ] **F4-12** | Benchmark runner dan CSV  
+       _(Belum ada `--bench` atau `benchmark.csv`. Kolom yang diminta: peta, ukuran, start, goal, waktu_ms, label, rute_pareto; tiap skenario 5 kali.)_
+- [ ] **F4-15** | Tabel dan grafik benchmark  
+       _(Belum ada; menunggu `benchmark.csv` dari F4-12.)_
+
+## 5. Laporan dan Demo
+
+- [ ] **F4-16** | Bab Pengujian di laporan  
+       _(Belum. `docs/laporan/BAB_4.md` masih draft hasil demo Fase 3, bukan bab pengujian Fase 4.)_
+- [ ] **F4-17** | Slide Pengujian/Perbandingan/Benchmark/Kesimpulan _(Lead)_  
+       _(Belum dibuat.)_
+- [ ] **F4-18** | Gladi bersih demo end-to-end  
+       _(Belum; menunggu `--test`, benchmark, dan web final.)_
+
+---
+
+### Kriteria Selesai Fase 4 (Definition of Done)
+
+- [x] CLI menerima start, goal, peta lewat argumen dan bisa mencetak JSON. _(F4-01, F4-02.)_
+- [x] Server berjalan dengan satu perintah dan web menghitung otomatis. _(F4-03, F4-05; `python3 tools/serve_web.py` lalu klik Set Start/Goal.)_
+- [x] Input salah tidak membuat server atau web rusak. _(F4-03/F4-04: error JSON; F4-06: pesan di web.)_
+- [~] Tes dominasi dan kasus tepi PASS. _(Dominasi tercakup `test_f2_04`; kasus tepi sebagian di `test_f2_15`/`test_f2_11`; belum ada F4-09 khusus.)_
+- [ ] Pareto Dijkstra sama dengan brute force di minimal 5 peta kecil. _(F4-07 belum.)_
+- [~] Rute terbaik tiap kriteria dari Dijkstra biasa terwakili di himpunan Pareto. _(Sudah tampil di JSON/web/menu, tetapi belum ada tes F4-10 khusus.)_
+- [~] Hasil server sama dengan CLI di minimal 5 pasangan titik. _(Baru 1 pasangan + alias map di `verify_f4_03.py`.)_
+- [ ] `benchmark.csv`, tabel, dan grafik tersedia. _(F4-12/F4-15 belum.)_
+- [ ] Bab Pengujian di laporan terisi. _(F4-16 belum.)_
+- [ ] Slide pengujian selesai di PPT. _(F4-17 belum.)_
+- [ ] Gladi bersih demo berhasil dua kali berturut-turut. _(F4-18 belum.)_
+
+---
+
+### Ringkasan dan Urutan Berikutnya
+
+| Status | Tugas |
+| :--- | :--- |
+| Selesai (8) | F4-01, F4-02, F4-03, F4-04, F4-05, F4-06, F4-08, F4-11 |
+| Sebagian (3) | F4-09, F4-10, F4-14 |
+| Belum (7) | F4-07, F4-12, F4-13, F4-15, F4-16, F4-17, F4-18 |
+
+Urutan yang disarankan:
+
+1. **F4-07** brute force DFS — pembuktian utama, memakai peta F4-11.
+2. **F4-09/F4-10** lengkapi tes kasus tepi dan tabel pembanding Dijkstra.
+3. **F4-13** `--test` — membungkus F4-08/F4-09/F4-10 menjadi satu perintah PASS/FAIL.
+4. **F4-14** perluas perbandingan server vs CLI ke 5 pasangan.
+5. **F4-12** benchmark runner + CSV, lalu **F4-15** tabel/grafik.
+6. **F4-16** Bab Pengujian, **F4-17** slide, **F4-18** gladi bersih.
+
+> **Catatan:** F4-04 dan F4-06 tidak punya commit terpisah karena menyatu di F4-03/F4-05. F4-05/F4-06 belum punya test CTest; bukti manualnya ada di `docs/laporan/UJI_F4_05.md`. Jangan menandai Fase 4 selesai sebelum F4-07, F4-13, F4-12/F4-15, dan F4-16/F4-17 selesai.
