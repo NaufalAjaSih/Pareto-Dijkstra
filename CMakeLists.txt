@@ -226,6 +226,12 @@ add_test(NAME test_f4_02
          COMMAND test_f4_02 $<TARGET_FILE:pareto-dijkstra>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+# F4-03: server lokal dan endpoint /api/calculate.
+add_test(NAME test_f4_03
+         COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/verify_f4_03.py
+                 $<TARGET_FILE:pareto-dijkstra>
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # Target praktis: build lalu jalankan semua test sekaligus.
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure

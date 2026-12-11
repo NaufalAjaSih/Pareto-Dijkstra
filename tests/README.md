@@ -56,6 +56,7 @@ cmake --build build --target check
 | `test_f3_15` | F3-15 | End-to-end CLI: tiny 3 rute, `no_route`, peta 100×100 tanpa crash |
 | `test_f4_01` | F4-01 | `parseArgs` format `r,c`/dua argumen, validasi 0..99, eksekusi CLI (comma, bentuk lama, input salah) |
 | `test_f4_02` | F4-02 | `--json`: stdout murni JSON, `--out` identik, ringkasan di stderr, `no_route`, input salah |
+| `test_f4_03` | F4-03 | Server lokal: beranda/statik, `/api/calculate` sama dengan CLI, alias map, `no_route`, input salah, traversal, duplikat, metode/route salah |
 | `test_f4_11` | F4-11 | Delapan peta Fase 4: ukuran, jalur, JSON, `paretoOnlyCount`, potongan benchmark dari map_01 |
 
 ## Catatan F1-08
