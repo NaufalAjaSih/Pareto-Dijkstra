@@ -235,11 +235,14 @@ add_test(NAME test_f4_03
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # F4-13: mode --test dengan PASS/FAIL dan exit code yang benar.
+# Executable palsu dipakai untuk menguji jalur FAIL, bukan hanya kasus lulus.
+add_executable(test_f4_13_fake tests/test_f4_13_fake.cpp)
 add_executable(test_f4_13 tests/test_f4_13.cpp)
 target_include_directories(test_f4_13 PRIVATE src)
-add_dependencies(test_f4_13 pareto-dijkstra)
+add_dependencies(test_f4_13 pareto-dijkstra test_f4_13_fake)
 add_test(NAME test_f4_13
          COMMAND test_f4_13 $<TARGET_FILE:pareto-dijkstra>
+                 $<TARGET_FILE:test_f4_13_fake>
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # F4-12: mode --bench dan validasi isi benchmark.csv.

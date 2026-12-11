@@ -1,10 +1,13 @@
 // F4-12: uji mode --bench dan isi benchmark.csv.
 // Tes menjalankan binary dengan file CSV sementara, lalu memeriksa header,
 // jumlah skenario, jumlah kolom, dan kewajaran nilainya.
+//
+// Cek memakai fungsi check() eksplisit, bukan assert(), supaya test tetap
+// bermakna saat dibuild dengan NDEBUG (Release).
 
-#include <cassert>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -24,6 +27,19 @@
 #define POPEN _popen
 #define PCLOSE _pclose
 #endif
+
+namespace {
+
+int g_failures = 0;
+
+void check(bool ok, const std::string& message) {
+  if (!ok) {
+    std::cerr << "[FAIL] " << message << "\n";
+    ++g_failures;
+  }
+}
+
+}  // namespace
 
 // Jalankan perintah, buang stdout, dan kembalikan exit code program.
 static int runDiscard(const std::string& command) {
@@ -75,15 +91,29 @@ int main(int argc, char** argv) {
   const int exitCode =
       runDiscard("\"" + exe + "\" --bench " + csvPath);
 
-  assert(exitCode == 0);
+  check(exitCode == 0, "--bench exit code " + std::to_string(exitCode));
 
   std::ifstream csv(csvPath);
-  assert(csv.is_open());
+  check(csv.is_open(), "tidak bisa membuka CSV: " + csvPath);
+  if (!csv.is_open()) {
+    return g_failures == 0 ? 0 : 1;
+  }
 
   std::string header;
-  assert(std::getline(csv, header));
-  assert(header ==
-         "peta,ukuran,start,goal,waktu_ms,label,rute_pareto,waktu_dijkstra_ms");
+  if (!std::getline(csv, header)) {
+    check(false, "baris header CSV tidak ditemukan");
+    csv.close();
+    std::remove(csvPath.c_str());
+    return g_failures == 0 ? 0 : 1;
+  }
+  check(header ==
+            "peta,ukuran,start,goal,waktu_ms,label,rute_pareto,waktu_dijkstra_ms",
+        "header CSV tidak sesuai");
+  if (g_failures != 0) {
+    csv.close();
+    std::remove(csvPath.c_str());
+    return 1;
+  }
 
   int rows = 0;
   bool ada20 = false;
@@ -94,39 +124,70 @@ int main(int argc, char** argv) {
     if (line.empty()) {
       continue;
     }
-    const std::vector<std::string> fields = splitCsv(line);
-    assert(fields.size() == 8);
 
-    if (fields[0].find("f4_bench_20x20") != std::string::npos) {
-      ada20 = true;
-      assert(fields[1] == "20x20" && fields[2] == "1,1" && fields[3] == "18,18");
-    } else if (fields[0].find("f4_bench_50x50") != std::string::npos) {
-      ada50 = true;
-      assert(fields[1] == "50x50" && fields[2] == "1,1" && fields[3] == "48,48");
-    } else if (fields[0].find("map_01") != std::string::npos) {
-      ada100 = true;
-      assert(fields[1] == "100x100" && fields[2] == "0,1" &&
-             fields[3] == "99,86");
-    } else {
-      assert(false && "peta benchmark tidak dikenal");
+    const std::vector<std::string> fields = splitCsv(line);
+    check(fields.size() == 8,
+          "baris data ke-" + std::to_string(rows + 1) + " tidak punya 8 kolom");
+    if (fields.size() != 8) {
+      continue;
     }
 
-    const double waktu = std::stod(fields[4]);
-    const long long label = std::stoll(fields[5]);
-    const int rute = std::stoi(fields[6]);
-    const double waktuDijkstra = std::stod(fields[7]);
-    assert(waktu >= 0.0);
-    assert(label > 0);
-    assert(rute >= 0);
-    assert(waktuDijkstra >= 0.0);
+    bool knownMap = false;
+    if (fields[0].find("f4_bench_20x20") != std::string::npos) {
+      ada20 = true;
+      knownMap = true;
+      check(fields[1] == "20x20" && fields[2] == "1,1" && fields[3] == "18,18",
+            "baris 20x20 memiliki ukuran/titik yang salah");
+    } else if (fields[0].find("f4_bench_50x50") != std::string::npos) {
+      ada50 = true;
+      knownMap = true;
+      check(fields[1] == "50x50" && fields[2] == "1,1" && fields[3] == "48,48",
+            "baris 50x50 memiliki ukuran/titik yang salah");
+    } else if (fields[0].find("map_01") != std::string::npos) {
+      ada100 = true;
+      knownMap = true;
+      check(fields[1] == "100x100" && fields[2] == "0,1" &&
+                fields[3] == "99,86",
+            "baris 100x100 memiliki ukuran/titik yang salah");
+    }
+    check(knownMap, "peta benchmark tidak dikenal: " + fields[0]);
+
+    double waktu = 0.0;
+    double waktuDijkstra = 0.0;
+    long long label = 0;
+    int rute = 0;
+    try {
+      waktu = std::stod(fields[4]);
+      label = std::stoll(fields[5]);
+      rute = std::stoi(fields[6]);
+      waktuDijkstra = std::stod(fields[7]);
+    } catch (const std::exception& e) {
+      check(false,
+            "angka tidak valid pada baris ke-" + std::to_string(rows + 1) +
+                ": " + e.what());
+      continue;
+    }
+
+    check(waktu >= 0.0, "waktu_ms negatif pada baris ke-" + std::to_string(rows + 1));
+    check(label > 0, "label harus > 0 pada baris ke-" + std::to_string(rows + 1));
+    check(rute >= 0, "rute_pareto harus >= 0 pada baris ke-" +
+                        std::to_string(rows + 1));
+    check(waktuDijkstra >= 0.0,
+          "waktu_dijkstra_ms negatif pada baris ke-" +
+              std::to_string(rows + 1));
     ++rows;
   }
 
   csv.close();
   std::remove(csvPath.c_str());
 
-  assert(rows == 3);
-  assert(ada20 && ada50 && ada100);
+  check(rows == 3, "jumlah baris data != 3 (terbaca " + std::to_string(rows) + ")");
+  check(ada20 && ada50 && ada100, "tidak ada skenario 20x20/50x50/100x100");
+
+  if (g_failures != 0) {
+    std::cerr << g_failures << " pemeriksaan gagal\n";
+    return 1;
+  }
 
   std::cout << "Semua test F4-12 lolos\n";
   return 0;
