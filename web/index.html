@@ -122,9 +122,15 @@
     </div>
 
     <div class="card-routes w-full bg-white rounded-xl p-2 border border-zinc-200/70 space-y-1 flex-none">
-      <div class="px-2 py-1 flex items-center justify-between text-[11px] font-medium text-zinc-400">
+      <div class="px-2 py-1 flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-400">
         <span>Opsi Rute</span>
-        <span id="routeCountBadge">Belum ada rute</span>
+        <div class="flex items-center gap-1.5">
+          <select id="routeViewMode" aria-label="Mode tampilan daftar rute" class="max-w-[9.5rem] rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 shadow-sm">
+            <option value="all">Semua Pareto</option>
+            <option value="best">Terbaik per kriteria</option>
+          </select>
+          <span id="routeCountBadge">Belum ada rute</span>
+        </div>
       </div>
 
       <div id="routeList" class="routeList">
@@ -320,6 +326,6 @@
   </aside>
 </main>
 
-<script src="app.js?v=20261211-1"></script>
+<script src="app.js?v=20261212-1"></script>
 </body>
 </html>

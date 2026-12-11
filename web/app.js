@@ -2044,6 +2044,34 @@ function currentRoutes() {
   return loadedResult && Array.isArray(loadedResult.routes) ? loadedResult.routes : [];
 }
 
+function routeViewMode() {
+  const select = document.getElementById("routeViewMode");
+  return select && select.value === "best" ? "best" : "all";
+}
+
+function bestRouteIndexes() {
+  if (!loadedResult || !Array.isArray(loadedResult.singles)) return new Set();
+
+  const indexes = new Set();
+  for (const single of loadedResult.singles) {
+    if (!isPlainObject(single)) continue;
+    if (isIntegerValue(single.matchesRoute)) {
+      indexes.add(Number(single.matchesRoute));
+    }
+  }
+  return indexes;
+}
+
+function displayedRoutes() {
+  const routes = currentRoutes();
+  if (routeViewMode() !== "best") return routes;
+
+  const bestIndexes = bestRouteIndexes();
+  if (bestIndexes.size === 0) return routes;
+
+  return routes.filter((route) => bestIndexes.has(Number(route.index)));
+}
+
 function routeMatchesMap() {
   if (!loadedResult || !isPlainObject(loadedResult.map)) return false;
 
@@ -2064,6 +2092,18 @@ function bestRouteCriteria(route, routes) {
   });
 }
 
+function bestTagsForRoute(route, singles) {
+  if (!Array.isArray(singles)) return [];
+
+  return ROUTE_CRITERIA.filter((criterion) => {
+    const single = singles.find((item) =>
+      isPlainObject(item) && item.criterion === criterion.key
+    );
+    return Boolean(single) && isIntegerValue(single.matchesRoute) &&
+      Number(single.matchesRoute) === Number(route.index);
+  });
+}
+
 function routeMetric(label, value) {
   return `<span class="route-metric"><em>${label}</em><b>${value}</b></span>`;
 }
@@ -2074,12 +2114,21 @@ function renderRouteTable() {
   const topBadge = document.getElementById("routeCountBadgeTop");
   if (!list) return;
 
-  const routes = currentRoutes();
+  const allRoutes = currentRoutes();
+  const mode = routeViewMode();
+  const routes = displayedRoutes();
   let countText = "Belum ada rute";
   if (loadedResult) {
     if (loadedResult.status === "no_route") countText = "Tanpa rute";
-    else if (loadedResult.status === "truncated") countText = `${routes.length} Rute · terpotong`;
-    else countText = `${routes.length} Rute Optimal`;
+    else if (loadedResult.status === "truncated") {
+      countText = routes.length === allRoutes.length
+        ? `${routes.length} Rute · terpotong`
+        : `${routes.length} dari ${allRoutes.length} Rute · terpotong`;
+    } else if (mode === "best" && routes.length !== allRoutes.length) {
+      countText = `${routes.length} dari ${allRoutes.length} Rute Optimal`;
+    } else {
+      countText = `${routes.length} Rute Optimal`;
+    }
   }
   if (badge) badge.textContent = countText;
   if (topBadge) topBadge.textContent = countText;
@@ -2112,8 +2161,28 @@ function renderRouteTable() {
     notes.push("Hasil terpotong batas label; rute mungkin belum lengkap.");
   }
 
+  const singles = loadedResult && Array.isArray(loadedResult.singles)
+    ? loadedResult.singles
+    : [];
+  const hasSingleMatches = singles.some((single) =>
+    isPlainObject(single) && isIntegerValue(single.matchesRoute)
+  );
+
+  if (mode === "best" && allRoutes.length > 0) {
+    if (routes.length === 0) {
+      notes.push("Tidak ada rute yang terpilih sebagai terbaik per kriteria.");
+    } else if (routes.length < allRoutes.length) {
+      notes.push(`Menampilkan ${routes.length} dari ${allRoutes.length} rute Pareto: satu rute terbaik per kriteria (jarak, waktu, energi, biaya). Tidak ada rute yang terbaik di semua kriteria sekaligus; “overall” butuh definisi bobot prioritas.`);
+    } else {
+      notes.push("Semua rute Pareto adalah salah satu yang terbaik per kriteria. Tidak ada rute yang terbaik di semua kriteria sekaligus; “overall” butuh definisi bobot prioritas.");
+    }
+  }
+
   const rows = routes.map((route) => {
-    const tags = bestRouteCriteria(route, routes)
+    const tagCriteria = hasSingleMatches
+      ? bestTagsForRoute(route, singles)
+      : bestRouteCriteria(route, allRoutes);
+    const tags = tagCriteria
       .map((criterion) => `<span class="route-tag" data-criterion="${criterion.key}">${criterion.label}</span>`)
       .join("");
 
@@ -2149,7 +2218,7 @@ function renderTradeoff() {
   const bars = document.getElementById("tradeoffBars");
   if (!bars) return;
 
-  const routes = currentRoutes();
+  const routes = displayedRoutes();
   if (routes.length === 0) {
     bars.innerHTML = `<p class="route-empty">Belum ada rute.</p>`;
     updateRouteSelection();
@@ -2192,7 +2261,7 @@ function updateRouteSelection() {
     row.classList.toggle("opacity-40", activeRouteIndex !== null && !active);
   });
 
-  const route = currentRoutes().find((item) => item.index === activeRouteIndex);
+  const route = displayedRoutes().find((item) => item.index === activeRouteIndex);
   const label = document.getElementById("chart-active-label");
   if (label) {
     label.textContent = route ? `Rute ${route.index} · ${route.nickname}` : "—";
@@ -2280,6 +2349,19 @@ function bindRouteTable() {
   renderRouteTable();
   renderTradeoff();
   renderComparison();
+}
+
+function bindRouteViewMode() {
+  const select = document.getElementById("routeViewMode");
+  if (!select) return;
+
+  select.addEventListener("change", () => {
+    activeRouteIndex = null;
+    renderRouteTable();
+    renderTradeoff();
+    renderComparison();
+    scheduleRender();
+  });
 }
 
 /* ─────────────────── F3-08: MUAT HASIL JSON ─────────────────── */
@@ -2917,6 +2999,7 @@ async function init() {
   bindMapControls();
   bindEndpointPicker();
   bindRouteTable();
+  bindRouteViewMode();
   bindResultLoader();
   bindMapLoader();
 
