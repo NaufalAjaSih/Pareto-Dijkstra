@@ -47,8 +47,8 @@ Keterangan status:
 
 - [x] **F4-11** | Peta kecil untuk pengujian + peta benchmark  
        _(Selesai: 5 peta kecil 6×6–8×8 (rintangan, tol, sempit, buntu, banyak koridor), 1 peta `no_route`, serta `f4_bench_20x20` dan `f4_bench_50x50` dari `map_01`; semuanya diverifikasi `tools/verify_f4_11.sh` + `test_f4_11`. Commit `172fe76`.)_
-- [ ] **F4-12** | Benchmark runner dan CSV  
-       _(Belum ada `--bench` atau `benchmark.csv`. Kolom yang diminta: peta, ukuran, start, goal, waktu_ms, label, rute_pareto; tiap skenario 5 kali.)_
+- [x] **F4-12** | Benchmark runner dan CSV
+       _(Selesai: `src/benchmark.cpp` + `--bench [file.csv]`; 3 skenario (20x20, 50x50, 100x100), tiap skenario 5 kali, waktu `std::chrono` dirata-rata, mencatat label dan rute Pareto. Menghasilkan `benchmark.csv` (7 kolom wajib + `waktu_dijkstra_ms`). Diuji `tests/test_f4_12.cpp`.)_
 - [ ] **F4-15** | Tabel dan grafik benchmark  
        _(Belum ada; menunggu `benchmark.csv` dari F4-12.)_
 

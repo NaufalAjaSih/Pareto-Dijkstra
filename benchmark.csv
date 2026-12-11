@@ -1,0 +1,4 @@
+peta,ukuran,start,goal,waktu_ms,label,rute_pareto,waktu_dijkstra_ms
+maps/f4_bench_20x20.txt,20x20,"1,1","18,18",0.283,369,8,0.203
+maps/f4_bench_50x50.txt,50x50,"1,1","48,48",28.234,14358,64,1.246
+maps/map_01.txt,100x100,"0,1","99,86",683.474,132379,273,5.021

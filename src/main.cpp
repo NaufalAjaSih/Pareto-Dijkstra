@@ -4,6 +4,7 @@
 #include <string>
 
 #include "cli.h"
+#include "benchmark.h"
 #include "dijkstra.h"
 #include "display.h"
 #include "generator.h"
@@ -154,6 +155,17 @@ int main(int argc, char* argv[]) {
       return 1;
     }
     return runSelfTests();
+  }
+
+  // ---------- F4-12 ----------
+  // Mode benchmark: hasil ditulis ke benchmark.csv (atau file yang diberikan).
+  if (argc >= 2 && std::string(argv[1]) == "--bench") {
+    if (argc > 3) {
+      std::cerr << "Pemakaian: " << argv[0] << " --bench [file.csv]\n";
+      return 1;
+    }
+    const std::string outputFile = (argc == 3) ? argv[2] : "benchmark.csv";
+    return runBenchmark(outputFile) ? 0 : 1;
   }
 
   if (argc > 1) {
