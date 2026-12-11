@@ -24,10 +24,10 @@ Tampilan rute di web dan ekspor JSON dikerjakan di **Fase 3**.
 
 ### Prasyarat (cek dulu sebelum mulai)
 
-- [ ] Semua tugas Fase 1 selesai atau sengaja dibatalkan.
-- [ ] `loadMap`, `printMap`, `cellToId`, `idToCell`, `isWalkable`, dan `getStepCost` berjalan.
-- [ ] Peta uji `tiny_10x10.txt` bisa dimuat dan tampil benar.
-- [ ] Semua anggota sudah membaca Panduan Awal dan paham ide dominasi.
+- [x] Semua tugas Fase 1 selesai atau sengaja dibatalkan.
+- [x] `loadMap`, `printMap`, `cellToId`, `idToCell`, `isWalkable`, dan `getStepCost` berjalan.
+- [x] Peta uji `tiny_10x10.txt` bisa dimuat dan tampil benar.
+- [x] Semua anggota sudah membaca Panduan Awal dan paham ide dominasi.
 
 ---
 
@@ -455,13 +455,13 @@ _(Sudah selesai: `docs/laporan/UJI_MANUAL_FASE_2.md` mencatat tujuh peta uji/100
 
 **Fase 2 dianggap selesai bila:**
 
-- [ ] Semua tugas F2-01 sampai F2-19 berstatus ☑ atau dibatalkan dengan alasan.
-- [ ] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6.
-- [ ] Semua tes mini dan tes end-to-end lulus.
-- [ ] Tidak ada warning, tidak ada `class`, tidak ada fungsi di dalam `struct`.
-- [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya.
-- [ ] Pencarian di peta 100 x 100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan).
-- [ ] Draft Bab 2 dan Bab 3 sudah ada.
+- [x] Semua tugas F2-01 sampai F2-19 berstatus ☑ atau dibatalkan dengan alasan.
+- [x] Hasil `tiny_10x10.txt` persis sesuai Bagian 4.6.
+- [x] Semua tes mini dan tes end-to-end lulus.
+- [x] Tidak ada warning, tidak ada `class`, tidak ada fungsi di dalam `struct`.
+- [ ] Semua fungsi ditinjau minimal satu anggota lain, dan penulisnya bisa menjelaskan tiap barisnya. _(menunggu review tim)_
+- [x] Pencarian di peta 100 x 100 selesai tanpa crash (bila terpotong `MAX_LABELS`, dicatat sebagai temuan). _(tidak ada yang menyentuh `MAX_LABELS`)_
+- [x] Draft Bab 2 dan Bab 3 sudah ada.
 
 Setelah semua tercentang, Lead membuat dokumen **Fase 3: Hasil dan Tampilan**.
 
