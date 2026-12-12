@@ -1,0 +1,94 @@
+HAK CIPTA DILINDUNGI UNDANG-UNDANG (ALL RIGHTS RESERVED)
+
+Copyright (c) 2026 Kelompok 5 TRSE 2026 OFF C
+
+Seluruh bagian dari perangkat lunak PARETOPATH ini, termasuk tetapi tidak
+terbatas pada kode sumber orisinal, kompilasi struktur data, desain antarmuka,
+dan dokumentasi buku panduan pengguna, dilindungi oleh Undang-Undang Hak Cipta
+yang berlaku di Republik Indonesia.
+
+1. RAGAM HAK
+
+Semua hak cipta dan hak lainnya yang berhubungan dengan perangkat lunak,
+dokumentasi, dan komponen dalam proyek ini tetap milik Pemegang Hak Cipta,
+yaitu Kelompok 5 TRSE 2026 OFF C. Licensi ini tidak memberikan izin penggunaan
+umum, bukan lisensi terbuka, dan tidak mengubah hak cipta yang sudah ada.
+
+2. Pembatasan Penggunaan
+
+Dilarang keras menyalin, memodifikasi, mendistribusikan, menerbitkan ulang,
+atau menggunakan sebagian maupun seluruh isi perangkat lunak dan dokumentasi
+ini untuk kepentingan komersial maupun non-komersial tanpa izin tertulis dari
+Pemegang Hak Cipta.
+
+Pembatasan ini mencakup, tetapi tidak terbatas pada: menyalin kode sumber atau
+biner, mengubah atau membuat karya turunan, mengirimkan/mengedarkan file
+kepada pihak lain, mempublikasikan ulang dokumen, dan menggunakan materi
+untuk produk, layanan, atau kegiatan yang menghasilkan manfaat ekonomi.
+
+Izin tertulis dapat berupa surat atau email yang jelas dari Pemegang Hak Cipta
+atau pihak yang diwakilkan. Permintaan izin dapat diajukan melalui kanal
+komunikasi resmi yang ditunjuk Pemegang Hak Cipta.
+
+3. Pengecualian Terbatas
+
+Izin diberikan secara khusus kepada:
+
+  a. dosen penguji;
+  b. tim penilai akademik; dan
+  c. pemeriksa pendaftaran Hak Cipta (DJKI)
+
+semata-mata untuk keperluan pengujian, evaluasi, dan verifikasi program.
+
+Pengecualian ini:
+  - hanya berlaku untuk tujuan yang disebut pada bagian 3;
+  - tidak mengizinkan penggunaan komersial;
+  - tidak mengizinkan redistribusi atau penerusan materi kepada pihak lain;
+  - tidak mengizinkan penggunaan di luar pengujian, evaluasi, dan verifikasi
+    program; dan
+  - tidak membuka hak penggunaan umum atau hak untuk memodifikasi serta
+    mendistribusikan karya turunan untuk keperluan lain.
+
+Modifikasi hanya dapat dilakukan bila benar-benar diperlukan untuk tujuan
+pengujian, evaluasi, atau verifikasi tersebut, dan modifikasi tersebut tidak
+boleh didistribusikan kembali tanpa izin tertulis terpisah.
+
+4. Penyangkalan Jaminan
+
+Perangkat lunak dan dokumentasi ini disediakan apa adanya ("AS IS"), tanpa
+jaminan apa pun, baik yang dinyatakan maupun tersirat, termasuk tetapi tidak
+terbatas pada jaminan kelayakan dagang, kecocokan untuk tujuan tertentu,
+kelaziman, atau non-pelanggaran. Pemegang Hak Cipta tidak menjamin bahwa
+perangkat lunak bebas dari kesalahan, aman, memenuhi kebutuhan tertentu, atau
+bahkan hasil perhitungannya akan selalu benar untuk setiap kondisi penggunaan.
+
+Tanpa melanggar hak lain, Pemegang Hak Cipta tidak bertanggung jawab atas
+kecelakaan, kerusakan, kehilangan data, atau kerugian lain, termasuk kerugian
+tidak langsung, insidental, atau konsekuensial, yang timbul dari penggunaan
+perangkat lunak atau dokumentasi ini.
+
+5. Komponen Pihak Ketiga
+
+Beberapa komponen pihak ketiga mungkin menyertai proyek ini, seperti
+nlohmann/json, Tailwind CSS, dan font Outfit. Komponen tersebut tunduk pada
+lisensi dan syarat yang berlaku untuk masing-masing, bukan pada licensi ini.
+Lihat THIRD_PARTY_NOTICES.md untuk atribusi dan teks lisensi pihak ketiga.
+Pemegang Hak Cipta tidak mengklaim hak atas komponen pihak ketiga dan tidak
+menyamakan licensi pihak ketiga dengan licensi proyek ini.
+
+6. Hukum Berlakuan
+
+Licensi ini diatur dan ditafsirkan berdasarkan hukum Republik Indonesia.
+
+7. Kewenangan
+
+Ketentuan ini tidak menghapus hak moral Pemegang Hak Cipta sesuai hukum yang
+berlaku, kecuali dinyatakan lain secara tegas. Tidak ada jaminan hak patensi,
+merek, atau hak kekayaan intelektual lain selain hak cipta atas karya proyek
+ini.
+
+Pemegang Hak Cipta:
+Kelompok 5 TRSE 2026 OFF C
+
+Tahun:
+2026
