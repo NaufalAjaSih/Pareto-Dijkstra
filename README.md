@@ -13,7 +13,7 @@ rute.
 >
 > **Terakhir diperbarui:** 12 Desember 2026
 
-![Contoh tampilan PARETOPATH](/Users/m2/Documents/code/c++/pareto-dijkstra-ta/docs/images/map_readme.png)
+![Contoh tampilan PARETOPATH](docs/images/map_readme.png)
 
 *Contoh: jalur aktif berwarna biru, pin titik awal hijau, pin titik tujuan merah,
 dan tooltip koordinat.*
