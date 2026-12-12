@@ -34,7 +34,7 @@ Fase 3, plus rencana cadangan bila terminal atau web bermasalah._
 5. Buka terminal, tempel perintah, jalankan. Tunjukkan ringkasan
    (“N rute, hanya Pareto: …, label, waktu”).
 6. Kembali ke web, klik **Muat result.json**, pilih file hasilnya.
-7. Klik baris rute → tunjukkan **sorotan kuning** di jalur.
+7. Klik baris rute → tunjukkan **sorotan biru** di jalur.
 8. Tunjukkan **panel perbandingan dan statistik**.
    > “Panel ini menunjukkan mana yang juga ditemukan Dijkstra biasa.”
 
@@ -62,7 +62,7 @@ Fase 3, plus rencana cadangan bila terminal atau web bermasalah._
 2. Di web, buka panel **Legenda**, klik **Muat peta**, pilih
    `maps/map_02.txt`. Tunjukkan tiga koridor.
 3. Klik **Muat result.json**, pilih `result_map02.json`.
-4. Klik baris **Rute 2 (Seimbang)** → tunjukkan sorotan kuning.
+4. Klik baris **Rute 2 (Seimbang)** → tunjukkan sorotan biru.
 5. Tunjukkan panel perbandingan:
    > “Hanya ditemukan Pareto: 1 dari 3 rute Pareto… Rute 2 lebih murah dari
    > tol dan lebih cepat/hemat energi dari jalan tikus. Inilah nilai tambah

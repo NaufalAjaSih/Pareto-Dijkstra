@@ -23,7 +23,7 @@ Hasil yang teramati:
   hanya Pareto: 0, 7 label dibuat.
 - Tabel rute: 1 baris **Rute 1**, 2 langkah, jarak 2, waktu 6 mnt,
   energi 300, biaya Rp1.200.
-- Rute aktif tersorot kuning melalui `drawRouteHighlight()`; rute 1 adalah
+- Rute aktif tersorot biru melalui `drawRouteHighlight()`; rute 1 adalah
   satu-satunya rute, sehingga tidak ada pilihan sorotan lain.
 - Tanpa peringatan.
 

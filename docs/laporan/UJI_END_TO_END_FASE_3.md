@@ -40,7 +40,7 @@ otomatis adalah `maps/map_01.txt` 100×100.
    10×10 dan 8×6 tidak bisa mencocokkan jalur. Tabel rute dan panel perbandingan
    tetap terbaca benar.
 2. Skenario 3 memakai peta 100×100 yang sama dengan peta demo, sehingga tidak ada
-   peringatan dan rute dapat disorot kuning.
+   peringatan dan rute dapat disorot biru.
 3. Skrip `tools/verify_f3_15.sh` juga terdaftar di CTest (`test_f3_15`), jadi
    ketiga skenario CLI ikut dijalankan saat `ctest` atau `--target check`.
 
