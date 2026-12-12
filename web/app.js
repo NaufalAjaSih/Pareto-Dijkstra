@@ -2046,16 +2046,37 @@ function currentRoutes() {
   return loadedResult && Array.isArray(loadedResult.routes) ? loadedResult.routes : [];
 }
 
-function ensureActiveRoute() {
-  const routes = currentRoutes();
-  if (routes.length === 0) {
+function comparisonRouteIndices() {
+  const singles = loadedResult && Array.isArray(loadedResult.singles)
+    ? loadedResult.singles
+    : [];
+  const seen = new Set();
+  const indices = [];
+
+  singles.forEach((single) => {
+    if (!isPlainObject(single) || !isIntegerValue(single.matchesRoute)) return;
+
+    const index = Number(single.matchesRoute);
+    if (seen.has(index)) return;
+
+    seen.add(index);
+    indices.push(index);
+  });
+
+  return indices;
+}
+
+function ensureActiveRoute(visibleRoutes) {
+  if (!Array.isArray(visibleRoutes) || visibleRoutes.length === 0) {
     activeRouteIndex = null;
     return;
   }
 
-  const selected = routes.find((route) => Number(route.index) === Number(activeRouteIndex));
+  const selected = visibleRoutes.find((route) =>
+    Number(route.index) === Number(activeRouteIndex)
+  );
   if (!selected) {
-    activeRouteIndex = Number(routes[0].index);
+    activeRouteIndex = Number(visibleRoutes[0].index);
   }
 }
 
@@ -2099,10 +2120,13 @@ function renderRoutesToggle() {
   const hasRoutes = Boolean(loadedResult) &&
     Array.isArray(loadedResult.routes) &&
     loadedResult.routes.length > 0;
+  const hasComparison = comparisonRouteIndices().length > 0;
 
   footer.hidden = !hasRoutes;
   button.hidden = !hasRoutes;
-  button.textContent = showAllRoutes ? "Tampilkan rute terpilih" : "Lihat semua rute";
+  button.textContent = showAllRoutes
+    ? hasComparison ? "Tampilkan rute perbandingan" : "Tampilkan rute terpilih"
+    : "Lihat semua rute";
   button.setAttribute("aria-expanded", String(showAllRoutes));
   button.setAttribute("aria-controls", "routeList");
 }
@@ -2126,10 +2150,16 @@ function renderRouteTable() {
     : [];
   const hasRoutes = Boolean(loadedResult) && routes.length > 0;
 
-  ensureActiveRoute();
-  const visibleRoutes = showAllRoutes
-    ? routes
-    : routes.filter((route) => Number(route.index) === Number(activeRouteIndex));
+  const comparisonSet = new Set(comparisonRouteIndices());
+  const comparisonRoutes = routes.filter((route) =>
+    comparisonSet.has(Number(route.index))
+  );
+  const defaultRoutes = comparisonRoutes.length > 0
+    ? comparisonRoutes
+    : routes.slice(0, 1);
+  const visibleRoutes = showAllRoutes ? routes : defaultRoutes;
+
+  ensureActiveRoute(visibleRoutes);
 
   let countText = "Belum ada rute";
   if (loadedResult) {
@@ -2137,16 +2167,19 @@ function renderRouteTable() {
     else if (loadedResult.status === "truncated") {
       countText = showAllRoutes
         ? `${routes.length} Rute · terpotong`
-        : `1 dari ${routes.length} · terpotong`;
+        : `${visibleRoutes.length} dari ${routes.length} · terpotong`;
     } else {
-      countText = showAllRoutes ? `${routes.length} Rute` : `1 dari ${routes.length}`;
+      countText = showAllRoutes
+        ? `${routes.length} Rute`
+        : `${visibleRoutes.length} dari ${routes.length}`;
     }
   }
   if (badge) badge.textContent = countText;
   if (title) {
-    title.textContent = hasRoutes
-      ? showAllRoutes ? "Semua Rute" : "Rute Terpilih"
-      : "Daftar Rute";
+    if (!hasRoutes) title.textContent = "Daftar Rute";
+    else if (showAllRoutes) title.textContent = "Semua Rute";
+    else if (comparisonRoutes.length > 0) title.textContent = "Rute Perbandingan";
+    else title.textContent = "Rute Terpilih";
   }
 
   if (!loadedResult) {
