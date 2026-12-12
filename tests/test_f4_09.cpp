@@ -312,7 +312,7 @@ int main(int argc, char** argv) {
   checkCase("goal di luar peta (kiri)", obstacles, 1, 1, 0, -1, 0);
   checkCase("goal di luar peta (kanan)", obstacles, 1, 1, 0, 5, 0);
   checkCase("goal di luar peta (bawah)", obstacles, 1, 1, 5, 0, 0);
-  checkCase("goal di luar peta (atas)", obstacles, 1, 1, 0, -1, 0);
+  checkCase("goal di luar peta (atas)", obstacles, 1, 1, -1, 0, 0);
   checkCase("awal di luar peta", obstacles, -1, 0, 1, 1, 0);
 
   // 4. Dua area terpisah.
