@@ -7,7 +7,7 @@
    F1-13 :: legenda bobot, informasi peta, dan detail sel
    F3-08 :: muat result.json, validasi bentuk, peringatan peta tidak cocok
    F3-09 :: pilih titik awal/tujuan di peta dan perintah siap salin
-   F3-10 :: tabel rute dari result.json dan sorot jalur kuning
+   F3-10 :: tabel rute dari result.json dan sorot jalur biru
    F3-11 :: perbandingan Dijkstra (singles) & statistik pencarian
    Peta  :: otomatis dimuat dari maps/map_01.txt saat halaman dibuka
    Lapis  :: jalan, kemacetan, marka, zebra, rambu & lampu
@@ -817,6 +817,7 @@ function applyZoom(next, ax, ay) {
 }
 
 function fitView() {
+  hideMarkerTooltip();
   zoom = 1;
   S = Math.max(W, H);
   cell = S / N;
@@ -1199,71 +1200,144 @@ function drawSelection() {
 }
 
 /* ───────────────── F3-09: PENANDA TITIK ─────────────────────── */
-function drawEndpointMarkers() {
-  if (startPoint) drawStartMarker(startPoint);
-  if (goalPoint) drawGoalMarker(goalPoint);
+/* Penanda memakai ikon peta (pin) berukuran tetap di layar, sehingga
+   tetap terlihat jelas saat peta diperbesar atau diperkecil. */
+const MARKER_STYLE = {
+  start: { top: "#34d399", bottom: "#059669", label: "Titik Awal" },
+  goal: { top: "#f87171", bottom: "#dc2626", label: "Titik Tujuan" },
+};
+const MARKER_WIDTH = 22;
+const MARKER_HEIGHT = 30;
+
+function markerScreenPos(point) {
+  const rawX = tx + (point.col + 0.5) * cell;
+  const rawY = ty + (point.row + 0.5) * cell;
+
+  // Titik yang jauh di luar layar tidak digambar agar pin tidak
+  // menempel di tepi seolah-olah selnya ada di sana.
+  const visible = rawX > -cell && rawX < W + cell &&
+    rawY > -cell && rawY < H + cell;
+  if (!visible) return { x: rawX, y: rawY, visible: false };
+
+  // Jaga pin tetap utuh di layar saat titik berada di tepi peta.
+  const minX = MARKER_WIDTH / 2 + 4;
+  const maxX = Math.max(minX, W - MARKER_WIDTH / 2 - 4);
+  const minY = MARKER_HEIGHT + 6;
+  const maxY = Math.max(minY, H - 6);
+
+  return {
+    x: Math.min(maxX, Math.max(minX, rawX)),
+    y: Math.min(maxY, Math.max(minY, rawY)),
+    visible: true,
+  };
 }
 
-/* Titik awal digambar sebagai bulatan hijau. */
-function drawStartMarker(point) {
-  const cx = (point.col + 0.5) * cell;
-  const cy = (point.row + 0.5) * cell;
-  const r = Math.max(3.5, cell * 0.34);
+function drawMapPin(point, kind) {
+  const { x, y, visible } = markerScreenPos(point);
+  if (!visible) return;
+
+  const style = MARKER_STYLE[kind];
+  const r = MARKER_WIDTH / 2;
+  const tipY = y + 2;
+  const topY = y - MARKER_HEIGHT;
+  const cy = topY + r;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.35)";
-  ctx.shadowBlur = Math.max(2, cell * 0.18);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#10b981";
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = Math.max(1.2, cell * 0.08);
-  ctx.strokeStyle = "#ffffff";
-  ctx.stroke();
-  ctx.restore();
-}
-
-/* Titik tujuan digambar sebagai bendera. */
-function drawGoalMarker(point) {
-  const cx = (point.col + 0.5) * cell;
-  const topY = (point.row + 0.14) * cell;
-  const baseY = (point.row + 0.88) * cell;
-  const poleX = cx - cell * 0.22;
-  const flagW = cell * 0.62;
-  const flagH = cell * 0.30;
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.35)";
-  ctx.shadowBlur = Math.max(2, cell * 0.18);
-
-  ctx.strokeStyle = "#111827";
-  ctx.lineWidth = Math.max(1.2, cell * 0.08);
-  ctx.beginPath();
-  ctx.moveTo(poleX, baseY);
-  ctx.lineTo(poleX, topY);
-  ctx.stroke();
+  ctx.shadowColor = "rgba(15,23,42,.35)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
 
   ctx.beginPath();
-  ctx.moveTo(poleX, topY);
-  ctx.lineTo(poleX + flagW, topY + flagH * 0.55);
-  ctx.lineTo(poleX, topY + flagH * 1.1);
+  ctx.moveTo(x, tipY);
+  ctx.bezierCurveTo(x - r * 0.25, cy + r * 0.95, x - r, cy + r * 0.55, x - r, cy);
+  ctx.arc(x, cy, r, Math.PI, 0, false);
+  ctx.bezierCurveTo(x + r, cy + r * 0.55, x + r * 0.25, cy + r * 0.95, x, tipY);
   ctx.closePath();
-  ctx.fillStyle = "#ef4444";
+
+  const gradient = ctx.createLinearGradient(x, topY, x, tipY);
+  gradient.addColorStop(0, style.top);
+  gradient.addColorStop(1, style.bottom);
+  ctx.fillStyle = gradient;
   ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = Math.max(1, cell * 0.04);
+
+  ctx.shadowColor = "transparent";
+  ctx.lineWidth = 1.5;
   ctx.strokeStyle = "#ffffff";
   ctx.stroke();
 
+  // Lubang putih di tengah pin, seperti ikon peta pada umumnya.
   ctx.beginPath();
-  ctx.arc(poleX, baseY, Math.max(1.5, cell * 0.08), 0, Math.PI * 2);
-  ctx.fillStyle = "#111827";
+  ctx.arc(x, cy, r * 0.44, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.restore();
 }
 
-/* ───────────────── F3-10: SOROT JALUR KUNING ────────────────── */
+function drawEndpointMarkers() {
+  if (!startPoint && !goalPoint) return;
+
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (startPoint) drawMapPin(startPoint, "start");
+  if (goalPoint) drawMapPin(goalPoint, "goal");
+  ctx.restore();
+}
+
+function endpointMarkerAt(clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+
+  const hit = (point) => {
+    if (!point) return false;
+    const { x, y, visible } = markerScreenPos(point);
+    if (!visible) return false;
+    return Math.abs(px - x) <= MARKER_WIDTH / 2 + 4 &&
+      py >= y - MARKER_HEIGHT - 4 &&
+      py <= y + 6;
+  };
+
+  if (hit(startPoint)) return { kind: "start", point: startPoint };
+  if (hit(goalPoint)) return { kind: "goal", point: goalPoint };
+  return null;
+}
+
+function hideMarkerTooltip() {
+  const tooltip = document.getElementById("mapTooltip");
+  if (!tooltip || tooltip.hidden) return;
+  tooltip.hidden = true;
+}
+
+function updateMarkerTooltip(clientX, clientY) {
+  const tooltip = document.getElementById("mapTooltip");
+  if (!tooltip) return;
+
+  const marker = endpointMarkerAt(clientX, clientY);
+  if (!marker) {
+    hideMarkerTooltip();
+    return;
+  }
+
+  const { kind, point } = marker;
+  const { x, y } = markerScreenPos(point);
+  const above = y - MARKER_HEIGHT - 8;
+
+  tooltip.dataset.kind = kind;
+  tooltip.dataset.placement = above < 36 ? "below" : "above";
+  tooltip.setAttribute(
+    "aria-label",
+    `${MARKER_STYLE[kind].label} (${point.row}, ${point.col})`
+  );
+  tooltip.innerHTML =
+    `<span class="map-tooltip-dot"></span>` +
+    `<span class="map-tooltip-label">${MARKER_STYLE[kind].label}</span>` +
+    `<span class="map-tooltip-coord">(${point.row}, ${point.col})</span>`;
+  tooltip.style.left = `${Math.round(x)}px`;
+  tooltip.style.top = `${Math.round(above < 36 ? y + 8 : above)}px`;
+  tooltip.hidden = false;
+}
+
+/* ───────────────── F3-10: SOROT JALUR BIRU ──────────────────── */
 function activeRoute() {
   if (activeRouteIndex === null) return null;
   return currentRoutes().find((route) => route.index === activeRouteIndex) || null;
@@ -1282,7 +1356,7 @@ function drawRouteHighlight() {
   if (points.length === 0) return;
 
   ctx.save();
-  ctx.fillStyle = "rgba(250, 204, 21, .42)";
+  ctx.fillStyle = "rgba(37, 99, 235, .16)";
   for (const point of points) {
     ctx.fillRect(point.col * cell, point.row * cell, cell, cell);
   }
@@ -1290,8 +1364,6 @@ function drawRouteHighlight() {
   if (points.length > 1) {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(1.5, cell * 0.18);
-    ctx.strokeStyle = "#f59e0b";
     ctx.beginPath();
     points.forEach((point, i) => {
       const x = (point.col + 0.5) * cell;
@@ -1299,6 +1371,14 @@ function drawRouteHighlight() {
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     });
+
+    // Garis putih tipis di bawah agar jalur biru tetap kontras di jalan gelap.
+    ctx.lineWidth = Math.max(3, cell * 0.30);
+    ctx.strokeStyle = "rgba(255,255,255,.92)";
+    ctx.stroke();
+
+    ctx.lineWidth = Math.max(1.6, cell * 0.18);
+    ctx.strokeStyle = "#2563eb";
     ctx.stroke();
   }
   ctx.restore();
@@ -1331,11 +1411,13 @@ function bindMapControls() {
       event.clientX - rect.left,
       event.clientY - rect.top
     );
+    updateMarkerTooltip(event.clientX, event.clientY);
   }, { passive: false });
 
   cv.addEventListener("dblclick", (event) => {
     const rect = cv.getBoundingClientRect();
     applyZoom(zoom * 1.8, event.clientX - rect.left, event.clientY - rect.top);
+    updateMarkerTooltip(event.clientX, event.clientY);
   });
 
   const pointers = new Map();
@@ -1351,6 +1433,7 @@ function bindMapControls() {
 
   cv.addEventListener("pointerdown", (event) => {
     try { cv.setPointerCapture(event.pointerId); } catch {}
+    hideMarkerTooltip();
 
     pointers.set(event.pointerId, local(event));
 
@@ -1374,6 +1457,8 @@ function bindMapControls() {
 
   cv.addEventListener("pointermove", (event) => {
     if (!pointers.has(event.pointerId)) {
+      updateMarkerTooltip(event.clientX, event.clientY);
+
       const target = cellFromPoint(event.clientX, event.clientY);
       if (!sameCell(target, hoveredCell)) {
         hoveredCell = target;
@@ -1383,6 +1468,7 @@ function bindMapControls() {
       return;
     }
 
+    hideMarkerTooltip();
     const point = local(event);
     pointers.set(event.pointerId, point);
 
@@ -1448,6 +1534,7 @@ function bindMapControls() {
       renderEndpointState();
       refreshEndpointHint();
       scheduleRender();
+      updateMarkerTooltip(event.clientX, event.clientY);
       if (startPoint && goalPoint) calculateEndpoints();
       return;
     }
@@ -1456,10 +1543,12 @@ function bindMapControls() {
     hoveredCell = target;
     updateCellDetail(target || selectedCell);
     scheduleRender();
+    updateMarkerTooltip(event.clientX, event.clientY);
   });
 
   cv.addEventListener("pointerleave", () => {
     if (pointers.size) return;
+    hideMarkerTooltip();
     hoveredCell = null;
     updateCellDetail(selectedCell);
     scheduleRender();
@@ -1812,6 +1901,7 @@ function clearResultState() {
   showAllRoutes = false;
   startPoint = null;
   goalPoint = null;
+  hideMarkerTooltip();
   setResultBadge("idle", "Belum dimuat");
   const meta = document.getElementById("resultMeta");
   if (meta) meta.innerHTML = "Pilih file <code>result.json</code> hasil program C++.";
@@ -2818,6 +2908,7 @@ function renderResult(data, file, errors, warnings) {
   if (meta) meta.innerHTML = resultSummary(data, file);
 
   loadedResult = data;
+  hideMarkerTooltip();
 
   let badgeKind = "ok";
   let badgeText = "Siap";

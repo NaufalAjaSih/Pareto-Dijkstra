@@ -177,6 +177,33 @@ body.dark::before{
 #cv.dragging{ cursor:grabbing }
 #cv.picking{ cursor:crosshair }
 
+/* Tooltip penanda titik awal/tujuan */
+.map-tooltip{
+  position:absolute; left:0; top:0; z-index:6;
+  display:flex; align-items:center; gap:5px;
+  padding:5px 8px; border-radius:8px;
+  background:rgba(24,24,27,.94);
+  color:#fafafa;
+  font-size:11px; line-height:1.2; white-space:nowrap;
+  pointer-events:none;
+  transform:translate(-50%,-100%);
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.6);
+}
+.map-tooltip[hidden]{ display:none }
+.map-tooltip[data-placement="below"]{ transform:translate(-50%,0) }
+.map-tooltip-dot{ width:7px; height:7px; border-radius:50%; flex:none }
+.map-tooltip[data-kind="start"] .map-tooltip-dot{ background:#34d399 }
+.map-tooltip[data-kind="goal"] .map-tooltip-dot{ background:#f87171 }
+.map-tooltip-label{ font-weight:600 }
+.map-tooltip-coord{ color:#d4d4d8; font-variant-numeric:tabular-nums }
+.map-tooltip::after{
+  content:""; position:absolute; left:50%; bottom:-4px;
+  width:8px; height:8px; margin-left:-4px;
+  background:rgba(24,24,27,.94);
+  transform:rotate(45deg);
+}
+.map-tooltip[data-placement="below"]::after{ bottom:auto; top:-4px }
+
 /* ══════════════════════ HUD KIRI ATAS ══════════════════════════
    Shell zinc-100 + kartu putih mengikuti desain.html Container 1 */
 .hudTop{
